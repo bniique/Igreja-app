@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
 
+import { authErrorMessage } from "./auth-errors";
 import { signInSchema, signUpSchema, type AuthFormState } from "./schema";
 
 /** Aceita apenas caminhos internos para evitar redirecionamento aberto. */
@@ -21,7 +22,10 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     email: parsed.data.email,
     password: parsed.data.password,
   });
-  if (error) return { error: "E-mail ou senha incorretos." };
+  if (error) {
+    console.error("Falha no login", { code: error.code, status: error.status, message: error.message });
+    return { error: authErrorMessage(error, "Não foi possível entrar.") };
+  }
 
   redirect(safeNext(parsed.data.next));
 }
@@ -36,7 +40,10 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     password: parsed.data.password,
     options: { data: { full_name: parsed.data.fullName } },
   });
-  if (error) return { error: "Não foi possível criar a conta. Tente novamente." };
+  if (error) {
+    console.error("Falha no cadastro", { code: error.code, status: error.status, message: error.message });
+    return { error: authErrorMessage(error, "Não foi possível criar a conta.") };
+  }
   if (!data.session) {
     return { message: "Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre." };
   }
