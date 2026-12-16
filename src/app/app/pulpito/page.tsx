@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { ShareWithPulpit } from "@/components/visitors/share-with-pulpit";
 import { VisitorsLive } from "@/components/visitors/visitors-live";
 import { requireProfile } from "@/lib/auth/session";
 import { churchToday, formatLongDate } from "@/lib/dates";
@@ -17,6 +18,9 @@ async function Pulpit() {
   return (
     <>
       <p className="-mt-2 mb-4 text-sm text-muted-foreground first-letter:uppercase">{formatLongDate(today)}</p>
+      <div className="mb-4">
+        <ShareWithPulpit />
+      </div>
       <VisitorsLive initial={(data ?? []) as Visitor[]} serviceDate={today} mode="pulpito" />
     </>
   );

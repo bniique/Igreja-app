@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ROLE_LABELS } from "@/lib/auth/roles";
+import { CHURCH_TITLES, ROLE_LABELS } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
 import { updateUserAccess } from "./actions";
@@ -36,7 +36,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUser[]; cur
       const special = u.roles.some((r) => r !== "member");
       if (filter === "especiais" && !special) return false;
       if (filter === "membros" && special) return false;
-      return !q || normalize(`${u.full_name} ${u.email} ${u.department ?? ""}`).includes(q);
+      return !q || normalize(`${u.full_name} ${u.email} ${u.department ?? ""} ${u.church_title ?? ""}`).includes(q);
     });
   }, [users, query, filter]);
 
@@ -48,7 +48,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUser[]; cur
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="search"
-          placeholder="Buscar nome, e-mail ou depto."
+          placeholder="Buscar nome, e-mail, cargo ou depto."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           className="bg-white/90 pl-9"
@@ -114,6 +114,7 @@ function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">
+            {user.church_title && <span className="text-primary">{user.church_title} </span>}
             {user.full_name || "Sem nome"} {isMe && <span className="text-muted-foreground">(você)</span>}
           </span>
           <span className="block truncate text-sm text-muted-foreground">{user.email}</span>
@@ -168,6 +169,24 @@ function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
               Sem nenhum marcado, a pessoa fica só como membro.
             </p>
           </fieldset>
+
+          <div className="grid gap-2">
+            <Label htmlFor={`cargo-${user.id}`}>Cargo</Label>
+            <select
+              id={`cargo-${user.id}`}
+              name="churchTitle"
+              defaultValue={user.church_title ?? ""}
+              className="h-11 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+            >
+              <option value="">Sem cargo</option>
+              {CHURCH_TITLES.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">Só identificação: o cargo não muda o que a pessoa acessa.</p>
+          </div>
 
           <div className="grid gap-2">
             <Label htmlFor={`dep-${user.id}`}>Departamento</Label>

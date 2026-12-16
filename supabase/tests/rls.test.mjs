@@ -90,6 +90,38 @@ export default async function runRlsTests(db) {
   await ok('com 2 admins, um pode sair', 'admin', `update profiles set roles='{member}' where id='${U.media}'`)
   await ok('admin define departamento', 'admin', `update profiles set department='Louvor', roles='{member,leader}' where id='${U.member}'`)
 
+  // Cargo
+  await ok('admin define cargo', 'admin', `update profiles set church_title='Presbítero' where id='${U.leader}'`)
+  await ko('líder não muda o próprio cargo', 'leader', `update profiles set church_title='Pastor' where id=auth.uid()`)
+  const lc = await as('admin', `select church_title from admin_list_users() where id='${U.leader}'`)
+  if (lc.rows[0]?.church_title === 'Presbítero') pass++; else { fail++; console.log('✗ cargo na lista', lc.rows) }
+
+  // Link do púlpito
+  const asAnon = async (sql, params=[]) => { await db.exec(`reset role; select set_config('request.jwt.claim.sub','',false); set role anon;`); try { return await db.query(sql, params) } finally { await db.exec('reset role') } }
+  const anonOk = async (name, sql, p) => { try { const r = await asAnon(sql, p); pass++; return r } catch(e){ fail++; console.log('✗ esperado OK (anon):', name, '-', e.message) } }
+  const anonKo = async (name, sql, p, msg) => { try { await asAnon(sql, p); fail++; console.log('✗ esperado BLOQUEIO (anon):', name) } catch(e){ if (!msg || e.message.includes(msg)) pass++; else { fail++; console.log('✗ erro inesperado (anon):', name, e.message) } } }
+  await ko('membro (sem acesso especial) não cria link', 'media', `insert into pulpit_links default values`)
+  const lk = await ok('recepção cria link', 'recep', `insert into pulpit_links default values returning token`)
+  const tok = lk.rows[0].token
+  if (/^[0-9a-f]{64}$/.test(tok)) pass++; else { fail++; console.log('✗ token', tok) }
+  const pv = await anonOk('anon lê visitantes pelo link', `select * from pulpit_link_visitors($1)`, [tok])
+  if (pv && pv.rows.length >= 3 && pv.rows.every(r => !('created_by' in r))) pass++; else { fail++; console.log('✗ visitantes via link', pv && pv.rows.length) }
+  const vid = pv.rows.find(r => !r.presented).id
+  await anonOk('anon marca apresentado pelo link', `select pulpit_link_set_presented($1,$2,true)`, [tok, vid])
+  const chk = await db.query(`select presented from visitors where id=$1`, [vid]); if (chk.rows[0].presented) pass++; else { fail++; console.log('✗ marcar via link') }
+  await anonKo('token inventado', `select * from pulpit_link_visitors($1)`, ['0'.repeat(64)], 'LINK_INVALIDO')
+  await anonKo('anon não lê a tabela visitors', `select * from visitors`)
+  await anonKo('anon não lê a tabela de links', `select * from pulpit_links`)
+  await anonKo('anon não chama função interna', `select pulpit_link_date($1)`, [tok])
+  await db.query(`insert into visitors(service_date,names,has_congregation,is_invited) values (current_date - 3,'Antigo',false,false)`)
+  const old = await db.query(`select id from visitors where names='Antigo'`)
+  await anonKo('link não mexe em visitante de outro dia', `select pulpit_link_set_presented($1,$2,true)`, [tok, old.rows[0].id], 'VISITANTE_NAO_ENCONTRADO')
+  await db.query(`update pulpit_links set expires_at = now() - interval '1 minute' where token=$1`, [tok])
+  await anonKo('link expirado', `select * from pulpit_link_visitors($1)`, [tok], 'LINK_EXPIRADO')
+  await db.query(`update pulpit_links set expires_at = now() + interval '1 hour' where token=$1`, [tok])
+  await ok('recepção cancela link', 'recep', `update pulpit_links set revoked_at = now() where token='${tok}'`)
+  await anonKo('link cancelado', `select * from pulpit_link_visitors($1)`, [tok], 'LINK_CANCELADO')
+
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)
 }

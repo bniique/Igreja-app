@@ -31,6 +31,7 @@ export type Profile = Timestamps & {
   full_name: string;
   roles: AppRole[];
   department: string | null;
+  church_title: string | null;
 };
 
 export type Announcement = Timestamps & {

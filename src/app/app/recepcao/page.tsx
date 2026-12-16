@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { ShareWithPulpit } from "@/components/visitors/share-with-pulpit";
 import { requireProfile } from "@/lib/auth/session";
 import { churchToday, formatLongDate } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,9 @@ async function Reception() {
   return (
     <>
       <p className="-mt-2 mb-4 text-sm text-muted-foreground first-letter:uppercase">{formatLongDate(today)}</p>
+      <div className="mb-4">
+        <ShareWithPulpit />
+      </div>
       <ReceptionScreen
         serviceDate={today}
         initialVisitors={(visitorsRes.data ?? []) as Visitor[]}

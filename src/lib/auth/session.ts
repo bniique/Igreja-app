@@ -21,7 +21,7 @@ export async function loadProfile(): Promise<ProfileResult> {
 
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, full_name, roles, department, created_at")
+    .select("id, full_name, roles, department, church_title, created_at")
     .eq("id", userId)
     .maybeSingle<Profile>();
 
