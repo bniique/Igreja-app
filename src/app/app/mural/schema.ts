@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { DEPARTMENT_SLUGS } from "@/lib/departments";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 const optionalText = (max: number) =>
@@ -49,6 +50,11 @@ export const announcementSchema = z
       .optional()
       .transform((v) => (v ? v : null))
       .refine((v) => v === null || v.startsWith(postersPublicPrefix()), "Cartaz inválido. Envie a imagem pelo app."),
+    department: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v : null))
+      .refine((v) => v === null || (DEPARTMENT_SLUGS as readonly string[]).includes(v), "Departamento inválido."),
     galleryUrl: optionalLink,
     reelsUrl: optionalLink,
   })

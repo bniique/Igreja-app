@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { hasRole } from "@/lib/auth/roles";
 import { requireProfile } from "@/lib/auth/session";
 import { churchToday, daysAgoIso } from "@/lib/dates";
+import { addDays } from "@/lib/services";
+import { loadOccurrences } from "@/lib/services-data";
 import { createClient } from "@/lib/supabase/server";
 import type { Announcement } from "@/types/database";
 
@@ -23,6 +25,7 @@ async function Mural() {
   const since = daysAgoIso(UNDATED_DAYS);
 
   const supabase = await createClient();
+  const servicesPromise = loadOccurrences(today, addDays(today, 6));
   const { data, error } = await supabase
     .from("announcements")
     .select("*")
@@ -31,6 +34,7 @@ async function Mural() {
     .order("event_time", { ascending: true, nullsFirst: true })
     .order("created_at", { ascending: false })
     .limit(100);
+  const services = await servicesPromise;
 
   return (
     <>
@@ -46,7 +50,7 @@ async function Mural() {
           Não foi possível carregar o mural (código: {error.code}).
         </p>
       ) : (
-        <MuralFeed items={(data ?? []) as Announcement[]} canEdit={canEdit} />
+        <MuralFeed items={(data ?? []) as Announcement[]} services={services.ok ? services.occurrences : []} canEdit={canEdit} />
       )}
     </>
   );

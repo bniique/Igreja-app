@@ -47,6 +47,7 @@ export type Announcement = Timestamps & {
   is_festivity: boolean;
   gallery_url: string | null;
   reels_url: string | null;
+  department: string | null;
   created_by: string | null;
   updated_at: string;
 };
@@ -200,4 +201,30 @@ export type AdminRequestNote = Timestamps & {
   note: string | null;
   from_status: RequestStatus | null;
   to_status: RequestStatus | null;
+};
+
+export type ServiceSchedule = {
+  id: string;
+  name: string;
+  department: string | null;
+  /** 0 = domingo … 6 = sábado */
+  weekday: number;
+  /** null = toda semana; 1..5 = só na Nª semana do mês */
+  week_of_month: number | null;
+  start_time: string;
+  banner_url: string | null;
+  description: string | null;
+  active: boolean;
+  sort: number;
+};
+
+export type ServiceBannerChange = {
+  id: string;
+  schedule_id: string;
+  starts_on: string;
+  only_that_day: boolean;
+  banner_url: string | null;
+  cancelled: boolean;
+  note: string | null;
+  created_at: string;
 };

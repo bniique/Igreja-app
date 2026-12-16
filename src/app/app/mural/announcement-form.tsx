@@ -8,36 +8,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { createClient } from "@/lib/supabase/client";
+import { DEPARTMENTS } from "@/lib/departments";
+import { uploadPoster } from "@/lib/upload-image";
 import { cn } from "@/lib/utils";
 import type { Announcement } from "@/types/database";
 
 import { discardUploadedPoster, saveAnnouncement } from "./actions";
 
-const MAX_SIDE = 1600;
-
 function withoutKey(obj: Record<string, string>, key: string) {
   const next = { ...obj };
   delete next[key];
   return next;
-}
-
-/** Reduz a foto no próprio celular (máx. 1600px, JPEG) antes de enviar: economiza dados e espaço. */
-async function resizeImage(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/jpeg", 0.85),
-  );
 }
 
 function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
@@ -65,6 +46,7 @@ export function AnnouncementForm({ initial }: { initial?: Announcement }) {
     singers: initial?.singers ?? "",
     galleryUrl: initial?.gallery_url ?? "",
     reelsUrl: initial?.reels_url ?? "",
+    department: initial?.department ?? "",
   });
   const [posterUrl, setPosterUrl] = useState<string | null>(initial?.poster_url ?? null);
   const [uploading, setUploading] = useState(false);
@@ -93,17 +75,9 @@ export function AnnouncementForm({ initial }: { initial?: Announcement }) {
     setUploading(true);
     setErrors((x) => withoutKey(x, "posterUrl"));
     try {
-      const blob = await resizeImage(file);
-      const supabase = createClient();
-      const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;
-      const { error } = await supabase.storage.from("posters").upload(path, blob, {
-        contentType: "image/jpeg",
-        cacheControl: "31536000",
-      });
-      if (error) throw error;
-      const { data } = supabase.storage.from("posters").getPublicUrl(path);
+      const url = await uploadPoster(file);
       discardIfNew(posterUrl);
-      setPosterUrl(data.publicUrl);
+      setPosterUrl(url);
     } catch (err) {
       console.error("Falha ao enviar cartaz", err);
       setErrors((x) => ({ ...x, posterUrl: "Não foi possível enviar a imagem. Tente de novo." }));
@@ -184,6 +158,30 @@ export function AnnouncementForm({ initial }: { initial?: Announcement }) {
           </button>
         )}
         <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} />
+      </Field>
+
+      <Field label="Departamento (opcional)" error={errors.department} hint="A logo aparece no aviso.">
+        <div className="flex flex-wrap gap-2">
+          {DEPARTMENTS.map((d) => {
+            const selected = form.department === d.slug;
+            return (
+              <button
+                key={d.slug}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => set("department", selected ? "" : d.slug)}
+                className={cn(
+                  "flex items-center gap-2 rounded-full border-2 py-1 pr-3 pl-1 text-xs font-semibold transition-colors",
+                  selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-white",
+                )}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- logo local */}
+                <img src={d.logo} alt="" className="size-7 rounded-full border bg-white object-cover" />
+                {d.name}
+              </button>
+            );
+          })}
+        </div>
       </Field>
 
       <Field label="Título" error={errors.title}>

@@ -130,6 +130,19 @@ export default async function runRlsTests(db) {
   await ok('membro lê o mural', 'member', `select * from announcements`)
   await ko('membro não edita aviso', 'leader2', `update announcements set title='hack'`)
 
+  // Cultos fixos
+  const sc = await as('member', `select id, name from service_schedules order by sort`)
+  if (sc && sc.rows.length === 5) pass++; else { fail++; console.log('✗ programação inicial', sc && sc.rows.length) }
+  const ceia = sc.rows.find((r) => r.name === 'Santa Ceia').id
+  await ko('membro não troca banner', 'leader2', `insert into service_banner_changes(schedule_id,starts_on,only_that_day,banner_url) values ('${ceia}','2027-01-16',true,'https://x/y.jpg')`)
+  await ok('mídia troca banner só do dia', 'media2', `insert into service_banner_changes(schedule_id,starts_on,only_that_day,banner_url) values ('${ceia}','2027-01-16',true,'https://x/y.jpg')`)
+  await ok('mídia troca daqui pra frente', 'media2', `insert into service_banner_changes(schedule_id,starts_on,only_that_day,banner_url) values ('${ceia}','2027-01-16',false,'https://x/z.jpg')`)
+  await ko('cancelar só vale para o dia', 'media2', `insert into service_banner_changes(schedule_id,starts_on,only_that_day,cancelled) values ('${ceia}','2027-02-20',false,true)`)
+  await ok('mídia cancela um dia', 'media2', `insert into service_banner_changes(schedule_id,starts_on,only_that_day,cancelled) values ('${ceia}','2027-02-20',true,true)`)
+  await ko('mídia não altera a programação', 'media2', `update service_schedules set start_time='20:00' where id='${ceia}'`)
+  await ok('admin altera a programação', 'admin', `update service_schedules set start_time='19:00' where id='${ceia}'`)
+  await anonKo('anônimo não lê programação', `select * from service_schedules`)
+
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)
 }

@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { deleteAnnouncement } from "@/app/app/mural/actions";
 import { formatLongDate } from "@/lib/dates";
+import { getDepartment } from "@/lib/departments";
+import { shareImageWithText } from "@/lib/share-file";
 import { buildAnnouncementText, buildGalleryText, formatEventTime, whatsappUrl } from "@/lib/share";
 import type { Announcement } from "@/types/database";
 
@@ -19,24 +21,6 @@ function Info({ icon: Icon, children }: { icon: typeof Clock; children: React.Re
       <span>{children}</span>
     </p>
   );
-}
-
-/** Envia o cartaz + texto pelo menu de compartilhar do celular (quando o aparelho permite arquivos). */
-async function shareWithPoster(a: Announcement, text: string) {
-  if (!a.poster_url || typeof navigator === "undefined" || !navigator.share) return false;
-  try {
-    const res = await fetch(a.poster_url);
-    const blob = await res.blob();
-    const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
-    const file = new File([blob], `cartaz.${ext}`, { type: blob.type || "image/jpeg" });
-    if (navigator.canShare && !navigator.canShare({ files: [file] })) return false;
-    await navigator.share({ files: [file], text });
-    return true;
-  } catch (err) {
-    // cancelado pelo usuário: não abre o WhatsApp por cima
-    if (err instanceof DOMException && err.name === "AbortError") return true;
-    return false;
-  }
 }
 
 export function AnnouncementCard({
@@ -55,6 +39,7 @@ export function AnnouncementCard({
   const text = isGallery ? buildGalleryText(a) : buildAnnouncementText(a);
   const time = formatEventTime(a.event_time);
   const date = a.event_date ? formatLongDate(a.event_date) : null;
+  const dept = getDepartment(a.department);
 
   function remove() {
     if (!window.confirm(`Excluir "${a.title}" do mural? O cartaz também será apagado.`)) return;
@@ -67,7 +52,7 @@ export function AnnouncementCard({
 
   async function sharePoster() {
     setSharing(true);
-    const shared = await shareWithPoster(a, text);
+    const shared = a.poster_url ? await shareImageWithText(a.poster_url, text) : false;
     setSharing(false);
     if (!shared) window.open(whatsappUrl(text), "_blank", "noopener");
   }
@@ -88,6 +73,13 @@ export function AnnouncementCard({
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           {a.is_festivity ? <Badge className="bg-brand-gold text-foreground">Festividade</Badge> : <Badge variant="secondary">Aviso</Badge>}
+          {dept && (
+            <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              {/* eslint-disable-next-line @next/next/no-img-element -- logo local */}
+              <img src={dept.logo} alt="" className="size-6 rounded-full border bg-white object-cover" />
+              {dept.name}
+            </span>
+          )}
         </div>
         <h2 className="font-display text-lg leading-tight font-extrabold text-primary uppercase">{a.title}</h2>
         <div className="space-y-1.5">

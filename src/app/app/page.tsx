@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   CalendarDays,
   ChevronRight,
+  Church,
   ClipboardList,
   Clapperboard,
   Images,
@@ -25,6 +26,7 @@ export const metadata = { title: "Início" };
 
 const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/mural": Megaphone,
+  "/app/cultos": Church,
   "/app/galeria": Images,
   "/app/recepcao": UserPlus,
   "/app/pulpito": Mic,

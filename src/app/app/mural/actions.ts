@@ -5,29 +5,16 @@ import { z } from "zod";
 
 import { hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
+import { removePosterIfUnused } from "@/lib/posters";
 import { createClient } from "@/lib/supabase/server";
 
-import { announcementSchema, postersPublicPrefix, type AnnouncementInput, type MuralResult } from "./schema";
+import { announcementSchema, type AnnouncementInput, type MuralResult } from "./schema";
 
 const idSchema = z.uuid();
 
 async function canManage() {
   const me = await getCurrentProfile();
   return !!me && hasRole(me.roles, "media");
-}
-
-/** Caminho do arquivo dentro do bucket, ou null se a URL não é um cartaz nosso. */
-function posterPath(url: string | null | undefined) {
-  const prefix = postersPublicPrefix();
-  if (!url || !url.startsWith(prefix)) return null;
-  return decodeURIComponent(url.slice(prefix.length).split("?")[0]);
-}
-
-async function removePoster(supabase: Awaited<ReturnType<typeof createClient>>, url: string | null | undefined) {
-  const path = posterPath(url);
-  if (!path) return;
-  const { error } = await supabase.storage.from("posters").remove([path]);
-  if (error) console.error("Falha ao apagar cartaz antigo", error);
 }
 
 function refresh() {
@@ -62,6 +49,7 @@ export async function saveAnnouncement(id: string | null, input: AnnouncementInp
     poster_url: v.posterUrl,
     gallery_url: v.galleryUrl,
     reels_url: v.reelsUrl,
+    department: v.department,
   };
 
   const supabase = await createClient();
@@ -81,7 +69,7 @@ export async function saveAnnouncement(id: string | null, input: AnnouncementInp
     console.error("Falha ao editar aviso", error);
     return { ok: false, error: `Não foi possível salvar (código: ${error.code}).` };
   }
-  if (old?.poster_url && old.poster_url !== row.poster_url) await removePoster(supabase, old.poster_url);
+  if (old?.poster_url && old.poster_url !== row.poster_url) await removePosterIfUnused(supabase, old.poster_url);
   refresh();
   return { ok: true, id };
 }
@@ -101,16 +89,14 @@ export async function deleteAnnouncement(id: string): Promise<MuralResult> {
     console.error("Falha ao excluir aviso", error);
     return { ok: false, error: `Não foi possível excluir (código: ${error.code}).` };
   }
-  await removePoster(supabase, data?.poster_url);
+  await removePosterIfUnused(supabase, data?.poster_url);
   refresh();
   return { ok: true, id };
 }
 
-/** Remove um cartaz enviado mas não usado (o usuário trocou de imagem antes de salvar). */
+/** Remove uma imagem enviada mas não usada (o usuário trocou de imagem antes de salvar). */
 export async function discardUploadedPoster(url: string): Promise<void> {
   if (!(await canManage())) return;
   const supabase = await createClient();
-  // só apaga se nenhum aviso usa essa imagem
-  const { count } = await supabase.from("announcements").select("id", { count: "exact", head: true }).eq("poster_url", url);
-  if (!count) await removePoster(supabase, url);
+  await removePosterIfUnused(supabase, url);
 }
