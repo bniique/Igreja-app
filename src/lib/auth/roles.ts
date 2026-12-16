@@ -20,7 +20,8 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   media: "Mídia",
   projection: "Projeção",
   pastor: "Pastor (vê tudo)",
-  admin: "Administração",
+  office: "Administrativo da igreja",
+  admin: "Admin do app",
 };
 
 /** Mesma regra do banco (public.has_role): admin possui todas as roles. */
@@ -47,12 +48,12 @@ export const APP_MODULES = [
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media", "pastor", "projection"] },
   { href: "/app/briefing", label: "Briefing para a Mídia", roles: ["leader"] },
   { href: "/app/agendar-midia", label: "Agendar com a Mídia", roles: ["leader"] },
-  { href: "/app/agenda", label: "Agenda dos Departamentos", roles: ["leader", "pastor"] },
-  { href: "/app/solicitacoes", label: "Solicitações Administrativas", roles: ["leader", "pastor"] },
+  { href: "/app/agenda", label: "Agenda dos Departamentos", roles: ["leader", "pastor", "office"] },
+  { href: "/app/solicitacoes", label: "Solicitações Administrativas", roles: ["leader", "pastor", "office"] },
   { href: "/app/midia", label: "Painel da Mídia", roles: ["media", "pastor"] },
   { href: "/projecao/controle", label: "Projeção", roles: ["projection"] },
   { href: "/app/admin/usuarios", label: "Membros e Acessos", roles: ["admin"] },
-  { href: "/app/admin/cultos", label: "Cultos Fixos (programação)", roles: ["admin"] },
+  { href: "/app/admin/cultos", label: "Cultos Fixos (programação)", roles: ["office"] },
 ] as const satisfies readonly { href: string; label: string; roles: readonly AppRole[] }[];
 
 /** Prefixos de rota protegidos por role (verificados no servidor). */
@@ -69,6 +70,11 @@ export function canAccessPath(roles: readonly AppRole[] | null | undefined, path
     (r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`),
   );
   return rule ? hasAnyRole(roles, rule.roles) : true;
+}
+
+/** Administrativo da igreja (ou admin do app): solicitações, choques da agenda, cultos fixos. */
+export function isOffice(roles: readonly AppRole[] | null | undefined) {
+  return hasRole(roles, "office");
 }
 
 /** Admin e pastor enxergam tudo (mesma regra de public.can_see_everything()). */

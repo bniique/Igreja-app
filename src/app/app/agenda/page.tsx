@@ -30,9 +30,9 @@ function Section({ title, empty, children }: { title: string; empty: string; chi
 }
 
 async function Agenda() {
-  const me = await requireProfile(["leader", "pastor"]);
-  const isAdmin = hasRole(me.roles, "admin");
-  const seesAll = canSeeEverything(me.roles);
+  const me = await requireProfile(["leader", "pastor", "office"]);
+  const isAdmin = hasRole(me.roles, "office");
+  const seesAll = canSeeEverything(me.roles) || isAdmin;
   const today = churchToday();
   const supabase = await createClient();
 

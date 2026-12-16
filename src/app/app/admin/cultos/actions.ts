@@ -42,7 +42,7 @@ function refresh() {
 
 async function isAdmin() {
   const me = await getCurrentProfile();
-  return !!me && hasRole(me.roles, "admin");
+  return !!me && hasRole(me.roles, "office");
 }
 
 export async function saveSchedule(id: string | null, input: ScheduleInput): Promise<ScheduleResult> {

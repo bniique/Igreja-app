@@ -14,9 +14,9 @@ import { StatusTabs } from "./status-tabs";
 export const metadata = { title: "Solicitações Administrativas" };
 
 async function Solicitacoes() {
-  const me = await requireProfile(["leader", "pastor"]);
-  const seesAll = canSeeEverything(me.roles);
-  const isAdmin = hasRole(me.roles, "admin");
+  const me = await requireProfile(["leader", "pastor", "office"]);
+  const isAdmin = hasRole(me.roles, "office");
+  const seesAll = canSeeEverything(me.roles) || isAdmin;
   const supabase = await createClient();
 
   let query = supabase

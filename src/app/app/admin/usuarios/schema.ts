@@ -4,7 +4,7 @@ import { CHURCH_TITLES } from "@/lib/auth/roles";
 import { DEPARTMENT_SLUGS } from "@/lib/departments";
 
 /** Acessos especiais que o admin pode marcar (todo usuário já é "membro"). */
-export const SPECIAL_ROLES = ["reception", "leader", "media", "projection", "pastor", "admin"] as const;
+export const SPECIAL_ROLES = ["reception", "leader", "media", "projection", "pastor", "office", "admin"] as const;
 
 export const updateAccessSchema = z.object({
   userId: z.uuid("Usuário inválido."),

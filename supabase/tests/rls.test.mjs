@@ -1,4 +1,4 @@
-const U = { pastor:'00000000-0000-0000-0000-000000000011', media2:'00000000-0000-0000-0000-000000000010', admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
+const U = { office:'00000000-0000-0000-0000-000000000012', pastor:'00000000-0000-0000-0000-000000000011', media2:'00000000-0000-0000-0000-000000000010', admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
 let pass=0, fail=0
 export default async function runRlsTests(db) {
   for (const [k,id] of Object.entries(U)) await db.query(`insert into auth.users values ($1, $2)`, [id, {full_name:k}])
@@ -99,7 +99,7 @@ export default async function runRlsTests(db) {
 
   // Aba Membros e Acessos
   const lu = await ok('admin lista usuários', 'admin', `select * from admin_list_users()`)
-  if (lu && lu.rows.length === 8) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }
+  if (lu && lu.rows.length === 9) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }
   await ko('membro não lista usuários', 'member', `select * from admin_list_users()`)
   await ko('líder não lista usuários', 'leader', `select * from admin_list_users()`)
   await ko('último admin não pode se rebaixar', 'admin', `update profiles set roles='{member}' where id=auth.uid()`)
@@ -191,6 +191,24 @@ export default async function runRlsTests(db) {
   await ok('líder cancela pendente', 'leader', `delete from admin_requests where id='${ar2.rows[0].id}' returning id`)
   await ko('líder não cancela aprovada', 'leader', `delete from admin_requests where status='approved' returning id`)
   await ok('admin exclui evento de qualquer um', 'admin', `delete from calendar_events where title='Chá'`)
+
+  // Administrativo da igreja (office)
+  await db.exec(`update profiles set roles='{office}' where id='${U.office}'`)
+  const ar3 = await ok('líder abre pedido p/ administrativo', 'leader', `insert into admin_requests(department,category,title,details) values ('creio','Compra','Cadeiras','10 cadeiras') returning id`)
+  await ok('administrativo vê todos os pedidos', 'office', `select * from admin_requests where id='${ar3.rows[0].id}'`)
+  await ok('administrativo aprova', 'office', `update admin_requests set status='approved', admin_notes='Ok' where id='${ar3.rows[0].id}' returning id`)
+  await ok('administrativo comenta', 'office', `insert into admin_request_notes(request_id,note,author_id) values ('${ar3.rows[0].id}','Comprado','${U.office}')`)
+  await ko('mídia não aprova pedido', 'media', `update admin_requests set status='completed' where id='${ar3.rows[0].id}' returning id`)
+  await ok('líder marca reservado', 'leader', `insert into calendar_events(title,department,event_date,shift,visibility,visible_to) values ('Reservado','creio',${d(40)},'noite','departments','{creio}')`)
+  const oc = await as('office', `select count(*)::int c from calendar_events where title='Reservado'`)
+  if (oc.rows[0].c === 1) pass++; else { fail++; console.log('✗ administrativo vê reservado') }
+  await ok('administrativo altera evento de líder', 'office', `update calendar_events set event_date=${d(41)} where title='Reservado' returning id`)
+  await ok('administrativo exclui evento', 'office', `delete from calendar_events where title='Reservado' returning id`)
+  await ok('administrativo cria culto fixo', 'office', `insert into service_schedules(name,weekday,start_time) values ('Culto de Jovens',5,'20:00') returning id`)
+  await ok('administrativo envia banner em cultos/', 'office', `insert into storage.objects(bucket_id,name) values ('posters','cultos/a.jpg')`)
+  await ko('administrativo não envia fora de cultos/', 'office', `insert into storage.objects(bucket_id,name) values ('posters','2026/a.jpg')`)
+  await ko('administrativo não dá acessos', 'office', `update profiles set roles='{admin}' where id='${U.office}'`)
+  await ko('administrativo não publica no mural', 'office', `insert into announcements(title) values ('x')`)
 
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)

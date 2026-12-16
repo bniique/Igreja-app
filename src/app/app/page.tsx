@@ -69,8 +69,8 @@ async function pendingAdminRequests() {
 async function Modules({ searchParams }: { searchParams: PageProps<"/app">["searchParams"] }) {
   const [profile, params] = await Promise.all([requireProfile(), searchParams]);
   const modules = APP_MODULES.filter((m) => hasAnyRole(profile.roles, m.roles));
-  const clashes = canSeeEverything(profile.roles) ? await agendaClashes() : 0;
-  const pendingRequests = hasAnyRole(profile.roles, ["admin"]) ? await pendingAdminRequests() : 0;
+  const clashes = canSeeEverything(profile.roles) || hasAnyRole(profile.roles, ["office"]) ? await agendaClashes() : 0;
+  const pendingRequests = hasAnyRole(profile.roles, ["office"]) ? await pendingAdminRequests() : 0;
 
   return (
     <>

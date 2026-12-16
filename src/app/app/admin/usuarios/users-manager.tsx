@@ -172,7 +172,9 @@ function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
               ))}
             </div>
             <p className="text-xs text-muted-foreground">
-              Sem nenhum marcado, a pessoa fica só como membro.
+              Sem nenhum marcado, a pessoa fica só como membro. <strong>Administrativo da igreja</strong> responde as
+              solicitações dos líderes, resolve choques da agenda e mantém os cultos fixos. <strong>Admin do app</strong> só
+              é preciso para dar acessos.
             </p>
           </fieldset>
 

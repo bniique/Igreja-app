@@ -64,7 +64,7 @@ const statusSchema = z.enum(["pending", "approved", "rejected", "completed"]);
 /** Admin muda a situação; a observação entra no histórico (trigger do banco). */
 export async function setRequestStatus(id: string, status: string, note: string): Promise<SolicitacaoResult> {
   const me = await getCurrentProfile();
-  if (!me || !hasRole(me.roles, "admin")) return { ok: false, error: "Somente a administração." };
+  if (!me || !hasRole(me.roles, "office")) return { ok: false, error: "Somente o administrativo da igreja." };
   const st = statusSchema.safeParse(status);
   if (!idSchema.safeParse(id).success || !st.success) return { ok: false, error: "Dados inválidos." };
   const text = note.trim().slice(0, 1000) || null;

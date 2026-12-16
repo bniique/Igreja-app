@@ -198,6 +198,11 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 ### Cultos fixos (admin)
 - `/app/admin/cultos` (módulo "Cultos Fixos (programação)", só admin): cria/altera/pausa (`active`)/exclui `service_schedules`, com upload do banner padrão para `posters/cultos/`. Sem migration nova (RLS "admin gerencia" já existia). `removePosterIfUnused` também confere `service_schedules`.
 
+### Acesso "Administrativo da igreja" (role `office`)
+- Decisão do usuário: o admin do app **não** é o administrativo da igreja e não deve ser gargalo. Cada pedido vai para quem cuida dele (solicitações → administrativo; briefing/agendamento → mídia).
+- Migration `20261216000017_administrativo.sql` (bundle `supabase/fase3l_administrativo.sql`): `office` no enum (comparado como texto), `public.is_office()` (admin ou office). Office: lê/atualiza/comenta `admin_requests`; lê todos os `calendar_events` e altera/exclui; gerencia `service_schedules`; envia/apaga em `posters/cultos/`. Não dá acessos nem publica no mural.
+- No app: `hasRole(roles, "office")` / `isOffice()` (admin continua passando). Módulos Agenda, Solicitações e Cultos Fixos incluem `office`.
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.

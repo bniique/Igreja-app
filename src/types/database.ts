@@ -4,7 +4,7 @@
  *   npx supabase gen types typescript --project-id <id> > src/types/database.ts
  */
 
-export type AppRole = "member" | "reception" | "leader" | "media" | "projection" | "pastor" | "admin";
+export type AppRole = "member" | "reception" | "leader" | "media" | "projection" | "pastor" | "office" | "admin";
 export type MediaRequestStatus = "briefing" | "in_progress" | "approval" | "delivered";
 export type MediaFormat =
   | "feed_4_5"
