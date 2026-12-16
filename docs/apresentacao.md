@@ -12,8 +12,8 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 |---|---|
 | **Membro** (todos) | Vê mural, cultos e banners, calendário, galeria pós-culto. Compartilha no WhatsApp. |
 | **Recepção** | Cadastra visitantes na porta em menos de 15 segundos. Gera QR Code para o púlpito. |
-| **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Pede artes/fotos/vídeos à mídia (briefing). Visão de Púlpito. |
-| **Mídia** | Quadro de produção dos pedidos (briefing). Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
+| **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Pede artes/fotos/vídeos à mídia (briefing) e agenda horários com a mídia. Visão de Púlpito. |
+| **Mídia** | Quadro de produção dos pedidos (briefing), horários livres e agendamentos. Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
 | **Projeção** | Opera o telão (em construção). |
 | **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados, visitantes e o quadro da mídia. Não altera nada. |
 | **Administração** | Faz tudo: dá acessos, vê choques de datas, altera ou exclui qualquer evento. |
@@ -66,9 +66,14 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - Na entrega, o líder recebe o **link do material final** (Drive).
 - O líder acompanha cada pedido por uma barrinha de etapas.
 
+### 10. Agendar com a Mídia
+- A mídia cadastra seus **horários livres** (ex.: sábado das 14h às 18h, de 1 em 1 hora) e para que servem: **gravação de vídeo/chamada**, **sessão de fotos** ou **reunião de alinhamento**.
+- O líder escolhe o tipo → vê só os **horários livres das próximas 4 semanas** → escolhe → informa departamento e objetivo. Pronto.
+- **Horário ocupado some da lista** e dois líderes nunca conseguem marcar o mesmo horário (o banco bloqueia).
+- O líder pode cancelar; a mídia vê todos os agendamentos com nome de quem marcou.
+
 ## Em construção
 - Envio de louvores e hinos dos departamentos (orquestra / playback) e acervo de letras
-- Agendamento com a mídia (gravação, fotos, reunião)
 - Solicitações administrativas
 - Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
 - Aba da EBD

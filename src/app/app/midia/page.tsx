@@ -1,5 +1,8 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { CalendarClock, Clock } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import type { RequestView } from "@/components/briefing/request-card";
 import { withSignedPreviews } from "@/lib/briefing-data";
 import { hasRole } from "@/lib/auth/roles";
@@ -24,7 +27,26 @@ async function Painel() {
     .limit(300);
   if (error) return <p className="text-sm text-destructive">Não foi possível carregar (código: {error.code}).</p>;
   const requests = await withSignedPreviews(supabase, (data ?? []) as RequestView[]);
-  return <Kanban requests={requests} readOnly={!hasRole(me.roles, "media")} />;
+  const isMedia = hasRole(me.roles, "media");
+  return (
+    <>
+      <div className="mb-4 grid grid-cols-2 gap-2">
+        <Button asChild variant="outline">
+          <Link href="/app/midia/agendamentos">
+            <CalendarClock /> Agendamentos
+          </Link>
+        </Button>
+        {isMedia && (
+          <Button asChild variant="outline">
+            <Link href="/app/midia/horarios">
+              <Clock /> Horários livres
+            </Link>
+          </Button>
+        )}
+      </div>
+      <Kanban requests={requests} readOnly={!isMedia} />
+    </>
+  );
 }
 
 export default function MidiaPage() {

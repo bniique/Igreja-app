@@ -182,6 +182,10 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - `/app/midia` (mídia; pastor só lê): Kanban em abas (`kanban.tsx`), card compartilhado `src/components/briefing/request-card.tsx`; prévia enviada direto ao bucket privado e exibida com link assinado (`src/lib/briefing-data.ts`). Ações em `src/app/app/midia/actions.ts`.
 - `DepartmentPicker` reutilizável em `src/components/app/department-picker.tsx`.
 
+### Agendar com a Mídia
+- Migration `20261216000014_agendar_midia.sql` (bundle `supabase/fase3i_agendar_midia.sql`): trigger `enforce_media_booking_window` (horário dentro de janela ativa de `media_availability`, mesmo tipo, fuso SP; líder não muda horário, só cancela); pastor lê.
+- Slots calculados em `src/lib/media-booking.ts` (`availableSlots`, offset fixo -03:00). Líder: `/app/agendar-midia`. Mídia: `/app/midia/horarios` (janelas) e `/app/midia/agendamentos` (lista; pastor só lê).
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Tela de admin para editar a programação fixa (hoje só via SQL).

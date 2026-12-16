@@ -40,10 +40,17 @@ export default async function runRlsTests(db) {
   await ok('líder aprova prévia', 'leader', `select review_media_preview('${id}', true, 'Ficou ótimo')`)
 
   const bk = (h1,h2) => `insert into media_bookings(booking_type,starts_at,ends_at,department,purpose) values ('photo', date_trunc('day',now())+interval '3 day'+interval '${h1} hour', date_trunc('day',now())+interval '3 day'+interval '${h2} hour','Jovens','Fotos')`
+  await ko('sem janela da mídia não agenda', 'leader', bk(10,11))
+  await ko('líder não cria janela', 'leader', `insert into media_availability(weekday,start_time,end_time) values (1,'08:00','12:00')`)
+  for (let w = 0; w < 7; w++) await ok('mídia abre janela '+w, 'media', `insert into media_availability(weekday,start_time,end_time,booking_types) values (${w},'00:00','23:59','{photo,video}')`)
+  await ko('tipo fora da janela', 'leader', bk(10,11).replace("'photo'","'meeting'"))
   await ok('agenda 10-11', 'leader', bk(10,11))
   await ko('conflito 10:30-11:30', 'leader2', bk('10.5','11.5'))
   await ok('agenda 11-12 (encosta)', 'leader2', bk(11,12))
   const bs = await as('leader2', `select count(*)::int c from media_busy_slots(now(), now()+interval '10 day')`); if (bs.rows[0].c===2) pass++; else { fail++; console.log('✗ busy slots', bs.rows) }
+  await ko('líder não muda horário', 'leader', `update media_bookings set starts_at=starts_at+interval '3 hour', ends_at=ends_at+interval '3 hour' where requester_id=auth.uid() returning id`)
+  await ok('líder cancela o seu', 'leader', `update media_bookings set status='cancelled' where requester_id=auth.uid() returning id`)
+  await ok('horário volta a ficar livre', 'leader2', bk('10.5','11'))
 
   await ok('recepção cadastra família', 'recep', `insert into visitors(names,has_congregation,congregation_name,is_invited,invited_by) values ('Carlos, Ana e Pedro',true,'AD Brás',true,'Irmã Maria')`)
   await ok('recepção sem congregação', 'recep', `insert into visitors(names,has_congregation,is_invited) values ('João',false,false)`)
