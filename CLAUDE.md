@@ -171,13 +171,13 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 
 ### Agenda (pedidos de data) e acesso Pastor
 - Migration `20261216000010_agenda_pastor.sql` (bundle `supabase/fase3e_agenda_pastor.sql`): role `pastor` (vê tudo, não altera; comparado como texto na migration por causa do enum novo), `profiles.departments text[]` (só admin altera), funções `can_see_everything()` e `my_departments()`.
-- `calendar_events`: `visibility` ('all' | 'departments') + `visible_to text[]`, `start_time`, `admin_note`, `reviewed_*`. Leitura: admin/pastor tudo; dono vê os próprios pedidos; demais só aprovados e públicos ou do seu departamento. Inserir: líder (status `requested`; admin já aprova). Alterar/excluir: só admin.
-- Choques (mesmo dia+turno com outro evento ou culto fixo) não aparecem para o líder: só para admin/pastor em `/app/agenda` e no selo do card "Pedidos de Data" na home (`conflictsFor` em `src/lib/agenda.ts`).
-- Telas: `/app/agenda` (líder: meus pedidos; admin/pastor: pendentes + aprovados), `/app/agenda/nova`, `/app/agenda/[id]/editar` (admin). Eventos aprovados aparecem no calendário `/app/cultos` (bolinha verde).
+- `calendar_events`: `visibility` ('all' | 'departments') + `visible_to text[]`, `start_time`. **Sem aprovação** (migration `..._011_agenda_sem_aprovacao.sql`, bundle `fase3f`): líder marca direto (`status` sempre `approved`); altera/exclui só o que criou (`requester_id`); admin altera/exclui tudo. Leitura: admin/pastor tudo; dono os seus; demais os públicos ou do seu departamento. (`admin_note`/`reviewed_*` ficaram sem uso.)
+- Choques (mesmo dia+turno com outro evento ou culto fixo) não aparecem para o líder: só para admin/pastor em `/app/agenda` (seção "Choques de data") e no selo do card "Agenda dos Departamentos" na home (`conflictsFor` em `src/lib/agenda.ts`). A administração resolve falando com os líderes.
+- Telas: `/app/agenda` (líder: meus eventos; admin/pastor: choques + todos), `/app/agenda/nova`, `/app/agenda/[id]/editar` (admin ou quem criou). Eventos aparecem no calendário `/app/cultos` (bolinha verde).
 - Pastor também usa a Visão de Púlpito (pode marcar visitante como apresentado).
 
 ### Pendências combinadas com o usuário
-- Notificação de verdade (push) para o admin quando chegar pedido/choque — hoje é um selo na tela inicial.
+- Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Tela de admin para editar a programação fixa (hoje só via SQL).
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
 - Integração com o Muse (agente da Meta): avaliar depois que os banners estiverem prontos.

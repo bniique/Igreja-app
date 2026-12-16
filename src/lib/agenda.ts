@@ -1,3 +1,4 @@
+import { getDepartment } from "@/lib/departments";
 import type { ServiceOccurrence } from "@/lib/services";
 import type { CalendarEvent, DayShift } from "@/types/database";
 
@@ -17,7 +18,7 @@ export function conflictsFor(event: CalendarEvent, events: CalendarEvent[], serv
   for (const other of events) {
     if (other.id === event.id || other.status === "rejected") continue;
     if (other.event_date === event.event_date && other.shift === event.shift) {
-      msgs.push(`${other.title} (${other.department})${other.status === "requested" ? " — também aguardando" : ""}`);
+      msgs.push(`${other.title} (${getDepartment(other.department)?.name ?? other.department})`);
     }
   }
   for (const s of services) {

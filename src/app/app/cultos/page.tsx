@@ -59,7 +59,7 @@ async function Cultos({ searchParams }: { searchParams: PageProps<"/app/cultos">
       {hasRole(me.roles, "leader") && (
         <Button asChild className="mb-3 w-full">
           <Link href="/app/agenda/nova">
-            <Plus /> {hasRole(me.roles, "admin") ? "Adicionar evento" : "Pedir uma data"}
+            <Plus /> Marcar evento
           </Link>
         </Button>
       )}
@@ -86,6 +86,7 @@ async function Cultos({ searchParams }: { searchParams: PageProps<"/app/cultos">
           events={(agendaRes.data ?? []) as CalendarEvent[]}
           canEdit={canEdit}
           isAdmin={hasRole(me.roles, "admin")}
+          meId={me.id}
         />
       )}
     </>

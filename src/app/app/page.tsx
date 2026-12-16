@@ -45,24 +45,23 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/admin/usuarios": UsersRound,
 };
 
-/** Pedidos de data pendentes e quantos têm choque de dia/turno (aviso para admin e pastor). */
-async function agendaNotices() {
+/** Quantos eventos futuros têm choque de dia/turno (alerta para admin e pastor). */
+async function agendaClashes() {
   const today = churchToday();
   const supabase = await createClient();
   const { data } = await supabase.from("calendar_events").select("*").gte("event_date", today).neq("status", "rejected").limit(300);
   const events = (data ?? []) as CalendarEvent[];
-  const pending = events.filter((e) => e.status === "requested");
-  if (pending.length === 0) return { pending: 0, conflicts: 0 };
-  const last = pending.reduce((m, e) => (e.event_date > m ? e.event_date : m), today);
+  if (events.length === 0) return 0;
+  const last = events.reduce((m, e) => (e.event_date > m ? e.event_date : m), today);
   const services = await loadOccurrences(today, last);
   const occ = services.ok ? services.occurrences : [];
-  return { pending: pending.length, conflicts: pending.filter((e) => conflictsFor(e, events, occ).length > 0).length };
+  return events.filter((e) => conflictsFor(e, events, occ).length > 0).length;
 }
 
 async function Modules({ searchParams }: { searchParams: PageProps<"/app">["searchParams"] }) {
   const [profile, params] = await Promise.all([requireProfile(), searchParams]);
   const modules = APP_MODULES.filter((m) => hasAnyRole(profile.roles, m.roles));
-  const notices = canSeeEverything(profile.roles) ? await agendaNotices() : null;
+  const clashes = canSeeEverything(profile.roles) ? await agendaClashes() : 0;
 
   return (
     <>
@@ -97,10 +96,9 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="flex-1 font-medium">{m.label}</span>
-              {m.href === "/app/agenda" && notices && notices.pending > 0 && (
+              {m.href === "/app/agenda" && clashes > 0 && (
                 <Badge variant="warning">
-                  {notices.pending} {notices.pending === 1 ? "pedido" : "pedidos"}
-                  {notices.conflicts > 0 ? ` · ${notices.conflicts} choque${notices.conflicts > 1 ? "s" : ""}` : ""}
+                  ⚠️ {clashes} {clashes === 1 ? "choque" : "choques"}
                 </Badge>
               )}
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden />

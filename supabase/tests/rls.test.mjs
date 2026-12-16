@@ -67,7 +67,10 @@ export default async function runRlsTests(db) {
   await ok('cal 1', 'leader', `insert into calendar_events(title,department,event_date,shift) values ('Congresso','Jovens',${d(20)},'noite')`)
   await ok('cal 2', 'leader2', `insert into calendar_events(title,department,event_date,shift) values ('Chá','Senhoras',${d(20)},'noite')`)
   const cc = await as('admin', `select count(*)::int c from calendar_conflicts`); if (cc.rows[0].c===2) pass++; else { fail++; console.log('✗ conflitos', cc.rows) }
-  await ko('líder aprova o próprio evento', 'leader', `update calendar_events set status='approved'`)
+  await ko('líder não altera evento de outro', 'leader', `update calendar_events set title='x' where title='Chá' returning id`)
+  await ko('líder não exclui evento de outro', 'leader', `delete from calendar_events where title='Chá' returning id`)
+  await ok('líder altera o próprio evento', 'leader', `update calendar_events set description='ok' where title='Congresso' returning id`)
+  await ko('líder não pode recusar/deixar pendente', 'leader', `update calendar_events set status='requested' where title='Congresso' returning id`)
 
   const ar = await ok('líder abre pedido admin', 'leader', `insert into admin_requests(department,category,title,details) values ('Jovens','Compra','Cadeiras','10 cadeiras') returning id`)
   await ok('admin aprova', 'admin', `update admin_requests set status='approved', admin_notes='Ok' where id='${ar.rows[0].id}'`)
@@ -150,19 +153,18 @@ export default async function runRlsTests(db) {
   if (pc.rows[0].c === ac.rows[0].c && ac.rows[0].c > 0) pass++; else { fail++; console.log('✗ pastor vê tudo', pc.rows, ac.rows) }
   await ok('líder pede evento reservado', 'leader', `insert into calendar_events(title,department,event_date,shift,visibility,visible_to) values ('Reunião interna','creio',${d(30)},'noite','departments','{creio,umadeb}')`)
   await ko('reservado sem departamento', 'leader', `insert into calendar_events(title,department,event_date,shift,visibility) values ('X','creio',${d(30)},'noite','departments')`)
-  const pend = await as('recep', `select count(*)::int c from calendar_events where title='Reunião interna'`)
-  if (pend.rows[0].c === 0) pass++; else { fail++; console.log('✗ pendente não aparece para outros') }
-  await db.exec(`update calendar_events set status='approved' where title='Reunião interna'`)
+  await ko('líder não marca como pendente', 'leader', `insert into calendar_events(title,department,event_date,shift,status) values ('Y','creio',${d(30)},'noite','requested')`)
   const seeCreio = await as('leader2', `select count(*)::int c from calendar_events where title='Reunião interna'`)
   const seeUmadeb = await as('recep', `select count(*)::int c from calendar_events where title='Reunião interna'`)
   const seeOther = await as('member', `select count(*)::int c from calendar_events where title='Reunião interna'`)
   if (seeCreio.rows[0].c === 1 && seeUmadeb.rows[0].c === 1 && seeOther.rows[0].c === 0) pass++; else { fail++; console.log('✗ visibilidade por departamento', seeCreio.rows, seeUmadeb.rows, seeOther.rows) }
   await ko('pastor não altera evento', 'pastor', `update calendar_events set title='x' where title='Reunião interna' returning id`)
   await ko('pastor não exclui evento', 'pastor', `delete from calendar_events where title='Reunião interna' returning id`)
-  await ko('líder não exclui o próprio pedido', 'leader', `delete from calendar_events where title='Reunião interna' returning id`)
+  await ko('outro líder não exclui', 'leader2', `delete from calendar_events where title='Reunião interna' returning id`)
   await ko('líder não muda os próprios departamentos', 'leader2', `update profiles set departments='{ufadeb}' where id='${U.leader2}'`)
   await ok('pastor vê visitantes', 'pastor', `select * from visitors`)
-  await ok('admin exclui evento', 'admin', `delete from calendar_events where title='Reunião interna'`)
+  await ok('líder exclui o próprio evento', 'leader', `delete from calendar_events where title='Reunião interna'`)
+  await ok('admin exclui evento de qualquer um', 'admin', `delete from calendar_events where title='Chá'`)
 
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)

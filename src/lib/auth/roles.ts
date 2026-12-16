@@ -47,7 +47,7 @@ export const APP_MODULES = [
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media"] },
   { href: "/app/briefing", label: "Briefing para a Mídia", roles: ["leader"] },
   { href: "/app/agendar-midia", label: "Agendar com a Mídia", roles: ["leader"] },
-  { href: "/app/agenda", label: "Pedidos de Data", roles: ["leader", "pastor"] },
+  { href: "/app/agenda", label: "Agenda dos Departamentos", roles: ["leader", "pastor"] },
   { href: "/app/solicitacoes", label: "Solicitações Administrativas", roles: ["leader"] },
   { href: "/app/midia", label: "Painel da Mídia", roles: ["media"] },
   { href: "/projecao/controle", label: "Projeção", roles: ["projection"] },

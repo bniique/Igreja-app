@@ -36,6 +36,7 @@ export function CalendarView({
   events,
   canEdit,
   isAdmin,
+  meId,
 }: {
   month: string; // YYYY-MM
   label: string;
@@ -47,6 +48,7 @@ export function CalendarView({
   events: CalendarEvent[];
   canEdit: boolean;
   isAdmin: boolean;
+  meId: string;
 }) {
   const [y, m] = month.split("-").map(Number);
   const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -168,7 +170,7 @@ export function CalendarView({
               <AnnouncementCard key={a.id} announcement={a} canEdit={canEdit} />
             ))}
             {selAgenda.map((e) => (
-              <EventCard key={e.id} event={e} canManage={isAdmin} showStatus={false} />
+              <EventCard key={e.id} event={e} canManage={isAdmin || e.requester_id === meId} />
             ))}
             {selServices.map((o) => (
               <ServiceCard key={o.key} occurrence={o} canEdit={canEdit && selected >= today} />

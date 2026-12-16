@@ -12,7 +12,7 @@ import { addDays } from "@/lib/services";
 import { loadOccurrences } from "@/lib/services-data";
 import { createClient } from "@/lib/supabase/server";
 
-export const metadata = { title: "Pedidos de Data" };
+export const metadata = { title: "Agenda dos Departamentos" };
 
 const SELECT = "*, requester:profiles!calendar_events_requester_id_fkey(full_name)";
 
@@ -41,7 +41,7 @@ async function Agenda() {
       {hasRole(me.roles, "leader") && (
         <Button asChild size="lg">
           <Link href="/app/agenda/nova">
-            <Plus /> {isAdmin ? "Adicionar evento" : "Pedir uma data"}
+            <Plus /> Marcar evento
           </Link>
         </Button>
       )}
@@ -53,12 +53,13 @@ async function Agenda() {
     </div>
   );
 
+  // Líder: só os próprios eventos (os de todos aparecem no calendário)
   if (!seesAll) {
     const { data, error } = await supabase
       .from("calendar_events")
-      .select(SELECT)
+      .select("*")
       .eq("requester_id", me.id)
-      .gte("event_date", addDays(today, -30))
+      .gte("event_date", today)
       .order("event_date");
     const mine = (data ?? []) as EventWithRequester[];
     return (
@@ -67,23 +68,22 @@ async function Agenda() {
         {error ? (
           <p className="text-sm text-destructive">Não foi possível carregar (código: {error.code}).</p>
         ) : (
-          <Section title="Meus pedidos" empty="Você ainda não pediu nenhuma data.">
+          <Section title="Meus eventos" empty="Você ainda não marcou nenhum evento.">
             {mine.map((e) => (
-              <EventCard key={e.id} event={{ ...e, requester: null }} canManage={false} />
+              <EventCard key={e.id} event={e} canManage />
             ))}
           </Section>
         )}
-        <p className="mt-4 text-xs text-muted-foreground">
-          Precisa mudar ou cancelar um pedido? Fale com a administração.
-        </p>
       </>
     );
   }
 
+  // Admin e pastor: tudo, com os choques de data em destaque
   const { data, error } = await supabase
     .from("calendar_events")
     .select(SELECT)
     .gte("event_date", today)
+    .neq("status", "rejected")
     .order("event_date")
     .order("shift")
     .limit(300);
@@ -91,9 +91,8 @@ async function Agenda() {
   const lastDate = events.reduce((max, e) => (e.event_date > max ? e.event_date : max), today);
   const services = await loadOccurrences(today, lastDate < addDays(today, 400) ? lastDate : addDays(today, 400));
   const occurrences = services.ok ? services.occurrences : [];
-
-  const pending = events.filter((e) => e.status === "requested");
-  const approved = events.filter((e) => e.status === "approved");
+  const withConflicts = events.map((e) => ({ e, c: conflictsFor(e, events, occurrences) }));
+  const clashes = withConflicts.filter((x) => x.c.length > 0);
 
   return (
     <>
@@ -101,18 +100,20 @@ async function Agenda() {
       {error && <p className="mb-3 text-sm text-destructive">Não foi possível carregar (código: {error.code}).</p>}
       {!isAdmin && (
         <p className="mb-4 rounded-xl bg-white/80 p-3 text-xs text-muted-foreground">
-          Acesso de pastor: você vê todos os pedidos e eventos, inclusive os reservados. Só a administração aprova ou altera.
+          Acesso de pastor: você vê todos os eventos, inclusive os reservados.
         </p>
       )}
       <div className="space-y-6">
-        <Section title={`Aguardando aprovação (${pending.length})`} empty="Nenhum pedido aguardando.">
-          {pending.map((e) => (
-            <EventCard key={e.id} event={e} canManage={isAdmin} conflicts={conflictsFor(e, events, occurrences)} />
-          ))}
-        </Section>
-        <Section title="Próximos eventos aprovados" empty="Nenhum evento aprovado daqui pra frente.">
-          {approved.map((e) => (
-            <EventCard key={e.id} event={e} canManage={isAdmin} conflicts={conflictsFor(e, events, occurrences)} />
+        {clashes.length > 0 && (
+          <Section title={`⚠️ Choques de data (${clashes.length})`} empty="">
+            {clashes.map(({ e, c }) => (
+              <EventCard key={e.id} event={e} canManage={isAdmin || e.requester_id === me.id} conflicts={c} />
+            ))}
+          </Section>
+        )}
+        <Section title="Próximos eventos" empty="Nenhum evento marcado daqui pra frente.">
+          {withConflicts.map(({ e, c }) => (
+            <EventCard key={e.id} event={e} canManage={isAdmin || e.requester_id === me.id} conflicts={c} />
           ))}
         </Section>
       </div>
@@ -123,7 +124,7 @@ async function Agenda() {
 export default function AgendaPage() {
   return (
     <div>
-      <h1 className="mb-3 font-display text-xl font-extrabold text-primary uppercase">Pedidos de Data</h1>
+      <h1 className="mb-3 font-display text-xl font-extrabold text-primary uppercase">Agenda dos Departamentos</h1>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white/70" />}>
         <Agenda />
       </Suspense>

@@ -47,12 +47,10 @@ export function EventForm({
   initial,
   myDepartments,
   today,
-  isAdmin,
 }: {
   initial?: CalendarEvent;
   myDepartments: string[];
   today: string;
-  isAdmin: boolean;
 }) {
   const router = useRouter();
   const known = DEPARTMENTS.some((d) => d.slug === initial?.department);
@@ -205,11 +203,6 @@ export function EventForm({
         )}
       </Field>
 
-      {!initial && !isAdmin && (
-        <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
-          O pedido vai para a administração aprovar. Depois de aprovado, aparece no calendário.
-        </p>
-      )}
       {formError && <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
 
       <div className="flex gap-2">
@@ -217,7 +210,7 @@ export function EventForm({
           Cancelar
         </Button>
         <Button type="submit" className="flex-1" disabled={pending}>
-          {pending ? "Enviando…" : initial ? "Salvar" : isAdmin ? "Adicionar" : "Enviar pedido"}
+          {pending ? "Salvando…" : initial ? "Salvar alterações" : "Marcar na agenda"}
         </Button>
       </div>
     </form>

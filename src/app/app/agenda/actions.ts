@@ -40,22 +40,16 @@ function refresh() {
   revalidatePath("/app");
 }
 
-/** Líder pede uma data (fica aguardando o admin). Admin adiciona já aprovado. */
+/** Líder marca o evento direto na agenda (sem aprovação). */
 export async function createEvent(input: EventInput): Promise<AgendaResult> {
   const me = await getCurrentProfile();
-  if (!me || !hasRole(me.roles, "leader")) return { ok: false, error: "Somente líderes podem pedir datas." };
+  if (!me || !hasRole(me.roles, "leader")) return { ok: false, error: "Somente líderes podem marcar eventos." };
   const p = parse(input);
   if (!p.ok) return p.result;
   if (p.data.eventDate < churchToday()) return { ok: false, error: "Escolha uma data de hoje em diante.", fieldErrors: { eventDate: "Data já passou." } };
 
-  const isAdmin = hasRole(me.roles, "admin");
   const supabase = await createClient();
-  const { error } = await supabase.from("calendar_events").insert({
-    ...toRow(p.data),
-    requester_id: me.id,
-    status: isAdmin ? "approved" : "requested",
-    ...(isAdmin ? { reviewed_by: me.id, reviewed_at: new Date().toISOString() } : {}),
-  });
+  const { error } = await supabase.from("calendar_events").insert({ ...toRow(p.data), requester_id: me.id, status: "approved" });
   if (error) {
     console.error("Falha ao pedir data", error);
     return { ok: false, error: `Não foi possível enviar (código: ${error.code}).` };
@@ -66,52 +60,38 @@ export async function createEvent(input: EventInput): Promise<AgendaResult> {
 
 const idSchema = z.uuid();
 
-async function requireAdmin() {
+/** Admin pode tudo; o líder só mexe no evento que ele mesmo criou. (O banco confere de novo.) */
+async function canChange(id: string) {
   const me = await getCurrentProfile();
-  return me && hasRole(me.roles, "admin") ? me : null;
+  if (!me || !idSchema.safeParse(id).success) return false;
+  if (hasRole(me.roles, "admin")) return true;
+  if (!hasRole(me.roles, "leader")) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.from("calendar_events").select("requester_id").eq("id", id).maybeSingle<{ requester_id: string }>();
+  return data?.requester_id === me.id;
 }
 
 export async function updateEvent(id: string, input: EventInput): Promise<AgendaResult> {
-  if (!(await requireAdmin())) return { ok: false, error: "Somente a administração altera eventos." };
-  if (!idSchema.safeParse(id).success) return { ok: false, error: "Evento inválido." };
+  if (!(await canChange(id))) return { ok: false, error: "Você só pode alterar eventos criados por você." };
   const p = parse(input);
   if (!p.ok) return p.result;
   const supabase = await createClient();
-  const { error } = await supabase.from("calendar_events").update(toRow(p.data)).eq("id", id);
-  if (error) {
-    console.error("Falha ao editar evento", error);
-    return { ok: false, error: `Não foi possível salvar (código: ${error.code}).` };
-  }
-  refresh();
-  return { ok: true };
-}
-
-export async function reviewEvent(id: string, decision: "approved" | "rejected", note: string): Promise<AgendaResult> {
-  const me = await requireAdmin();
-  if (!me) return { ok: false, error: "Somente a administração aprova pedidos." };
-  if (!idSchema.safeParse(id).success || !["approved", "rejected"].includes(decision)) return { ok: false, error: "Dados inválidos." };
-  const adminNote = note.trim().slice(0, 500) || null;
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("calendar_events")
-    .update({ status: decision, admin_note: adminNote, reviewed_by: me.id, reviewed_at: new Date().toISOString() })
-    .eq("id", id);
-  if (error) {
-    console.error("Falha ao revisar evento", error);
-    return { ok: false, error: `Não foi possível salvar (código: ${error.code}).` };
+  const { data, error } = await supabase.from("calendar_events").update(toRow(p.data)).eq("id", id).select("id");
+  if (error || !data?.length) {
+    if (error) console.error("Falha ao editar evento", error);
+    return { ok: false, error: `Não foi possível salvar${error ? ` (código: ${error.code})` : ""}.` };
   }
   refresh();
   return { ok: true };
 }
 
 export async function deleteEvent(id: string): Promise<AgendaResult> {
-  if (!(await requireAdmin())) return { ok: false, error: "Somente a administração exclui eventos." };
-  if (!idSchema.safeParse(id).success) return { ok: false, error: "Evento inválido." };
+  if (!(await canChange(id))) return { ok: false, error: "Você só pode excluir eventos criados por você." };
   const supabase = await createClient();
-  const { error } = await supabase.from("calendar_events").delete().eq("id", id);
-  if (error) {
-    console.error("Falha ao excluir evento", error);
-    return { ok: false, error: `Não foi possível excluir (código: ${error.code}).` };
+  const { data, error } = await supabase.from("calendar_events").delete().eq("id", id).select("id");
+  if (error || !data?.length) {
+    if (error) console.error("Falha ao excluir evento", error);
+    return { ok: false, error: `Não foi possível excluir${error ? ` (código: ${error.code})` : ""}.` };
   }
   refresh();
   return { ok: true };
