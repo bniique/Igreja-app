@@ -43,7 +43,7 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
   return (
     <>
       <section className="mb-6">
-        <h1 className="text-2xl font-semibold">Olá, {profile.full_name.split(" ")[0] || "bem-vindo(a)"}!</h1>
+        <h1 className="font-display text-xl font-extrabold text-primary uppercase">Olá, {profile.full_name.split(" ")[0] || "bem-vindo(a)"}!</h1>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {profile.roles.map((role) => (
             <Badge key={role} variant="secondary">
@@ -67,7 +67,7 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
             <Link
               key={m.href}
               href={m.href}
-              className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:bg-secondary active:bg-secondary"
+              className="flex items-center gap-3 rounded-xl border border-white/70 bg-white/85 p-4 shadow-sm backdrop-blur transition-colors hover:bg-secondary active:bg-secondary"
             >
               <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Icon className="size-5" aria-hidden />

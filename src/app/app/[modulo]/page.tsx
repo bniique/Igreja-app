@@ -20,7 +20,7 @@ async function ModulePlaceholder({ params }: { params: PageProps<"/app/[modulo]"
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
       <Construction className="size-10 text-muted-foreground" aria-hidden />
-      <h1 className="text-xl font-semibold">{mod.label}</h1>
+      <h1 className="font-display text-lg font-extrabold text-primary uppercase">{mod.label}</h1>
       <p className="max-w-xs text-sm text-muted-foreground">
         Este módulo está em construção e chega na próxima fase.
       </p>

@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Montserrat, Unbounded } from "next/font/google";
 
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Fontes da identidade visual (aproximações gratuitas das usadas nas artes da igreja)
+const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"] });
+const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["300", "500", "800"] });
 
 export const metadata: Metadata = {
   title: { default: "AD Belém Jardim Monte Alegre", template: "%s · AD Belém JMA" },
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1f3a8a" },
-    { media: "(prefers-color-scheme: dark)", color: "#141b2e" },
+    { media: "(prefers-color-scheme: light)", color: "#004aad" },
+    { media: "(prefers-color-scheme: dark)", color: "#004aad" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -28,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${montserrat.variable} ${unbounded.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         <RegisterServiceWorker />

@@ -6,8 +6,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-montserrat);
+  --font-display: var(--font-unbounded);
+  --font-mono: ui-monospace, monospace;
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -23,6 +24,8 @@
   --color-destructive: var(--destructive);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-red: var(--brand-red);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -34,26 +37,28 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.003 250);
-  --foreground: oklch(0.2 0.03 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.03 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.03 260);
-  --primary: oklch(0.38 0.13 262);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.95 0.01 255);
-  --secondary-foreground: oklch(0.28 0.06 262);
-  --muted: oklch(0.96 0.006 255);
-  --muted-foreground: oklch(0.5 0.02 260);
-  --accent: oklch(0.93 0.03 85);
-  --accent-foreground: oklch(0.35 0.07 70);
-  --destructive: oklch(0.577 0.245 27.325);
-  --warning: oklch(0.8 0.16 75);
-  --warning-foreground: oklch(0.3 0.07 60);
-  --border: oklch(0.91 0.01 255);
-  --input: oklch(0.91 0.01 255);
-  --ring: oklch(0.55 0.13 262);
+  --background: #ececed;
+  --foreground: #10213f;
+  --card: #ffffff;
+  --card-foreground: #10213f;
+  --popover: #ffffff;
+  --popover-foreground: #10213f;
+  --primary: #004aad;
+  --primary-foreground: #ffffff;
+  --secondary: #e6eef9;
+  --secondary-foreground: #003a88;
+  --muted: #eef0f3;
+  --muted-foreground: #5b6577;
+  --accent: #fbefd6;
+  --accent-foreground: #7a4b06;
+  --destructive: #a0171e;
+  --warning: #f2a93b;
+  --warning-foreground: #4a2a00;
+  --brand-gold: #e0a52e;
+  --brand-red: #a0171e;
+  --border: #dde1e7;
+  --input: #cfd5de;
+  --ring: #3a78d1;
 }
 
 .dark {
@@ -86,5 +91,15 @@
   body {
     @apply bg-background text-foreground;
     -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* Fundo de mármore da identidade visual */
+  .bg-marble {
+    background-color: var(--background);
+    background-image: url("/brand/marmore.webp");
+    background-size: cover;
+    background-position: center;
   }
 }

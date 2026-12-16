@@ -3,7 +3,7 @@
 // - Estáticos do Next (/_next/static) e ícones: cache primeiro (são imutáveis).
 // Os dados de projeção (Bíblia, Harpa, letras, fundos) ficam no IndexedDB (Fase 4),
 // não neste cache.
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `static-${VERSION}`;
 const OFFLINE_URL = "/offline";
 

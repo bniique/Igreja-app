@@ -1,6 +1,6 @@
 const U = { admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
 let pass=0, fail=0
-export default async function (db) {
+export default async function runRlsTests(db) {
   for (const [k,id] of Object.entries(U)) await db.query(`insert into auth.users values ($1, $2)`, [id, {full_name:k}])
   await db.exec(`update profiles set roles='{admin}' where id='${U.admin}';
    update profiles set roles='{leader}', department='Jovens' where id='${U.leader}';
@@ -13,7 +13,7 @@ export default async function (db) {
     try { return await db.query(sql, params) } finally { await db.exec('reset role') }
   }
   const ok = async (name, who, sql, p) => { try { const r = await as(who, sql, p); pass++; return r } catch(e){ fail++; console.log('✗ esperado OK:', name, '-', e.message) } }
-  const ko = async (name, who, sql, p) => { try { const r = await as(who, sql, p); if (/^(update|delete)/i.test(sql.trim()) && r.affectedRows===0) { pass++; return } fail++; console.log('✗ esperado BLOQUEIO:', name) } catch(e){ pass++ } }
+  const ko = async (name, who, sql, p) => { try { const r = await as(who, sql, p); if (/^(update|delete)/i.test(sql.trim()) && r.affectedRows===0) { pass++; return } fail++; console.log('✗ esperado BLOQUEIO:', name) } catch { pass++ } }
   const d = (n) => `(public.church_today() + ${n})`
 
   await ok('perfil cria via trigger', 'member', `select * from profiles where id=auth.uid() and roles='{member}'`)
