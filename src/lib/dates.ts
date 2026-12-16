@@ -26,3 +26,8 @@ export function formatTime(iso: string) {
 export function formatLongDate(isoDate: string) {
   return longDateFmt.format(new Date(`${isoDate}T12:00:00Z`));
 }
+
+/** Instante de N dias atrás, em ISO (para filtros de "publicado recentemente"). */
+export function daysAgoIso(days: number, now: Date = new Date()) {
+  return new Date(now.getTime() - days * 86_400_000).toISOString();
+}

@@ -155,3 +155,10 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - **Testes do banco:** `npm run test:db` aplica as migrations num Postgres em memória (PGlite) e roda `supabase/tests/rls.test.mjs`. Adicione um caso a cada nova política.
 - **shadcn/ui:** `components.json` configurado; componentes base em `src/components/ui`. Novos componentes: `npx shadcn@latest add <nome>`.
 - **Identidade visual:** azul principal `#004AAD` (artes da igreja), dourado `#E0A52E` e vermelho `#A0171E` (brasão). Brasão em `public/brand/brasao.png` (componente `Brasao`), fundo de mármore via classe `bg-marble`. Fontes: `font-display` = Archivo larga (`wdth` 125) nos títulos, em caixa alta — substituta gratuita da **Cy Grotesk** usada nas artes (paga; trocar por `next/font/local` se a igreja comprar a licença Webfont); texto corrido em Montserrat.
+
+### Mural e Galeria (Fase 3)
+- Migration `20261216000008_mural.sql` (bundle `supabase/fase3c_mural.sql`): `announcements.reels_url`, checks https e "festividade exige data", policy de leitura do bucket `posters` para a mídia (necessária para apagar/trocar cartaz).
+- `/app/mural`: abas Avisos | Festividades. Mostra eventos com data ≥ hoje e avisos sem data por 14 dias. Mídia publica/edita/exclui (`/app/mural/novo`, `/app/mural/[id]/editar`).
+- Cartaz: reduzido no celular (máx. 1600px JPEG) e enviado direto ao bucket público `posters` pelo client; o servidor só aceita URLs desse bucket. Excluir/trocar apaga o arquivo antigo.
+- Compartilhar: `src/lib/share.ts` monta o texto (sempre termina com as hashtags). "Enviar com cartaz" usa Web Share com arquivo; sem suporte, cai para wa.me.
+- `/app/galeria`: eventos passados com link de fotos (`gallery_url`) e/ou vídeo (`reels_url`); a mídia vê todos para completar os links.

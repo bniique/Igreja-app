@@ -46,6 +46,7 @@ export type Announcement = Timestamps & {
   poster_url: string | null;
   is_festivity: boolean;
   gallery_url: string | null;
+  reels_url: string | null;
   created_by: string | null;
   updated_at: string;
 };

@@ -1,4 +1,4 @@
-const U = { admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
+const U = { media2:'00000000-0000-0000-0000-000000000010', admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
 let pass=0, fail=0
 export default async function runRlsTests(db) {
   for (const [k,id] of Object.entries(U)) await db.query(`insert into auth.users values ($1, $2)`, [id, {full_name:k}])
@@ -7,6 +7,7 @@ export default async function runRlsTests(db) {
    update profiles set roles='{leader}', department='Senhoras' where id='${U.leader2}';
    update profiles set roles='{reception}' where id='${U.recep}';
    update profiles set roles='{media}' where id='${U.media}';
+   update profiles set roles='{media}' where id='${U.media2}';
    insert into harpa_hymns(number,title_pt,verses_pt) values (1,'Chuvas de Graça','["a"]');`)
   const as = async (who, sql, params=[]) => {
     await db.exec(`reset role; select set_config('request.jwt.claim.sub','${U[who]}',false); set role authenticated;`)
@@ -74,7 +75,7 @@ export default async function runRlsTests(db) {
   await ok('líder comenta', 'leader', `insert into admin_request_notes(request_id,note) values ('${ar.rows[0].id}','Obrigado')`)
   await ko('líder2 comenta pedido alheio', 'leader2', `insert into admin_request_notes(request_id,note) values ('${ar.rows[0].id}','x')`)
   await ko('membro publica aviso', 'member', `insert into announcements(title) values ('x')`)
-  await ok('mídia publica aviso', 'media', `insert into announcements(title,is_festivity) values ('Santa Ceia',true)`)
+  await ok('mídia publica aviso', 'media', `insert into announcements(title,is_festivity,event_date) values ('Santa Ceia',true,current_date)`)
 
   // Filhos (opcional)
   await ok('recepção cadastra com filhos', 'recep', `insert into visitors(names,children,has_congregation,is_invited) values ('Marcos e Júlia','Pedro e Lucas',false,false)`)
@@ -82,7 +83,7 @@ export default async function runRlsTests(db) {
 
   // Aba Membros e Acessos
   const lu = await ok('admin lista usuários', 'admin', `select * from admin_list_users()`)
-  if (lu && lu.rows.length === 6) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }
+  if (lu && lu.rows.length === 7) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }
   await ko('membro não lista usuários', 'member', `select * from admin_list_users()`)
   await ko('líder não lista usuários', 'leader', `select * from admin_list_users()`)
   await ko('último admin não pode se rebaixar', 'admin', `update profiles set roles='{member}' where id=auth.uid()`)
@@ -121,6 +122,13 @@ export default async function runRlsTests(db) {
   await db.query(`update pulpit_links set expires_at = now() + interval '1 hour' where token=$1`, [tok])
   await ok('recepção cancela link', 'recep', `update pulpit_links set revoked_at = now() where token='${tok}'`)
   await anonKo('link cancelado', `select * from pulpit_link_visitors($1)`, [tok], 'LINK_CANCELADO')
+
+  // Mural
+  await ok('mídia publica festividade com data', 'media2', `insert into announcements(title,is_festivity,event_date,reels_url) values ('Festa',true,current_date+7,'https://instagram.com/reel/x')`)
+  await ko('festividade sem data', 'media2', `insert into announcements(title,is_festivity) values ('Sem data',true)`)
+  await ko('link não-https', 'media2', `insert into announcements(title,gallery_url) values ('X','http://drive.google.com')`)
+  await ok('membro lê o mural', 'member', `select * from announcements`)
+  await ko('membro não edita aviso', 'leader2', `update announcements set title='hack'`)
 
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)

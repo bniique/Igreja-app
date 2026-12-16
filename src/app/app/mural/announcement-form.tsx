@@ -1,0 +1,237 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { ImagePlus, Megaphone, PartyPopper, X } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+import type { Announcement } from "@/types/database";
+
+import { discardUploadedPoster, saveAnnouncement } from "./actions";
+
+const MAX_SIDE = 1600;
+
+function withoutKey(obj: Record<string, string>, key: string) {
+  const next = { ...obj };
+  delete next[key];
+  return next;
+}
+
+/** Reduz a foto no próprio celular (máx. 1600px, JPEG) antes de enviar: economiza dados e espaço. */
+async function resizeImage(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/jpeg", 0.85),
+  );
+}
+
+function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label>{label}</Label>
+      {children}
+      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
+    </div>
+  );
+}
+
+export function AnnouncementForm({ initial }: { initial?: Announcement }) {
+  const router = useRouter();
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [kind, setKind] = useState<"aviso" | "festividade">(initial?.is_festivity ? "festividade" : "aviso");
+  const [form, setForm] = useState({
+    title: initial?.title ?? "",
+    description: initial?.description ?? "",
+    eventDate: initial?.event_date ?? "",
+    eventTime: initial?.event_time?.slice(0, 5) ?? "",
+    theme: initial?.theme ?? "",
+    preacher: initial?.preacher ?? "",
+    singers: initial?.singers ?? "",
+    galleryUrl: initial?.gallery_url ?? "",
+    reelsUrl: initial?.reels_url ?? "",
+  });
+  const [posterUrl, setPosterUrl] = useState<string | null>(initial?.poster_url ?? null);
+  const [uploading, setUploading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function set<K extends keyof typeof form>(key: K, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+    if (errors[key]) setErrors((x) => withoutKey(x, key));
+  }
+
+  /** Apaga do Storage imagens enviadas nesta tela que não serão usadas. */
+  function discardIfNew(url: string | null) {
+    if (url && url !== initial?.poster_url) void discardUploadedPoster(url);
+  }
+
+  async function onPickFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErrors((x) => ({ ...x, posterUrl: "Escolha uma imagem (foto ou arte do cartaz)." }));
+      return;
+    }
+    setUploading(true);
+    setErrors((x) => withoutKey(x, "posterUrl"));
+    try {
+      const blob = await resizeImage(file);
+      const supabase = createClient();
+      const path = `${new Date().getFullYear()}/${crypto.randomUUID()}.jpg`;
+      const { error } = await supabase.storage.from("posters").upload(path, blob, {
+        contentType: "image/jpeg",
+        cacheControl: "31536000",
+      });
+      if (error) throw error;
+      const { data } = supabase.storage.from("posters").getPublicUrl(path);
+      discardIfNew(posterUrl);
+      setPosterUrl(data.publicUrl);
+    } catch (err) {
+      console.error("Falha ao enviar cartaz", err);
+      setErrors((x) => ({ ...x, posterUrl: "Não foi possível enviar a imagem. Tente de novo." }));
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function removePoster() {
+    discardIfNew(posterUrl);
+    setPosterUrl(null);
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setFormError(null);
+    startTransition(async () => {
+      const result = await saveAnnouncement(initial?.id ?? null, { ...form, kind, posterUrl: posterUrl ?? "" });
+      if (result.ok) {
+        router.push("/app/mural");
+        router.refresh();
+      } else {
+        setFormError(result.error);
+        setErrors(result.fieldErrors ?? {});
+      }
+    });
+  }
+
+  const busy = pending || uploading;
+
+  return (
+    <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white p-4 shadow-sm">
+      <div className="grid grid-cols-2 gap-2">
+        {(
+          [
+            { id: "aviso", label: "Aviso", icon: Megaphone },
+            { id: "festividade", label: "Festividade", icon: PartyPopper },
+          ] as const
+        ).map((k) => (
+          <button
+            key={k.id}
+            type="button"
+            aria-pressed={kind === k.id}
+            onClick={() => setKind(k.id)}
+            className={cn(
+              "flex h-14 items-center justify-center gap-2 rounded-xl border-2 text-sm font-semibold transition-colors",
+              kind === k.id ? "border-primary bg-primary text-primary-foreground" : "border-input bg-white active:bg-secondary",
+            )}
+          >
+            <k.icon className="size-4" aria-hidden /> {k.label}
+          </button>
+        ))}
+      </div>
+
+      <Field label="Cartaz (opcional)" error={errors.posterUrl}>
+        {posterUrl ? (
+          <div className="relative overflow-hidden rounded-xl border bg-secondary">
+            {/* eslint-disable-next-line @next/next/no-img-element -- prévia do cartaz enviado */}
+            <img src={posterUrl} alt="Prévia do cartaz" className="mx-auto max-h-80 object-contain" />
+            <div className="absolute top-2 right-2 flex gap-2">
+              <Button type="button" size="sm" variant="secondary" onClick={() => fileRef.current?.click()} disabled={busy}>
+                Trocar
+              </Button>
+              <Button type="button" size="icon" variant="secondary" aria-label="Remover cartaz" onClick={removePoster} disabled={busy}>
+                <X />
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            disabled={busy}
+            className="flex h-32 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input text-sm text-muted-foreground active:bg-secondary"
+          >
+            <ImagePlus className="size-6" aria-hidden />
+            {uploading ? "Enviando imagem…" : "Escolher imagem do cartaz"}
+          </button>
+        )}
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickFile} />
+      </Field>
+
+      <Field label="Título" error={errors.title}>
+        <Input value={form.title} onChange={(e) => set("title", e.target.value)} placeholder={kind === "festividade" ? "Ex.: Festividade de Jovens" : "Ex.: Santa Ceia"} />
+      </Field>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={kind === "festividade" ? "Data" : "Data (opcional)"} error={errors.eventDate}>
+          <Input type="date" value={form.eventDate} onChange={(e) => set("eventDate", e.target.value)} />
+        </Field>
+        <Field label="Horário (opcional)" error={errors.eventTime}>
+          <Input type="time" value={form.eventTime} onChange={(e) => set("eventTime", e.target.value)} />
+        </Field>
+      </div>
+
+      <Field label="Tema (opcional)" error={errors.theme}>
+        <Input value={form.theme} onChange={(e) => set("theme", e.target.value)} />
+      </Field>
+      <Field label="Preletor (opcional)" error={errors.preacher}>
+        <Input value={form.preacher} onChange={(e) => set("preacher", e.target.value)} placeholder="Ex.: Pr. João Silva" />
+      </Field>
+      <Field label="Cantores (opcional)" error={errors.singers}>
+        <Input value={form.singers} onChange={(e) => set("singers", e.target.value)} placeholder="Ex.: Cantora Maria, Grupo Shalom" />
+      </Field>
+      <Field label="Descrição (opcional)" error={errors.description}>
+        <Textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} placeholder="Detalhes, endereço, o que levar…" />
+      </Field>
+
+      <div className="space-y-4 rounded-xl bg-secondary/60 p-3">
+        <p className="text-sm font-semibold">Depois do culto (Galeria)</p>
+        <Field label="Link das fotos (opcional)" error={errors.galleryUrl} hint="Álbum do Google Drive, Google Fotos etc.">
+          <Input type="url" inputMode="url" value={form.galleryUrl} onChange={(e) => set("galleryUrl", e.target.value)} placeholder="https://" />
+        </Field>
+        <Field label="Link do vídeo / reels (opcional)" error={errors.reelsUrl} hint="Instagram, YouTube etc.">
+          <Input type="url" inputMode="url" value={form.reelsUrl} onChange={(e) => set("reelsUrl", e.target.value)} placeholder="https://" />
+        </Field>
+      </div>
+
+      {formError && <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
+
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" className="flex-1" onClick={() => router.back()} disabled={pending}>
+          Cancelar
+        </Button>
+        <Button type="submit" className="flex-1" disabled={busy}>
+          {pending ? "Salvando…" : initial ? "Salvar" : "Publicar"}
+        </Button>
+      </div>
+    </form>
+  );
+}
