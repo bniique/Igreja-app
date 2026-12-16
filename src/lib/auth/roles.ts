@@ -44,7 +44,7 @@ export const APP_MODULES = [
   { href: "/app/galeria", label: "Galeria Pós-Culto", roles: [] },
   { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
   { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception", "pastor"] },
-  { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media"] },
+  { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media", "pastor", "projection"] },
   { href: "/app/briefing", label: "Briefing para a Mídia", roles: ["leader"] },
   { href: "/app/agendar-midia", label: "Agendar com a Mídia", roles: ["leader"] },
   { href: "/app/agenda", label: "Agenda dos Departamentos", roles: ["leader", "pastor"] },

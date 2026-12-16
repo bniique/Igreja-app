@@ -69,7 +69,11 @@ export default async function runRlsTests(db) {
   await ko('líder2 apaga item alheio', 'leader2', `delete from service_setlist where department='Jovens'`)
 
   await ok('líder cadastra letra', 'leader', `insert into songs(title,artist,lyrics_slides) values ('Grande é o Senhor','X','["a","b"]')`)
-  await ko('líder não edita letra', 'leader', `update songs set title='y'`)
+  await ko('líder não edita letra alheia', 'leader2', `update songs set title='y' returning id`)
+  await ok('autor corrige a própria letra', 'leader', `update songs set lyrics_slides='[{"text":"a"},{"text":"b"}]' where title='Grande é o Senhor' returning id`)
+  await ko('líder não envia louvor para data passada', 'leader', `insert into service_setlist(service_date,department,custom_title,accompaniment_type) values (current_date-3,'Jovens','X','orchestra')`)
+  await ok('louvor ligado ao culto com observação', 'leader', `insert into service_setlist(service_date,department,custom_title,accompaniment_type,notes,service_schedule_id) values (current_date+2,'Jovens','Y','orchestra','Tom: G',(select id from service_schedules limit 1))`)
+  await ko('membro não envia louvor', 'member', `insert into service_setlist(service_date,department,custom_title,accompaniment_type) values (current_date+2,'Jovens','Z','orchestra')`)
   await ok('mídia traduz harpa', 'media', `update harpa_hymns set verses_es='["b"]', title_es='Lluvias de Gracia' where number=1`)
   await ko('líder não traduz harpa', 'leader', `update harpa_hymns set title_es='z' where number=1`)
 

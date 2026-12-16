@@ -12,7 +12,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 |---|---|
 | **Membro** (todos) | Vê mural, cultos e banners, calendário, galeria pós-culto. Compartilha no WhatsApp. |
 | **Recepção** | Cadastra visitantes na porta em menos de 15 segundos. Gera QR Code para o púlpito. |
-| **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Pede artes/fotos/vídeos à mídia (briefing) e agenda horários com a mídia. Faz pedidos à administração (solicitações). Visão de Púlpito. |
+| **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Pede artes/fotos/vídeos à mídia (briefing) e agenda horários com a mídia. Faz pedidos à administração (solicitações). Envia os louvores do culto. Visão de Púlpito. |
 | **Mídia** | Quadro de produção dos pedidos (briefing), horários livres e agendamentos. Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
 | **Projeção** | Opera o telão (em construção). |
 | **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados, visitantes, o quadro da mídia e as solicitações. Não altera nada. |
@@ -78,8 +78,15 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - O líder acompanha o andamento, conversa pelo próprio pedido e pode cancelar enquanto está pendente. O pastor vê tudo.
 - Na tela inicial, o admin vê o selo **"N pendentes"**.
 
+### 12. Envio de Louvores e Acervo de Letras
+- O líder escolhe o **culto** (ex.: "Culto da Família · dom 20/12") e envia os louvores do departamento, um por um.
+- Cada louvor vem **do acervo** (busca pelo nome/cantor), da **Harpa Cristã** (pelo número) ou é uma **música nova** — que fica guardada no acervo para sempre.
+- **Acompanhamento obrigatório:** *Orquestra da Igreja* ou *Playback* (com link do YouTube/Drive obrigatório — botão "Abrir playback" para o som).
+- Observação livre (ex.: "Tom G · depois da oração"), ordem ajustável e botão **"Mandar a lista no WhatsApp"** para a orquestra/som.
+- **Acervo de letras:** cada parte separada por linha em branco vira um slide no telão. Busca até por trecho da letra. A mídia corrige/exclui; quem cadastrou também corrige.
+- Mídia, pastor e projeção veem tudo.
+
 ## Em construção
-- Envio de louvores e hinos dos departamentos (orquestra / playback) e acervo de letras
 - Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
 - Aba da EBD
 - Notificações no celular
@@ -89,7 +96,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → calendário → tocar num dia → Galeria.
 3. **Recepção + Púlpito (60s)** — cadastrar uma família → mostrar QR Code → no outro celular, a lista aparecendo ao vivo → "Marcar como apresentado".
 4. **Mídia (45s)** — publicar uma festividade com cartaz → trocar o banner da Santa Ceia "só esse dia".
-5. **Líder (45s)** — marcar um evento reservado do departamento → mostrar que outro membro não vê.
+5. **Líder (60s)** — marcar um evento reservado do departamento → mostrar que outro membro não vê → enviar 2 louvores (um da Harpa com orquestra, um com playback) → mandar a lista no WhatsApp.
 6. **Briefing (45s)** — líder pede uma arte → no celular da mídia o pedido aparece no quadro → mídia envia prévia → líder aprova.
 7. **Administração e Pastor (45s)** — Membros e Acessos → alerta de choque de datas → aprovar uma solicitação → acesso Pastor vê tudo.
-8. **Fechamento (20s)** — o que vem a seguir (louvores, briefing, projeção no telão).
+8. **Fechamento (20s)** — o que vem a seguir (projeção no telão com Bíblia e Harpa, aba da EBD, notificações).

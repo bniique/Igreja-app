@@ -156,6 +156,8 @@ export type ServiceSetlistItem = Timestamps & {
   accompaniment_type: AccompanimentType;
   playback_url: string | null;
   order_index: number;
+  service_schedule_id: string | null;
+  notes: string | null;
   created_by: string | null;
 };
 

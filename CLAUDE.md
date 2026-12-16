@@ -190,6 +190,11 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Migration `20261216000015_solicitacoes.sql` (bundle `supabase/fase3j_solicitacoes.sql`): pastor lê `admin_requests`/notas; dono exclui enquanto `pending`; limites de tamanho.
 - `/app/solicitacoes` (líder: os seus; admin: todos e muda status; pastor só lê). Categorias em `src/lib/admin-requests.ts`; card em `src/components/solicitacoes/admin-request-card.tsx` (histórico via `admin_request_notes`; recusa exige motivo). Selo "N pendentes" na home do admin.
 
+### Envio de Louvores e Acervo
+- Migration `20261216000016_louvores.sql` (bundle `supabase/fase3k_louvores.sql`): `service_setlist.service_schedule_id` (qual culto do dia) e `notes`; líder só envia para hoje em diante; autor (líder) corrige a própria letra em `songs`; limites de tamanho.
+- `/app/louvores` (líder/mídia enviam; pastor/projeção leem): escolha do culto pelos próximos 35 dias (`loadOccurrences`) ou outra data; itens agrupados por departamento; ordem por `order_index` (troca com o vizinho); compartilhar lista no WhatsApp (`buildSetlistText`). Fonte do louvor: acervo, Harpa (se o hino ainda não estiver em `harpa_hymns`, grava `custom_title` "Harpa nº X") ou música nova (cria em `songs`).
+- `/app/louvores/acervo` (+ `nova`, `[id]`): letra em texto, blocos separados por linha em branco viram slides `{text}` (`parseLyrics`/`lyricsToText` em `src/lib/setlist.ts`, que também aceita o formato antigo de strings).
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Tela de admin para editar a programação fixa (hoje só via SQL).
