@@ -1,4 +1,4 @@
-const U = { media2:'00000000-0000-0000-0000-000000000010', admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
+const U = { pastor:'00000000-0000-0000-0000-000000000011', media2:'00000000-0000-0000-0000-000000000010', admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
 let pass=0, fail=0
 export default async function runRlsTests(db) {
   for (const [k,id] of Object.entries(U)) await db.query(`insert into auth.users values ($1, $2)`, [id, {full_name:k}])
@@ -66,7 +66,7 @@ export default async function runRlsTests(db) {
 
   await ok('cal 1', 'leader', `insert into calendar_events(title,department,event_date,shift) values ('Congresso','Jovens',${d(20)},'noite')`)
   await ok('cal 2', 'leader2', `insert into calendar_events(title,department,event_date,shift) values ('Chá','Senhoras',${d(20)},'noite')`)
-  const cc = await as('member', `select count(*)::int c from calendar_conflicts`); if (cc.rows[0].c===2) pass++; else { fail++; console.log('✗ conflitos', cc.rows) }
+  const cc = await as('admin', `select count(*)::int c from calendar_conflicts`); if (cc.rows[0].c===2) pass++; else { fail++; console.log('✗ conflitos', cc.rows) }
   await ko('líder aprova o próprio evento', 'leader', `update calendar_events set status='approved'`)
 
   const ar = await ok('líder abre pedido admin', 'leader', `insert into admin_requests(department,category,title,details) values ('Jovens','Compra','Cadeiras','10 cadeiras') returning id`)
@@ -83,7 +83,7 @@ export default async function runRlsTests(db) {
 
   // Aba Membros e Acessos
   const lu = await ok('admin lista usuários', 'admin', `select * from admin_list_users()`)
-  if (lu && lu.rows.length === 7) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }
+  if (lu && lu.rows.length === 8) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }
   await ko('membro não lista usuários', 'member', `select * from admin_list_users()`)
   await ko('líder não lista usuários', 'leader', `select * from admin_list_users()`)
   await ko('último admin não pode se rebaixar', 'admin', `update profiles set roles='{member}' where id=auth.uid()`)
@@ -142,6 +142,27 @@ export default async function runRlsTests(db) {
   await ko('mídia não altera a programação', 'media2', `update service_schedules set start_time='20:00' where id='${ceia}'`)
   await ok('admin altera a programação', 'admin', `update service_schedules set start_time='19:00' where id='${ceia}'`)
   await anonKo('anônimo não lê programação', `select * from service_schedules`)
+
+  // Agenda reservada + pastor
+  await db.exec(`update profiles set roles='{pastor}' where id='${U.pastor}'; update profiles set roles='{leader}', departments='{creio}' where id='${U.leader2}'; update profiles set departments='{umadeb}' where id='${U.recep}'`)
+  const pc = await as('pastor', `select count(*)::int c from calendar_events`)
+  const ac = await as('admin', `select count(*)::int c from calendar_events`)
+  if (pc.rows[0].c === ac.rows[0].c && ac.rows[0].c > 0) pass++; else { fail++; console.log('✗ pastor vê tudo', pc.rows, ac.rows) }
+  await ok('líder pede evento reservado', 'leader', `insert into calendar_events(title,department,event_date,shift,visibility,visible_to) values ('Reunião interna','creio',${d(30)},'noite','departments','{creio,umadeb}')`)
+  await ko('reservado sem departamento', 'leader', `insert into calendar_events(title,department,event_date,shift,visibility) values ('X','creio',${d(30)},'noite','departments')`)
+  const pend = await as('recep', `select count(*)::int c from calendar_events where title='Reunião interna'`)
+  if (pend.rows[0].c === 0) pass++; else { fail++; console.log('✗ pendente não aparece para outros') }
+  await db.exec(`update calendar_events set status='approved' where title='Reunião interna'`)
+  const seeCreio = await as('leader2', `select count(*)::int c from calendar_events where title='Reunião interna'`)
+  const seeUmadeb = await as('recep', `select count(*)::int c from calendar_events where title='Reunião interna'`)
+  const seeOther = await as('member', `select count(*)::int c from calendar_events where title='Reunião interna'`)
+  if (seeCreio.rows[0].c === 1 && seeUmadeb.rows[0].c === 1 && seeOther.rows[0].c === 0) pass++; else { fail++; console.log('✗ visibilidade por departamento', seeCreio.rows, seeUmadeb.rows, seeOther.rows) }
+  await ko('pastor não altera evento', 'pastor', `update calendar_events set title='x' where title='Reunião interna' returning id`)
+  await ko('pastor não exclui evento', 'pastor', `delete from calendar_events where title='Reunião interna' returning id`)
+  await ko('líder não exclui o próprio pedido', 'leader', `delete from calendar_events where title='Reunião interna' returning id`)
+  await ko('líder não muda os próprios departamentos', 'leader2', `update profiles set departments='{ufadeb}' where id='${U.leader2}'`)
+  await ok('pastor vê visitantes', 'pastor', `select * from visitors`)
+  await ok('admin exclui evento', 'admin', `delete from calendar_events where title='Reunião interna'`)
 
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)

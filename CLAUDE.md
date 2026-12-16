@@ -169,7 +169,15 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Logos dos departamentos em `public/departamentos/` + `src/lib/departments.ts`. Outros departamentos usam o brasão.
 - Upload/compartilhamento de imagem compartilhados: `src/lib/upload-image.ts`, `src/lib/share-file.ts`, `src/lib/posters.ts` (apaga do Storage só se nada mais usa).
 
+### Agenda (pedidos de data) e acesso Pastor
+- Migration `20261216000010_agenda_pastor.sql` (bundle `supabase/fase3e_agenda_pastor.sql`): role `pastor` (vê tudo, não altera; comparado como texto na migration por causa do enum novo), `profiles.departments text[]` (só admin altera), funções `can_see_everything()` e `my_departments()`.
+- `calendar_events`: `visibility` ('all' | 'departments') + `visible_to text[]`, `start_time`, `admin_note`, `reviewed_*`. Leitura: admin/pastor tudo; dono vê os próprios pedidos; demais só aprovados e públicos ou do seu departamento. Inserir: líder (status `requested`; admin já aprova). Alterar/excluir: só admin.
+- Choques (mesmo dia+turno com outro evento ou culto fixo) não aparecem para o líder: só para admin/pastor em `/app/agenda` e no selo do card "Pedidos de Data" na home (`conflictsFor` em `src/lib/agenda.ts`).
+- Telas: `/app/agenda` (líder: meus pedidos; admin/pastor: pendentes + aprovados), `/app/agenda/nova`, `/app/agenda/[id]/editar` (admin). Eventos aprovados aparecem no calendário `/app/cultos` (bolinha verde).
+- Pastor também usa a Visão de Púlpito (pode marcar visitante como apresentado).
+
 ### Pendências combinadas com o usuário
+- Notificação de verdade (push) para o admin quando chegar pedido/choque — hoje é um selo na tela inicial.
 - Tela de admin para editar a programação fixa (hoje só via SQL).
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
 - Integração com o Muse (agente da Meta): avaliar depois que os banners estiverem prontos.

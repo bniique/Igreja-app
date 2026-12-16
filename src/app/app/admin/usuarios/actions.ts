@@ -20,12 +20,13 @@ export async function updateUserAccess(
   const parsed = updateAccessSchema.safeParse({
     userId: formData.get("userId"),
     roles: formData.getAll("roles"),
+    departments: formData.getAll("departments"),
     department: formData.get("department") ?? "",
     churchTitle: formData.get("churchTitle") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
 
-  const { userId, roles, department, churchTitle } = parsed.data;
+  const { userId, roles, department, departments, churchTitle } = parsed.data;
   if (userId === me.id && !roles.includes("admin")) {
     return { error: "Você não pode remover o seu próprio acesso de administrador." };
   }
@@ -33,7 +34,7 @@ export async function updateUserAccess(
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ roles: ["member", ...roles], department, church_title: churchTitle })
+    .update({ roles: ["member", ...roles], department, departments, church_title: churchTitle })
     .eq("id", userId);
 
   if (error) {

@@ -4,20 +4,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { EventCard } from "@/components/agenda/event-card";
 import { ServiceCard } from "@/components/cultos/service-card";
 import { AnnouncementCard } from "@/components/mural/announcement-card";
 import { Button } from "@/components/ui/button";
 import { formatLongDate } from "@/lib/dates";
 import type { ServiceOccurrence } from "@/lib/services";
 import { cn } from "@/lib/utils";
-import type { Announcement } from "@/types/database";
+import type { Announcement, CalendarEvent } from "@/types/database";
 
 const WEEK_HEADER = ["D", "S", "T", "Q", "Q", "S", "S"];
 
-type Dot = "culto" | "festividade" | "aviso" | "cancelado";
+type Dot = "culto" | "evento" | "festividade" | "aviso" | "cancelado";
 
 const DOT_CLASS: Record<Dot, string> = {
   culto: "bg-primary",
+  evento: "bg-emerald-600",
   festividade: "bg-brand-gold",
   aviso: "bg-muted-foreground/60",
   cancelado: "bg-destructive",
@@ -31,7 +33,9 @@ export function CalendarView({
   nextHref,
   occurrences,
   announcements,
+  events,
   canEdit,
+  isAdmin,
 }: {
   month: string; // YYYY-MM
   label: string;
@@ -40,7 +44,9 @@ export function CalendarView({
   nextHref: string | null;
   occurrences: ServiceOccurrence[];
   announcements: Announcement[];
+  events: CalendarEvent[];
   canEdit: boolean;
+  isAdmin: boolean;
 }) {
   const [y, m] = month.split("-").map(Number);
   const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -54,20 +60,25 @@ export function CalendarView({
     if (a.event_date) eventsByDate.set(a.event_date, [...(eventsByDate.get(a.event_date) ?? []), a]);
   }
 
+  const agendaByDate = new Map<string, CalendarEvent[]>();
+  for (const e of events) agendaByDate.set(e.event_date, [...(agendaByDate.get(e.event_date) ?? []), e]);
+
   const initial = today.startsWith(month)
     ? today
-    : [...servicesByDate.keys(), ...eventsByDate.keys()].sort()[0] ?? dateOf(1);
+    : [...servicesByDate.keys(), ...eventsByDate.keys(), ...agendaByDate.keys()].sort()[0] ?? dateOf(1);
   const [selected, setSelected] = useState(initial);
 
   function dotsFor(date: string): Dot[] {
     const dots: Dot[] = [];
     for (const o of servicesByDate.get(date) ?? []) dots.push(o.cancelled ? "cancelado" : "culto");
     for (const a of eventsByDate.get(date) ?? []) dots.push(a.is_festivity ? "festividade" : "aviso");
+    for (let i = 0; i < (agendaByDate.get(date) ?? []).length; i++) dots.push("evento");
     return dots;
   }
 
   const selServices = servicesByDate.get(selected) ?? [];
   const selEvents = eventsByDate.get(selected) ?? [];
+  const selAgenda = agendaByDate.get(selected) ?? [];
 
   return (
     <div>
@@ -137,6 +148,7 @@ export function CalendarView({
 
         <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 border-t pt-2 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", DOT_CLASS.culto)} /> Culto</span>
+          <span className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", DOT_CLASS.evento)} /> Evento</span>
           <span className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", DOT_CLASS.festividade)} /> Festividade</span>
           <span className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", DOT_CLASS.aviso)} /> Aviso</span>
           <span className="flex items-center gap-1.5"><span className={cn("size-2 rounded-full", DOT_CLASS.cancelado)} /> Sem culto</span>
@@ -148,12 +160,15 @@ export function CalendarView({
           {selected === today ? "Hoje · " : ""}
           {formatLongDate(selected)}
         </h2>
-        {selServices.length === 0 && selEvents.length === 0 ? (
+        {selServices.length === 0 && selEvents.length === 0 && selAgenda.length === 0 ? (
           <p className="rounded-2xl bg-white/80 p-6 text-center text-sm text-muted-foreground">Nada programado neste dia.</p>
         ) : (
           <div className="space-y-3">
             {selEvents.map((a) => (
               <AnnouncementCard key={a.id} announcement={a} canEdit={canEdit} />
+            ))}
+            {selAgenda.map((e) => (
+              <EventCard key={e.id} event={e} canManage={isAdmin} showStatus={false} />
             ))}
             {selServices.map((o) => (
               <ServiceCard key={o.key} occurrence={o} canEdit={canEdit && selected >= today} />

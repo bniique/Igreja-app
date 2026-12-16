@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CHURCH_TITLES, ROLE_LABELS } from "@/lib/auth/roles";
+import { DEPARTMENTS, getDepartment } from "@/lib/departments";
 import { cn } from "@/lib/utils";
 
 import { updateUserAccess } from "./actions";
@@ -128,6 +129,11 @@ function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
                 </Badge>
               ))
             )}
+            {(user.departments ?? []).map((slug) => (
+              <Badge key={slug} variant="outline">
+                {getDepartment(slug)?.name ?? slug}
+              </Badge>
+            ))}
             {user.department && <Badge variant="outline">{user.department}</Badge>}
           </span>
         </span>
@@ -188,8 +194,33 @@ function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
             <p className="text-xs text-muted-foreground">Só identificação: o cargo não muda o que a pessoa acessa.</p>
           </div>
 
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium">Faz parte de</legend>
+            <div className="flex flex-wrap gap-2">
+              {DEPARTMENTS.map((d) => (
+                <label key={d.slug} className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="departments"
+                    value={d.slug}
+                    defaultChecked={(user.departments ?? []).includes(d.slug)}
+                    className="peer sr-only"
+                  />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 text-sm transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- logo local */}
+                    <img src={d.logo} alt="" className="size-6 rounded-full border bg-white object-cover" />
+                    {d.name}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              A pessoa vê os eventos reservados desses departamentos. Pode marcar mais de um.
+            </p>
+          </fieldset>
+
           <div className="grid gap-2">
-            <Label htmlFor={`dep-${user.id}`}>Departamento</Label>
+            <Label htmlFor={`dep-${user.id}`}>Outro departamento (texto livre)</Label>
             <Input
               id={`dep-${user.id}`}
               name="department"

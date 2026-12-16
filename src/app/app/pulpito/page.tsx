@@ -10,7 +10,7 @@ import type { Visitor } from "@/types/database";
 export const metadata = { title: "Visão de Púlpito" };
 
 async function Pulpit() {
-  await requireProfile(["leader", "reception"]);
+  await requireProfile(["leader", "reception", "pastor"]);
   const today = churchToday();
   const supabase = await createClient();
   const { data } = await supabase.from("visitors").select("*").eq("service_date", today).order("created_at");

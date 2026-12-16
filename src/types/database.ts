@@ -4,7 +4,7 @@
  *   npx supabase gen types typescript --project-id <id> > src/types/database.ts
  */
 
-export type AppRole = "member" | "reception" | "leader" | "media" | "projection" | "admin";
+export type AppRole = "member" | "reception" | "leader" | "media" | "projection" | "pastor" | "admin";
 export type MediaRequestStatus = "briefing" | "in_progress" | "approval" | "delivered";
 export type MediaFormat =
   | "feed_4_5"
@@ -31,6 +31,7 @@ export type Profile = Timestamps & {
   full_name: string;
   roles: AppRole[];
   department: string | null;
+  departments: string[];
   church_title: string | null;
 };
 
@@ -179,6 +180,12 @@ export type CalendarEvent = Timestamps & {
   description: string | null;
   status: CalendarStatus;
   requester_id: string;
+  start_time: string | null;
+  visibility: "all" | "departments";
+  visible_to: string[];
+  admin_note: string | null;
+  reviewed_at: string | null;
+  updated_at: string;
 };
 
 export type AdminRequest = Timestamps & {

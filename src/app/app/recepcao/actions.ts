@@ -49,7 +49,7 @@ const idSchema = z.uuid();
 
 export async function setVisitorPresented(id: string, presented: boolean): Promise<ActionResult> {
   const me = await getCurrentProfile();
-  if (!me || !hasAnyRole(me.roles, ["reception", "leader", "projection"])) {
+  if (!me || !hasAnyRole(me.roles, ["reception", "leader", "projection", "pastor"])) {
     return { ok: false, error: "Sem permissão." };
   }
   const parsedId = idSchema.safeParse(id);

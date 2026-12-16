@@ -19,6 +19,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   leader: "Líder de departamento",
   media: "Mídia",
   projection: "Projeção",
+  pastor: "Pastor (vê tudo)",
   admin: "Administração",
 };
 
@@ -42,11 +43,11 @@ export const APP_MODULES = [
   { href: "/app/cultos", label: "Programação da Igreja", roles: [] },
   { href: "/app/galeria", label: "Galeria Pós-Culto", roles: [] },
   { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
-  { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception"] },
+  { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception", "pastor"] },
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media"] },
   { href: "/app/briefing", label: "Briefing para a Mídia", roles: ["leader"] },
   { href: "/app/agendar-midia", label: "Agendar com a Mídia", roles: ["leader"] },
-  { href: "/app/agenda", label: "Agenda da Igreja", roles: [] },
+  { href: "/app/agenda", label: "Pedidos de Data", roles: ["leader", "pastor"] },
   { href: "/app/solicitacoes", label: "Solicitações Administrativas", roles: ["leader"] },
   { href: "/app/midia", label: "Painel da Mídia", roles: ["media"] },
   { href: "/projecao/controle", label: "Projeção", roles: ["projection"] },
@@ -67,4 +68,9 @@ export function canAccessPath(roles: readonly AppRole[] | null | undefined, path
     (r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`),
   );
   return rule ? hasAnyRole(roles, rule.roles) : true;
+}
+
+/** Admin e pastor enxergam tudo (mesma regra de public.can_see_everything()). */
+export function canSeeEverything(roles: readonly AppRole[] | null | undefined) {
+  return !!roles && (roles.includes("admin") || roles.includes("pastor"));
 }

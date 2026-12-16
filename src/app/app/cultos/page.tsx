@@ -1,12 +1,15 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { hasRole } from "@/lib/auth/roles";
 import { requireProfile } from "@/lib/auth/session";
 import { churchToday } from "@/lib/dates";
 import { addDays } from "@/lib/services";
 import { loadOccurrences } from "@/lib/services-data";
 import { createClient } from "@/lib/supabase/server";
-import type { Announcement } from "@/types/database";
+import type { Announcement, CalendarEvent } from "@/types/database";
 
 import { CalendarView } from "./calendar-view";
 
@@ -44,13 +47,22 @@ async function Cultos({ searchParams }: { searchParams: PageProps<"/app/cultos">
   const to = lastDayOfMonth(month);
 
   const supabase = await createClient();
-  const [result, eventsRes] = await Promise.all([
+  const [result, eventsRes, agendaRes] = await Promise.all([
     loadOccurrences(from, to),
     supabase.from("announcements").select("*").gte("event_date", from).lte("event_date", to).order("event_time"),
+    // a política do banco já esconde os eventos reservados de quem não é do departamento
+    supabase.from("calendar_events").select("*").eq("status", "approved").gte("event_date", from).lte("event_date", to).order("shift"),
   ]);
 
   return (
     <>
+      {hasRole(me.roles, "leader") && (
+        <Button asChild className="mb-3 w-full">
+          <Link href="/app/agenda/nova">
+            <Plus /> {hasRole(me.roles, "admin") ? "Adicionar evento" : "Pedir uma data"}
+          </Link>
+        </Button>
+      )}
       {canEdit && (
         <p className="mb-3 rounded-xl bg-white/80 p-3 text-xs text-muted-foreground">
           Toque num dia para ver o que tem. Para mudar um banner, toque em <b>Trocar banner</b> e escolha se vale{" "}
@@ -71,7 +83,9 @@ async function Cultos({ searchParams }: { searchParams: PageProps<"/app/cultos">
           nextHref={month < last ? `/app/cultos?mes=${shiftMonth(month, 1)}` : null}
           occurrences={result.occurrences}
           announcements={(eventsRes.data ?? []) as Announcement[]}
+          events={(agendaRes.data ?? []) as CalendarEvent[]}
           canEdit={canEdit}
+          isAdmin={hasRole(me.roles, "admin")}
         />
       )}
     </>
