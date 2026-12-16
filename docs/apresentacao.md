@@ -12,10 +12,10 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 |---|---|
 | **Membro** (todos) | Vê mural, cultos e banners, calendário, galeria pós-culto. Compartilha no WhatsApp. |
 | **Recepção** | Cadastra visitantes na porta em menos de 15 segundos. Gera QR Code para o púlpito. |
-| **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Visão de Púlpito. |
-| **Mídia** | Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
+| **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Pede artes/fotos/vídeos à mídia (briefing). Visão de Púlpito. |
+| **Mídia** | Quadro de produção dos pedidos (briefing). Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
 | **Projeção** | Opera o telão (em construção). |
-| **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados dos departamentos e visitantes. Não altera nada. |
+| **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados, visitantes e o quadro da mídia. Não altera nada. |
 | **Administração** | Faz tudo: dá acessos, vê choques de datas, altera ou exclui qualquer evento. |
 
 ## Módulos prontos
@@ -58,9 +58,16 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 ### 8. Galeria Pós-Culto
 - Eventos que já passaram, com botões **Ver fotos** (Drive/Google Fotos) e **Ver vídeo** (Instagram/YouTube) e compartilhamento.
 
+### 9. Briefing para a Mídia
+- O líder pede arte, foto ou vídeo num **formulário completo e obrigatório**: departamento, evento, data e horário, tema, versículo base, nomes confirmados e formatos (Feed 4:5, Stories 9:16, Telão 16:9, Cobertura Fotográfica, Gravação de Vídeo).
+- **Trava de 5 dias**: com menos de 5 dias, só como **Pedido de Urgência** com justificativa — a mídia aceita ou recusa.
+- A mídia trabalha num **quadro de produção**: Briefing → Em Produção → Aprovação → Entregue (urgências pendentes aparecem primeiro, com bolinha laranja).
+- A mídia envia a **prévia** (imagem, vídeo ou PDF) pelo app; o líder vê, **aprova ou pede ajustes** por escrito.
+- Na entrega, o líder recebe o **link do material final** (Drive).
+- O líder acompanha cada pedido por uma barrinha de etapas.
+
 ## Em construção
 - Envio de louvores e hinos dos departamentos (orquestra / playback) e acervo de letras
-- Briefing para a mídia (pedido de artes com 5 dias de antecedência + quadro de produção)
 - Agendamento com a mídia (gravação, fotos, reunião)
 - Solicitações administrativas
 - Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
@@ -73,5 +80,6 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 3. **Recepção + Púlpito (60s)** — cadastrar uma família → mostrar QR Code → no outro celular, a lista aparecendo ao vivo → "Marcar como apresentado".
 4. **Mídia (45s)** — publicar uma festividade com cartaz → trocar o banner da Santa Ceia "só esse dia".
 5. **Líder (45s)** — marcar um evento reservado do departamento → mostrar que outro membro não vê.
-6. **Administração e Pastor (45s)** — Membros e Acessos → alerta de choque de datas → acesso Pastor vê tudo.
-7. **Fechamento (20s)** — o que vem a seguir (louvores, briefing, projeção no telão).
+6. **Briefing (45s)** — líder pede uma arte → no celular da mídia o pedido aparece no quadro → mídia envia prévia → líder aprova.
+7. **Administração e Pastor (45s)** — Membros e Acessos → alerta de choque de datas → acesso Pastor vê tudo.
+8. **Fechamento (20s)** — o que vem a seguir (louvores, briefing, projeção no telão).

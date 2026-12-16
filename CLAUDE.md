@@ -176,6 +176,12 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Telas: `/app/agenda` (líder: meus eventos; admin/pastor: choques + todos), `/app/agenda/nova`, `/app/agenda/[id]/editar` (admin ou quem criou). Eventos aparecem no calendário `/app/cultos` (bolinha verde).
 - Pastor também usa a Visão de Púlpito (pode marcar visitante como apresentado).
 
+### Briefing da mídia
+- Migration `20261216000012_briefing.sql` (bundle `supabase/fase3g_briefing.sql`): pastor lê `media_requests` e prévias; `final_url` https; `preview_url` = caminho dentro de `media-previews/<id>/`.
+- `/app/briefing` (líder): formulário Zod (`schema.ts`), trava de 5 dias (`LEAD_DAYS` em `src/lib/briefing.ts`, igual ao trigger do banco), urgência com motivo; lista com etapas; aprova/pede ajustes via RPC `review_media_preview`; cancela enquanto "briefing".
+- `/app/midia` (mídia; pastor só lê): Kanban em abas (`kanban.tsx`), card compartilhado `src/components/briefing/request-card.tsx`; prévia enviada direto ao bucket privado e exibida com link assinado (`src/lib/briefing-data.ts`). Ações em `src/app/app/midia/actions.ts`.
+- `DepartmentPicker` reutilizável em `src/components/app/department-picker.tsx`.
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Tela de admin para editar a programação fixa (hoje só via SQL).

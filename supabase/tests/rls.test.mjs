@@ -33,7 +33,8 @@ export default async function runRlsTests(db) {
   const r3 = await as('media', `select count(*)::int c from media_requests`); if (r3.rows[0].c===2) pass++; else { fail++; console.log('✗ mídia não vê todos', r3.rows) }
   const id = r1.rows[0].id
   await ko('líder não move kanban', 'leader', `update media_requests set status='delivered' where id='${id}'`)
-  await ok('mídia move kanban', 'media', `update media_requests set status='approval', preview_url='x' where id='${id}'`)
+  await ok('mídia move kanban', 'media', `update media_requests set status='approval', preview_url='${id}/previa.jpg' where id='${id}'`)
+  await ko('prévia fora da pasta do pedido', 'media', `update media_requests set preview_url='outro/x.jpg' where id='${id}'`)
   await ko('líder2 não aprova pedido alheio', 'leader2', `select review_media_preview('${id}', true)`)
   await ok('líder aprova prévia', 'leader', `select review_media_preview('${id}', true, 'Ficou ótimo')`)
 
@@ -164,6 +165,9 @@ export default async function runRlsTests(db) {
   await ko('líder não muda os próprios departamentos', 'leader2', `update profiles set departments='{ufadeb}' where id='${U.leader2}'`)
   await ok('pastor vê visitantes', 'pastor', `select * from visitors`)
   await ok('líder exclui o próprio evento', 'leader', `delete from calendar_events where title='Reunião interna'`)
+  const pm = await as('pastor', `select count(*)::int c from media_requests`)
+  if (pm.rows[0].c > 0) pass++; else { fail++; console.log('✗ pastor vê briefings') }
+  await ko('pastor não move kanban', 'pastor', `update media_requests set status='delivered' returning id`)
   await ok('admin exclui evento de qualquer um', 'admin', `delete from calendar_events where title='Chá'`)
 
   console.log(`\n${pass} passaram, ${fail} falharam`)
