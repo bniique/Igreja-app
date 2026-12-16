@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AD Belém Jardim Monte Alegre — Gestão e Projeção
 
-## Getting Started
+PWA mobile-first (Next.js 16 + Supabase) para mural, recepção de visitantes, mídia,
+louvores, agenda e projeção de culto. Especificação completa em [`CLAUDE.md`](./CLAUDE.md).
 
-First, run the development server:
+## Como rodar
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+1. Crie um projeto no [Supabase](https://supabase.com).
+2. Aplique as migrations de `supabase/migrations/` (em ordem):
+   - com a CLI: `npx supabase link --project-ref <id>` e `npx supabase db push`; ou
+   - cole cada arquivo no **SQL Editor** do painel.
+3. Copie `.env.example` para `.env.local` e preencha URL e *publishable key*.
+4. `npm install` e `npm run dev` → http://localhost:3000
+
+### Primeiro administrador
+Crie sua conta pela tela de login e, no SQL Editor do Supabase, rode:
+
+```sql
+update public.profiles set roles = '{admin}'
+where id = (select id from auth.users where email = 'seu-email@exemplo.com');
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Depois disso, as roles dos demais usuários podem ser ajustadas por um admin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Servidor de desenvolvimento |
+| `npm run build` | Build de produção |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Gera tipos de rota e roda `tsc` |
+| `npm run test:db` | Testa migrations, RLS e regras de negócio num Postgres em memória |
 
-## Learn More
+## Estrutura
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/app/app/*          Interface mobile (membros, recepção, líderes, mídia, admin)
+src/app/projecao/*     Controle do operador e saída do telão
+src/lib/auth           Roles (RBAC) e sessão
+src/lib/supabase       Clientes Supabase (browser, servidor, proxy)
+supabase/migrations    Schema, RLS, Storage e Realtime
+supabase/tests         Testes do banco (PGlite)
+public/sw.js           Service worker do PWA
+```

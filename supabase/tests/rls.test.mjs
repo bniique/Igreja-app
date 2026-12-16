@@ -1,0 +1,81 @@
+const U = { admin:'00000000-0000-0000-0000-00000000000a', leader:'00000000-0000-0000-0000-00000000000b', member:'00000000-0000-0000-0000-00000000000c', recep:'00000000-0000-0000-0000-00000000000d', media:'00000000-0000-0000-0000-00000000000e', leader2:'00000000-0000-0000-0000-00000000000f' }
+let pass=0, fail=0
+export default async function (db) {
+  for (const [k,id] of Object.entries(U)) await db.query(`insert into auth.users values ($1, $2)`, [id, {full_name:k}])
+  await db.exec(`update profiles set roles='{admin}' where id='${U.admin}';
+   update profiles set roles='{leader}', department='Jovens' where id='${U.leader}';
+   update profiles set roles='{leader}', department='Senhoras' where id='${U.leader2}';
+   update profiles set roles='{reception}' where id='${U.recep}';
+   update profiles set roles='{media}' where id='${U.media}';
+   insert into harpa_hymns(number,title_pt,verses_pt) values (1,'Chuvas de Graça','["a"]');`)
+  const as = async (who, sql, params=[]) => {
+    await db.exec(`reset role; select set_config('request.jwt.claim.sub','${U[who]}',false); set role authenticated;`)
+    try { return await db.query(sql, params) } finally { await db.exec('reset role') }
+  }
+  const ok = async (name, who, sql, p) => { try { const r = await as(who, sql, p); pass++; return r } catch(e){ fail++; console.log('✗ esperado OK:', name, '-', e.message) } }
+  const ko = async (name, who, sql, p) => { try { const r = await as(who, sql, p); if (/^(update|delete)/i.test(sql.trim()) && r.affectedRows===0) { pass++; return } fail++; console.log('✗ esperado BLOQUEIO:', name) } catch(e){ pass++ } }
+  const d = (n) => `(public.church_today() + ${n})`
+
+  await ok('perfil cria via trigger', 'member', `select * from profiles where id=auth.uid() and roles='{member}'`)
+  await ko('membro não se promove', 'member', `update profiles set roles='{admin}' where id=auth.uid()`)
+  await ok('membro muda o nome', 'member', `update profiles set full_name='Fulano' where id=auth.uid()`)
+  await ok('admin promove', 'admin', `update profiles set roles='{member,reception}' where id='${U.member}'`)
+  await db.exec(`update profiles set roles='{member}' where id='${U.member}'`)
+
+  const mr = (n, urgent=false, reason=null) => `insert into media_requests(department,event_name,event_date,event_time,theme,verse,confirmed_names,formats,is_urgent,urgency_reason) values ('Jovens','Culto',${d(n)},'19:30','Tema','Jo 3:16','Pr. X','{feed_4_5}',${urgent},${reason?`'${reason}'`:'null'}) returning id`
+  const r1 = await ok('líder pede com 6 dias', 'leader', mr(6))
+  await ko('líder pede com 3 dias sem urgência', 'leader', mr(3))
+  await ko('urgência sem justificativa', 'leader', mr(3, true))
+  await ok('urgência com justificativa', 'leader', mr(3, true, 'Evento confirmado ontem pelo pastor'))
+  await ko('membro não pede briefing', 'member', mr(6))
+  const r2 = await as('leader2', `select count(*)::int c from media_requests`); if (r2.rows[0].c===0) pass++; else { fail++; console.log('✗ líder2 vê pedidos alheios') }
+  const r3 = await as('media', `select count(*)::int c from media_requests`); if (r3.rows[0].c===2) pass++; else { fail++; console.log('✗ mídia não vê todos', r3.rows) }
+  const id = r1.rows[0].id
+  await ko('líder não move kanban', 'leader', `update media_requests set status='delivered' where id='${id}'`)
+  await ok('mídia move kanban', 'media', `update media_requests set status='approval', preview_url='x' where id='${id}'`)
+  await ko('líder2 não aprova pedido alheio', 'leader2', `select review_media_preview('${id}', true)`)
+  await ok('líder aprova prévia', 'leader', `select review_media_preview('${id}', true, 'Ficou ótimo')`)
+
+  const bk = (h1,h2) => `insert into media_bookings(booking_type,starts_at,ends_at,department,purpose) values ('photo', date_trunc('day',now())+interval '3 day'+interval '${h1} hour', date_trunc('day',now())+interval '3 day'+interval '${h2} hour','Jovens','Fotos')`
+  await ok('agenda 10-11', 'leader', bk(10,11))
+  await ko('conflito 10:30-11:30', 'leader2', bk('10.5','11.5'))
+  await ok('agenda 11-12 (encosta)', 'leader2', bk(11,12))
+  const bs = await as('leader2', `select count(*)::int c from media_busy_slots(now(), now()+interval '10 day')`); if (bs.rows[0].c===2) pass++; else { fail++; console.log('✗ busy slots', bs.rows) }
+
+  await ok('recepção cadastra família', 'recep', `insert into visitors(names,has_congregation,congregation_name,is_invited,invited_by) values ('Carlos, Ana e Pedro',true,'AD Brás',true,'Irmã Maria')`)
+  await ok('recepção sem congregação', 'recep', `insert into visitors(names,has_congregation,is_invited) values ('João',false,false)`)
+  await ko('congregação vazia', 'recep', `insert into visitors(names,has_congregation,is_invited) values ('X',true,false)`)
+  await ko('membro não cadastra visitante', 'member', `insert into visitors(names,has_congregation,is_invited) values ('X',false,false)`)
+  await ok('recepção cadastra mesma congregação (case)', 'recep', `insert into visitors(names,has_congregation,congregation_name,is_invited) values ('Y',true,'ad brás ',false)`)
+  const cg = await as('member', `select count(*)::int c from congregations`); if (cg.rows[0].c===1) pass++; else { fail++; console.log('✗ congregations', cg.rows) }
+  const vm = await as('member', `select count(*)::int c from visitors`); if (vm.rows[0].c===0) pass++; else { fail++; console.log('✗ membro vê visitantes') }
+  await ok('líder marca apresentado', 'leader', `update visitors set presented=true where names='João'`)
+  const pa = await db.query(`select presented_at from visitors where names='João'`); if (pa.rows[0].presented_at) pass++; else { fail++; console.log('✗ presented_at') }
+
+  await ko('playback sem link', 'leader', `insert into service_setlist(service_date,department,harpa_number,accompaniment_type) values (current_date,'Jovens',1,'playback')`)
+  await ko('playback link inválido', 'leader', `insert into service_setlist(service_date,department,harpa_number,accompaniment_type,playback_url) values (current_date,'Jovens',1,'playback','https://evil.com/x')`)
+  await ok('playback youtube', 'leader', `insert into service_setlist(service_date,department,harpa_number,accompaniment_type,playback_url) values (current_date,'Jovens',1,'playback','https://www.youtube.com/watch?v=abc')`)
+  await ok('orquestra', 'leader', `insert into service_setlist(service_date,department,custom_title,accompaniment_type) values (current_date,'Jovens','Novo louvor','orchestra')`)
+  await ko('líder2 apaga item alheio', 'leader2', `delete from service_setlist where department='Jovens'`)
+
+  await ok('líder cadastra letra', 'leader', `insert into songs(title,artist,lyrics_slides) values ('Grande é o Senhor','X','["a","b"]')`)
+  await ko('líder não edita letra', 'leader', `update songs set title='y'`)
+  await ok('mídia traduz harpa', 'media', `update harpa_hymns set verses_es='["b"]', title_es='Lluvias de Gracia' where number=1`)
+  await ko('líder não traduz harpa', 'leader', `update harpa_hymns set title_es='z' where number=1`)
+
+  await ok('cal 1', 'leader', `insert into calendar_events(title,department,event_date,shift) values ('Congresso','Jovens',${d(20)},'noite')`)
+  await ok('cal 2', 'leader2', `insert into calendar_events(title,department,event_date,shift) values ('Chá','Senhoras',${d(20)},'noite')`)
+  const cc = await as('member', `select count(*)::int c from calendar_conflicts`); if (cc.rows[0].c===2) pass++; else { fail++; console.log('✗ conflitos', cc.rows) }
+  await ko('líder aprova o próprio evento', 'leader', `update calendar_events set status='approved'`)
+
+  const ar = await ok('líder abre pedido admin', 'leader', `insert into admin_requests(department,category,title,details) values ('Jovens','Compra','Cadeiras','10 cadeiras') returning id`)
+  await ok('admin aprova', 'admin', `update admin_requests set status='approved', admin_notes='Ok' where id='${ar.rows[0].id}'`)
+  const hn = await as('leader', `select count(*)::int c from admin_request_notes`); if (hn.rows[0].c===1) pass++; else { fail++; console.log('✗ histórico', hn.rows) }
+  await ok('líder comenta', 'leader', `insert into admin_request_notes(request_id,note) values ('${ar.rows[0].id}','Obrigado')`)
+  await ko('líder2 comenta pedido alheio', 'leader2', `insert into admin_request_notes(request_id,note) values ('${ar.rows[0].id}','x')`)
+  await ko('membro publica aviso', 'member', `insert into announcements(title) values ('x')`)
+  await ok('mídia publica aviso', 'media', `insert into announcements(title,is_festivity) values ('Santa Ceia',true)`)
+
+  console.log(`\n${pass} passaram, ${fail} falharam`)
+  if (fail > 0) process.exit(1)
+}

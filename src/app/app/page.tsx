@@ -1,0 +1,102 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import {
+  CalendarDays,
+  ChevronRight,
+  ClipboardList,
+  Clapperboard,
+  Images,
+  Megaphone,
+  Mic,
+  Monitor,
+  Music,
+  Palette,
+  UserPlus,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { APP_MODULES, hasAnyRole, ROLE_LABELS } from "@/lib/auth/roles";
+import { requireProfile } from "@/lib/auth/session";
+
+export const metadata = { title: "Início" };
+
+const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
+  "/app/mural": Megaphone,
+  "/app/galeria": Images,
+  "/app/recepcao": UserPlus,
+  "/app/pulpito": Mic,
+  "/app/louvores": Music,
+  "/app/briefing": Palette,
+  "/app/agendar-midia": Video,
+  "/app/agenda": CalendarDays,
+  "/app/solicitacoes": ClipboardList,
+  "/app/midia": Clapperboard,
+  "/projecao/controle": Monitor,
+};
+
+async function Modules({ searchParams }: { searchParams: PageProps<"/app">["searchParams"] }) {
+  const [profile, params] = await Promise.all([requireProfile(), searchParams]);
+  const modules = APP_MODULES.filter((m) => hasAnyRole(profile.roles, m.roles));
+
+  return (
+    <>
+      <section className="mb-6">
+        <h1 className="text-2xl font-semibold">Olá, {profile.full_name.split(" ")[0] || "bem-vindo(a)"}!</h1>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {profile.roles.map((role) => (
+            <Badge key={role} variant="secondary">
+              {ROLE_LABELS[role]}
+            </Badge>
+          ))}
+          {profile.department && <Badge variant="outline">{profile.department}</Badge>}
+        </div>
+      </section>
+
+      {params.acesso === "negado" && (
+        <p role="alert" className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+          Você não tem acesso a essa área. Fale com a administração se precisar.
+        </p>
+      )}
+
+      <nav aria-label="Módulos" className="grid gap-2">
+        {modules.map((m) => {
+          const Icon = ICONS[m.href];
+          return (
+            <Link
+              key={m.href}
+              href={m.href}
+              className="flex items-center gap-3 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:bg-secondary active:bg-secondary"
+            >
+              <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="flex-1 font-medium">{m.label}</span>
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}
+
+function ModulesSkeleton() {
+  return (
+    <div className="grid gap-2" aria-busy>
+      <div className="mb-4 h-8 w-48 animate-pulse rounded bg-muted" />
+      {Array.from({ length: 4 }, (_, i) => (
+        <div key={i} className="h-[74px] animate-pulse rounded-xl bg-muted" />
+      ))}
+    </div>
+  );
+}
+
+export default function AppHome(props: PageProps<"/app">) {
+  return (
+    <Suspense fallback={<ModulesSkeleton />}>
+      <Modules searchParams={props.searchParams} />
+    </Suspense>
+  );
+}

@@ -1,0 +1,156 @@
+# CLAUDE.md — Sistema Integrado de Gestão e Projeção da Igreja
+
+@AGENTS.md
+
+## 1. Visão Geral do Projeto
+Aplicação web **PWA (Progressive Web App)** mobile-first para gestão operacional da igreja, comunicação com membros, fluxo de mídia e **projeção de culto em tempo real (estilo Holyrics Web)**.
+
+- **Interface Mobile (`/app/*`):** Usada por membros, recepção, líderes de departamento, administração e equipe de mídia. Instalável via navegador (iOS/Android) sem depender de lojas de aplicativos.
+- **Interface Desktop / Telão (`/projecao/*`):** Usada pela equipe de projeção em computador conectado via HDMI/SDI ao telão/transmissão, com funcionamento **offline-first** durante os cultos.
+- **Escopo Negativo (NÃO implementar):** Não criar módulo de controle, inventário ou reserva de equipamentos audiovisuais.
+
+---
+
+## 2. Stack Tecnológica & Padrões de Código
+- **Framework:** Next.js (App Router) + TypeScript (`strict: true`)
+- **Estilização & UI:** Tailwind CSS + `shadcn/ui` (componentes acessíveis e responsivos)
+- **Validação:** Zod em todos os formulários e Server Actions / Route Handlers
+- **Backend, Auth & Banco:** Supabase (PostgreSQL, Auth, Storage e Realtime)
+- **Offline & Sync de Projeção:** IndexedDB (via `idb` ou Dexie.js) para cache local de Bíblia, Harpa, letras e backgrounds + `BroadcastChannel API` & `Supabase Realtime` para sincronismo instantâneo entre operador e tela HDMI
+- **Deploy:** Vercel
+
+### Convenções de Desenvolvimento
+- Sempre usar Server Components por padrão; usar `"use client"` apenas em componentes interativos, formulários e telas de projeção em tempo real.
+- Toda tabela no Supabase deve possuir políticas explícitas de **Row Level Security (RLS)** baseadas no perfil do usuário.
+- Mensagens de interface, validações e rótulos devem estar em **Português (PT-BR)**, exceto nos textos bíblicos e hinários em espanhol.
+
+---
+
+## 3. Perfis de Acesso (RBAC)
+Cada usuário possui uma role principal (ou array de roles) na tabela `profiles`:
+
+1. `member`: Visualiza mural de avisos, calendário de festividades e galeria pós-culto.
+2. `reception`: Acesso direto à aba rápida de cadastro de visitantes na porta da igreja.
+3. `leader`: Envia briefings de mídia, agenda horários com a mídia, envia repertório de louvores/hinos dos departamentos, solicita datas no calendário e abre pedidos administrativos.
+4. `media`: Gerencia o Kanban de briefings, define janelas de agenda da mídia, gerencia o acervo interno de letras, edita/traduz hinos da Harpa, gerencia planos de fundo da projeção e publica álbuns pós-culto.
+5. `projection`: Opera o painel `/projecao/controle` e a saída `/projecao/tela`.
+6. `admin`: Acesso total ao sistema, aprovação de solicitações administrativas e gestão do calendário unificado.
+
+---
+
+## 4. Módulos e Regras de Negócio
+
+### 4.1. Mural de Avisos, Festividades & Galeria Pós-Culto (Membros)
+- Feed cronológico separando **Avisos Semanais** e **Festividades / Cultos Especiais** (cartaz oficial, data, horário, tema, preletor e cantores convidados).
+- Botão **"Compartilhar no WhatsApp"** em cada aviso/festividade que formata automaticamente o texto com título, data, horário e inclui ao final as hashtags oficiais da igreja:
+  `#ADBelemJardimMonteAlegre #ADBJardimMonteAlegre`
+- **Galeria Pós-Culto:** Lista de cultos/festividades passados com links externos (Google Drive, álbuns de fotos e reels) publicados pela mídia.
+
+### 4.2. Central de Briefing da Mídia & Kanban (Líderes → Mídia)
+- **Formulário Travado (Zod):** Líderes só conseguem enviar pedido de arte, foto ou vídeo preenchendo obrigatoriamente:
+  - Departamento / Evento
+  - Data e horário do evento
+  - Tema oficial e versículo base
+  - Nomes confirmados (preletor, cantores, dirigentes)
+  - Formatos solicitados (`Feed 4:5`, `Stories 9:16`, `Telão 16:9`, `Cobertura Fotográfica`, `Gravação de Vídeo`)
+- **Trava de Antecedência (5 dias):** Solicitações para eventos com menos de 5 dias de antecedência são bloqueadas por padrão, exigindo marcar a opção *"Pedido de Urgência"* com justificativa (que entra marcada com badge de alerta sujeita à aprovação da equipe de mídia).
+- **Kanban de Produção:** Colunas `Briefing` → `Em Produção` → `Aprovação` → `Entregue`. A equipe de mídia anexa a prévia no card para aprovação do líder antes da entrega final.
+
+### 4.3. Agendamento com a Mídia (Estilo Calendly Interno)
+- A equipe de mídia configura seus dias e faixas de horário disponíveis (`media_availability`).
+- Líderes e departamentos agendam horários escolhendo:
+  - **Tipo:** `Gravação de vídeo/chamada`, `Sessão de fotos` ou `Reunião de alinhamento`
+  - **Data e horário livre** (bloqueio automático de horários já reservados)
+  - **Departamento e objetivo breve**
+
+### 4.4. Aba da Recepção → Púlpito e Projeção
+Formulário otimizado para preenchimento em **menos de 15 segundos** no celular:
+- **Nomes:** Campo único de texto livre (permite cadastrar uma pessoa ou uma família inteira no mesmo registro, ex.: *"Carlos, Ana e Pedro"*).
+- **Vínculo religioso (seleção rápida em 2 botões):**
+  - `Tem congregação`: Exibe campo de texto com autocomplete das congregações/igrejas já cadastradas no banco.
+  - `Sem congregação`: Marca diretamente sem abrir campo extra.
+- **Como chegou (seleção rápida em 2 botões):**
+  - `Convidado por`: Exibe campo de texto para o nome do irmão/irmã que convidou.
+  - `Veio sozinho(a)`: Marca diretamente sem abrir campo extra.
+- **Cidade (opcional):** Campo discreto no final do formulário, preenchido apenas quando o visitante for de outra cidade.
+- **Integração em Tempo Real:**
+  - **Visão de Púlpito:** Lista ao vivo dos visitantes do culto atual com botão `"Marcar como apresentado"`.
+  - **Projeção:** Card disponível no painel do operador com botão `"Exibir Boas-vindas"` para jogar nome(s) e congregação no telão.
+
+### 4.5. Envio de Louvores e Hinos dos Departamentos
+Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão apresentar (`service_setlist`):
+- **Tipo de Acompanhamento (obrigatório):**
+  - `Orquestra da Igreja`: Marca o louvor para visualização da regência/orquestra.
+  - `Playback`: Torna obrigatório o preenchimento do campo **Link do Playback** (YouTube ou Google Drive) para acesso rápido da mesa de som/mídia.
+- **Acervo Interno de Letras (`songs`):**
+  - Ao enviar um louvor, o líder busca primeiro no banco interno (`songs`).
+  - Se o louvor já existir, a letra formatada em slides é vinculada automaticamente ao roteiro do culto.
+  - Se for música nova, o líder ou a mídia cadastra a letra uma única vez e ela passa a integrar o acervo permanente da igreja, eliminando buscas na internet durante o culto.
+
+### 4.6. Agenda Unificada & Solicitações Administrativas
+- Calendário central da igreja com alerta automático de conflito quando dois departamentos tentam agendar eventos na mesma data/turno.
+- Fluxo de solicitações internas entre líderes e administração (`pending`, `approved`, `rejected`, `completed`) com histórico de observações.
+
+---
+
+## 5. Arquitetura do Módulo de Projeção (Estilo Holyrics Web)
+
+### 5.1. Dual-Screen & Sincronização
+- `/projecao/controle`: Painel do operador dividido em 3 colunas:
+  1. **Roteiro do Culto (Auto-alimentado):** Louvores enviados pelos departamentos, hinos da Harpa selecionados, fila de visitantes da recepção e avisos do dia.
+  2. **Busca Rápida & Slides:** Buscador instantâneo de Bíblia, Harpa Cristã e Acervo de Letras, exibindo os blocos/estrofes clicáveis.
+  3. **Preview Ao Vivo + Controles de Tela:** Miniatura do que está no telão, seletor de idioma (`PT-BR`, `ES`, `Bilíngue`), seletor de plano de fundo e botões de emergência (`Limpar Texto / Só Fundo`, `Tela Preta`).
+- `/projecao/tela`: Rota limpa (sem menus, scrollbars ou cursor) para ser aberta em janela estendida no telão/OBS. Recebe atualizações via `BroadcastChannel` (latência zero na mesma máquina) com fallback via `Supabase Realtime`.
+
+### 5.2. Bíblia Sagrada (ARC + Espanhol)
+- **Tradução Oficial em Português:** Exclusivamente **Almeida Revista e Corrigida (ARC)**.
+- **Tradução Pareada em Espanhol:** **Reina-Valera 1960 (RVR1960)** (mesma base textual e numeração exata de capítulos e versículos da ARC).
+- **Modos de Exibição:**
+  - `Só Português (ARC)`
+  - `Só Espanhol (RVR1960)`
+  - `Bilíngue` (texto em português em destaque na parte superior e texto em espanhol logo abaixo no mesmo slide).
+
+### 5.3. Harpa Cristã Bilíngue (640 Hinos)
+- Tabela `harpa_hymns` indexada pelo número oficial (`1` a `640`), contendo `title_pt`, `title_es`, `verses_pt` (JSONB array de estrofes/coro) e `verses_es` (JSONB array pareado).
+- Suporta os mesmos 3 modos de exibição (`Só Português`, `Só Espanhol`, `Bilíngue`).
+- Caso um hino específico ainda não possua tradução cadastrada em `verses_es`, o painel de controle exibe um aviso discreto ao operador e mantém a exibição normal em português sem quebrar o slide.
+- Inclui interface na área de Mídia (`Editar / Traduzir Hino`) para cadastrar ou revisar a letra em espanhol de qualquer hino.
+
+### 5.4. Planos de Fundo & Offline-First
+- **Planos de Fundo (`projection_backgrounds`):** Upload de imagens (16:9) ou loops leves organizados por categoria (`louvores`, `harpa`, `biblia`, `avisos`, `visitantes`), com ajuste de opacidade de camada escura (*overlay*) para garantir contraste e legibilidade das fontes.
+- **Cache Local (IndexedDB):** Ao abrir `/projecao/controle`, o app sincroniza e salva localmente a Bíblia ARC + RVR1960, os 640 hinos da Harpa, o acervo de letras (`songs`) e os backgrounds ativos, garantindo operação 100% funcional mesmo se a internet da igreja cair.
+
+---
+
+## 6. Estrutura Principal do Banco de Dados (Supabase)
+- `profiles`: `id`, `full_name`, `roles[]`, `department`, `created_at`
+- `announcements`: `id`, `title`, `description`, `event_date`, `event_time`, `preacher`, `singers`, `poster_url`, `is_festivity`, `gallery_url`, `created_by`
+- `media_requests`: `id`, `department`, `event_name`, `event_date`, `theme`, `verse`, `confirmed_names`, `formats[]`, `is_urgent`, `urgency_reason`, `status` (`briefing` | `in_progress` | `approval` | `delivered`), `preview_url`, `requester_id`
+- `media_availability` & `media_bookings`: janelas disponíveis da mídia e agendamentos (`video`, `photo`, `meeting`)
+- `visitors`: `id`, `service_date`, `names`, `has_congregation`, `congregation_name`, `is_invited`, `invited_by`, `city`, `presented`, `created_at`
+- `songs`: `id`, `title`, `artist`, `lyrics_slides` (JSONB), `created_at`
+- `service_setlist`: `id`, `service_date`, `department`, `song_id` (nullable), `harpa_number` (nullable), `custom_title`, `accompaniment_type` (`orchestra` | `playback`), `playback_url`, `order_index`
+- `bible_verses`: `id`, `book_abbrev`, `book_name_pt`, `book_name_es`, `chapter`, `verse`, `text_arc_pt`, `text_rvr_es`
+- `harpa_hymns`: `number` (PK 1..640), `title_pt`, `title_es`, `verses_pt` (JSONB), `verses_es` (JSONB)
+- `projection_backgrounds`: `id`, `title`, `category`, `image_url`, `overlay_opacity`, `is_default`
+- `admin_requests`: `id`, `requester_id`, `department`, `category`, `title`, `details`, `requested_date`, `status`, `admin_notes`
+
+---
+
+## 7. Fluxo de Execução Recomendado para o Claude Code
+1. **Fase 1 (Base & Banco):** Configurar Next.js + Tailwind + shadcn/ui + PWA (`manifest.json`) e gerar as migrations SQL no Supabase com todas as tabelas e políticas RLS.
+2. **Fase 2 (Seeds Bíblia ARC & Harpa):** Criar scripts em `scripts/` para popular `bible_verses` (ARC + RVR1960) e `harpa_hymns` (640 hinos).
+3. **Fase 3 (Fluxos Mobile):** Implementar Recepção rápida, Envio de Louvores (Orquestra/Playback + Acervo), Agendamento Mídia, Briefings com trava de 5 dias, Mural com compartilhamento WhatsApp e Solicitações Admin.
+4. **Fase 4 (Projeção Holyrics Web):** Implementar IndexedDB sync, `/projecao/controle`, `/projecao/tela`, gestor de planos de fundo e alternância PT-BR / ES / Bilíngue.
+
+---
+
+## 8. Notas de Implementação (estado atual)
+- **Fase 1 concluída.** Próxima: Fase 2.
+- **Next.js 16** (`cacheComponents: true`): leia `node_modules/next/dist/docs/` antes de usar APIs. `middleware` agora é `src/proxy.ts`. Componentes que leem `cookies()`, `params` ou `searchParams` devem ficar dentro de `<Suspense>`.
+- **Auth:** `src/proxy.ts` renova a sessão e exige login (exceto `/login`, `/auth`, `/offline`). Checagem de role nas páginas com `requireProfile([...])` (`src/lib/auth/session.ts`). Mapa de módulos/roles em `src/lib/auth/roles.ts`.
+- **RBAC no banco:** `public.has_role(r)` / `public.has_any_role(r[])` — admin tem todas as roles. Usuários não podem alterar as próprias `roles`/`department` (trigger).
+- **Regras garantidas no banco (além do Zod):** trava de 5 dias (`media_requests`), sem sobreposição de horários (`media_bookings`, constraint `exclude`), link de playback obrigatório e restrito a YouTube/Drive, congregação/convidante obrigatórios conforme escolha, autocomplete de congregações (`congregations`, alimentada por trigger), histórico de status em `admin_request_notes`, conflitos de agenda na view `calendar_conflicts`.
+- **Adições ao schema da seção 6:** `announcements.theme`; `media_requests.event_time/notes/urgency_accepted/final_url/leader_*`; `visitors.presented_at`; `bible_verses.book_order`; `projection_backgrounds.media_type/is_active`; tabelas `congregations`, `calendar_events`, `admin_request_notes`. Funções `review_media_preview()` e `media_busy_slots()`.
+- **Testes do banco:** `npm run test:db` aplica as migrations num Postgres em memória (PGlite) e roda `supabase/tests/rls.test.mjs`. Adicione um caso a cada nova política.
+- **shadcn/ui:** `components.json` configurado; componentes base em `src/components/ui`. Novos componentes: `npx shadcn@latest add <nome>`.

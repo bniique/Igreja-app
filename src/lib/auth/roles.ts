@@ -1,0 +1,55 @@
+import type { AppRole } from "@/types/database";
+
+export const ROLE_LABELS: Record<AppRole, string> = {
+  member: "Membro",
+  reception: "Recepção",
+  leader: "Líder de departamento",
+  media: "Mídia",
+  projection: "Projeção",
+  admin: "Administração",
+};
+
+/** Mesma regra do banco (public.has_role): admin possui todas as roles. */
+export function hasRole(roles: readonly AppRole[] | null | undefined, role: AppRole) {
+  if (!roles) return false;
+  return roles.includes("admin") || roles.includes(role);
+}
+
+export function hasAnyRole(
+  roles: readonly AppRole[] | null | undefined,
+  required: readonly AppRole[],
+) {
+  if (required.length === 0) return true;
+  return required.some((role) => hasRole(roles, role));
+}
+
+/** Módulos do app mobile e quem pode acessá-los ([] = todos os logados). */
+export const APP_MODULES = [
+  { href: "/app/mural", label: "Mural e Festividades", roles: [] },
+  { href: "/app/galeria", label: "Galeria Pós-Culto", roles: [] },
+  { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
+  { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception"] },
+  { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media"] },
+  { href: "/app/briefing", label: "Briefing para a Mídia", roles: ["leader"] },
+  { href: "/app/agendar-midia", label: "Agendar com a Mídia", roles: ["leader"] },
+  { href: "/app/agenda", label: "Agenda da Igreja", roles: [] },
+  { href: "/app/solicitacoes", label: "Solicitações Administrativas", roles: ["leader"] },
+  { href: "/app/midia", label: "Painel da Mídia", roles: ["media"] },
+  { href: "/projecao/controle", label: "Projeção", roles: ["projection"] },
+] as const satisfies readonly { href: string; label: string; roles: readonly AppRole[] }[];
+
+/** Prefixos de rota protegidos por role (verificados no servidor). */
+export const ROUTE_ROLES: readonly { prefix: string; roles: readonly AppRole[] }[] = [
+  ...APP_MODULES.filter((m) => m.roles.length > 0).map((m) => ({
+    prefix: m.href,
+    roles: m.roles,
+  })),
+  { prefix: "/projecao", roles: ["projection"] },
+];
+
+export function canAccessPath(roles: readonly AppRole[] | null | undefined, pathname: string) {
+  const rule = ROUTE_ROLES.find(
+    (r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`),
+  );
+  return rule ? hasAnyRole(roles, rule.roles) : true;
+}
