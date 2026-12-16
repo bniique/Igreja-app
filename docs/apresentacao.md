@@ -1,0 +1,77 @@
+# App AD Belém Jardim Monte Alegre — Resumo para apresentação
+
+> Arquivo atualizado a cada módulo novo. Serve de base para o vídeo de apresentação ao pastor.
+> Endereço do app: **https://igreja-app-seven-pi.vercel.app**
+
+## O que é
+Um aplicativo da igreja que funciona no celular (instala pelo navegador, sem loja de apps) e no computador da projeção.
+Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a função dela**.
+
+## Tipos de acesso
+| Acesso | O que a pessoa faz |
+|---|---|
+| **Membro** (todos) | Vê mural, cultos e banners, calendário, galeria pós-culto. Compartilha no WhatsApp. |
+| **Recepção** | Cadastra visitantes na porta em menos de 15 segundos. Gera QR Code para o púlpito. |
+| **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Visão de Púlpito. |
+| **Mídia** | Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
+| **Projeção** | Opera o telão (em construção). |
+| **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados dos departamentos e visitantes. Não altera nada. |
+| **Administração** | Faz tudo: dá acessos, vê choques de datas, altera ou exclui qualquer evento. |
+
+## Módulos prontos
+
+### 1. Entrada e acessos
+- Cadastro e login com e-mail e senha.
+- Todo mundo entra como **membro**; a administração dá os acessos especiais em **Membros e Acessos**.
+- Lá também se marca o **cargo** (Pastor, Presbítero, Diácono…) e de **quais departamentos** a pessoa faz parte (UFADEB, UMADEB, UNADIKIDS, CREIO, Coral Ebenézer).
+- Sempre existe pelo menos um administrador (o app não deixa remover o último).
+
+### 2. Recepção de visitantes
+- Formulário rápido: nomes (pessoa ou família), filhos (opcional), tem congregação? (com sugestões das já cadastradas), convidado por quem?, cidade (se for de fora).
+- Botão **Compartilhar com o púlpito**: gera **QR Code / link** que vale só naquele dia — quem está no púlpito abre sem precisar de conta. Dá para cancelar o link.
+
+### 3. Visão de Púlpito
+- Lista **ao vivo** dos visitantes do culto, já no formato de leitura ("Fulano, com os filhos X e Y, da congregação Z, convidado por…").
+- Botão **Marcar como apresentado** (os pendentes ficam em cima).
+
+### 4. Mural (Cultos · Avisos · Festividades)
+- **Cultos**: banners dos cultos dos próximos 7 dias.
+- **Avisos** e **Festividades** com cartaz, data, horário, tema, preletor, cantores e logo do departamento.
+- **Compartilhar**: envia o cartaz + texto pronto para o WhatsApp, sempre com `#ADBelemJardimMonteAlegre #ADBJardimMonteAlegre`.
+- A mídia publica pelo celular; a foto do cartaz é reduzida automaticamente para economizar internet.
+- Avisos somem sozinhos depois da data.
+
+### 5. Cultos fixos e banners
+- Programação cadastrada: **EBD** (domingo 9h), **Culto da Família** (domingo 18h), **Culto de Doutrina** (terça 19h30), **Círculo de Oração – UFADEB** (sábado 8h), **Santa Ceia** (3º sábado do mês, 19h).
+- O banner certo aparece sozinho em cada data, o ano todo.
+- A mídia pode **trocar o banner só daquele dia** (ex.: culto especial) ou **daquele dia em diante**, e marcar **"Não haverá culto"**.
+
+### 6. Programação da Igreja (calendário)
+- Calendário do mês com **bolinhas coloridas**: culto (azul), evento (verde), festividade (dourado), aviso (cinza), sem culto (vermelho).
+- Toca no dia e vê tudo que tem, com botão de compartilhar.
+
+### 7. Agenda dos Departamentos
+- O líder **marca o evento direto** (sem esperar aprovação), escolhendo **quem pode ver**: toda a igreja ou só alguns departamentos (eventos reservados).
+- O líder altera ou exclui **só os eventos que ele criou**.
+- A administração recebe um alerta **⚠️ choque de datas** quando dois eventos (ou um evento e um culto fixo) caem no mesmo dia e turno — e resolve conversando com os líderes. O líder não vê o alerta.
+
+### 8. Galeria Pós-Culto
+- Eventos que já passaram, com botões **Ver fotos** (Drive/Google Fotos) e **Ver vídeo** (Instagram/YouTube) e compartilhamento.
+
+## Em construção
+- Envio de louvores e hinos dos departamentos (orquestra / playback) e acervo de letras
+- Briefing para a mídia (pedido de artes com 5 dias de antecedência + quadro de produção)
+- Agendamento com a mídia (gravação, fotos, reunião)
+- Solicitações administrativas
+- Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
+- Aba da EBD
+- Notificações no celular
+
+## Roteiro sugerido para o vídeo (≈ 5 min)
+1. **Abertura (20s)** — "Um app da nossa igreja, no celular de cada membro." Mostrar o ícone instalado na tela do celular.
+2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → calendário → tocar num dia → Galeria.
+3. **Recepção + Púlpito (60s)** — cadastrar uma família → mostrar QR Code → no outro celular, a lista aparecendo ao vivo → "Marcar como apresentado".
+4. **Mídia (45s)** — publicar uma festividade com cartaz → trocar o banner da Santa Ceia "só esse dia".
+5. **Líder (45s)** — marcar um evento reservado do departamento → mostrar que outro membro não vê.
+6. **Administração e Pastor (45s)** — Membros e Acessos → alerta de choque de datas → acesso Pastor vê tudo.
+7. **Fechamento (20s)** — o que vem a seguir (louvores, briefing, projeção no telão).

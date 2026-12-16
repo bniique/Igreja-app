@@ -181,3 +181,4 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Tela de admin para editar a programação fixa (hoje só via SQL).
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
 - Integração com o Muse (agente da Meta): avaliar depois que os banners estiverem prontos.
+- **Manter `docs/apresentacao.md` atualizado** a cada módulo novo (resumo por acesso + roteiro do vídeo para o pastor).
