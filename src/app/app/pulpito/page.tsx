@@ -1,0 +1,34 @@
+import { Suspense } from "react";
+
+import { VisitorsLive } from "@/components/visitors/visitors-live";
+import { requireProfile } from "@/lib/auth/session";
+import { churchToday, formatLongDate } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+import type { Visitor } from "@/types/database";
+
+export const metadata = { title: "Visão de Púlpito" };
+
+async function Pulpit() {
+  await requireProfile(["leader", "reception"]);
+  const today = churchToday();
+  const supabase = await createClient();
+  const { data } = await supabase.from("visitors").select("*").eq("service_date", today).order("created_at");
+
+  return (
+    <>
+      <p className="-mt-2 mb-4 text-sm text-muted-foreground first-letter:uppercase">{formatLongDate(today)}</p>
+      <VisitorsLive initial={(data ?? []) as Visitor[]} serviceDate={today} mode="pulpito" />
+    </>
+  );
+}
+
+export default function PulpitoPage() {
+  return (
+    <div>
+      <h1 className="mb-3 font-display text-xl font-extrabold text-primary uppercase">Visão de Púlpito</h1>
+      <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-white/70" />}>
+        <Pulpit />
+      </Suspense>
+    </div>
+  );
+}
