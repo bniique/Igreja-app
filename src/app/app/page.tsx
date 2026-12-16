@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import {
-  CalendarCog,
   CalendarDays,
   ChevronRight,
   Church,
   ClipboardList,
   Clapperboard,
+  HeartHandshake,
   Images,
   Megaphone,
+  MessageSquarePlus,
   Mic,
   Monitor,
   Music,
@@ -44,10 +45,11 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/midia": Clapperboard,
   "/projecao/controle": Monitor,
   "/app/admin/usuarios": UsersRound,
-  "/app/admin/cultos": CalendarCog,
+  "/app/avisos": MessageSquarePlus,
+  "/app/convertidos": HeartHandshake,
 };
 
-/** Quantos eventos futuros têm choque de dia/turno (alerta para admin e pastor). */
+/** Quantos eventos futuros têm choque de dia/turno (alerta para mídia e pastor). */
 async function agendaClashes() {
   const today = churchToday();
   const supabase = await createClient();
@@ -60,6 +62,18 @@ async function agendaClashes() {
   return events.filter((e) => conflictsFor(e, events, occ).length > 0).length;
 }
 
+async function pendingMuralRequests() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("mural_requests").select("id", { count: "exact", head: true }).eq("status", "pending");
+  return count ?? 0;
+}
+
+async function newConvertsCount() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("new_converts").select("id", { count: "exact", head: true }).eq("status", "new");
+  return count ?? 0;
+}
+
 async function pendingAdminRequests() {
   const supabase = await createClient();
   const { count } = await supabase.from("admin_requests").select("id", { count: "exact", head: true }).eq("status", "pending");
@@ -69,7 +83,9 @@ async function pendingAdminRequests() {
 async function Modules({ searchParams }: { searchParams: PageProps<"/app">["searchParams"] }) {
   const [profile, params] = await Promise.all([requireProfile(), searchParams]);
   const modules = APP_MODULES.filter((m) => hasAnyRole(profile.roles, m.roles));
-  const clashes = canSeeEverything(profile.roles) || hasAnyRole(profile.roles, ["office"]) ? await agendaClashes() : 0;
+  const clashes = canSeeEverything(profile.roles) || hasAnyRole(profile.roles, ["media"]) ? await agendaClashes() : 0;
+  const newConverts = hasAnyRole(profile.roles, ["office"]) ? await newConvertsCount() : 0;
+  const pendingAvisos = hasAnyRole(profile.roles, ["media"]) ? await pendingMuralRequests() : 0;
   const pendingRequests = hasAnyRole(profile.roles, ["office"]) ? await pendingAdminRequests() : 0;
 
   return (
@@ -108,6 +124,16 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
               {m.href === "/app/solicitacoes" && pendingRequests > 0 && (
                 <Badge variant="warning">
                   {pendingRequests} {pendingRequests === 1 ? "pendente" : "pendentes"}
+                </Badge>
+              )}
+              {m.href === "/app/convertidos" && newConverts > 0 && (
+                <Badge variant="warning">
+                  {newConverts} {newConverts === 1 ? "novo" : "novos"}
+                </Badge>
+              )}
+              {m.href === "/app/midia" && pendingAvisos > 0 && (
+                <Badge variant="warning">
+                  {pendingAvisos} {pendingAvisos === 1 ? "aviso p/ postar" : "avisos p/ postar"}
                 </Badge>
               )}
               {m.href === "/app/agenda" && clashes > 0 && (

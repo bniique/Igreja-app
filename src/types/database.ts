@@ -237,3 +237,41 @@ export type ServiceBannerChange = {
   note: string | null;
   created_at: string;
 };
+
+export type MuralRequestStatus = "pending" | "published" | "dismissed";
+
+export type MuralRequest = {
+  id: string;
+  title: string;
+  details: string;
+  event_date: string | null;
+  event_time: string | null;
+  image_url: string | null;
+  status: MuralRequestStatus;
+  media_note: string | null;
+  announcement_id: string | null;
+  requester_id: string;
+  handled_by: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ConvertDecision = "accepted" | "reconciled";
+export type ConvertStatus = "new" | "following" | "integrated" | "no_contact";
+
+export type NewConvert = {
+  id: string;
+  service_date: string;
+  full_name: string;
+  phone: string | null;
+  decision: ConvertDecision;
+  neighborhood: string | null;
+  city: string | null;
+  wants_visit: boolean;
+  prayer_request: string | null;
+  status: ConvertStatus;
+  followup_notes: string | null;
+  registered_by: string | null;
+  created_at: string;
+  updated_at: string;
+};

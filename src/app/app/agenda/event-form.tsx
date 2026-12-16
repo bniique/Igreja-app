@@ -182,7 +182,7 @@ export function EventForm({
         </div>
         {visibility === "departments" && (
           <div className="mt-2 space-y-2 rounded-xl bg-secondary/60 p-3">
-            <p className="text-xs text-muted-foreground">Só as pessoas desses departamentos (e a administração/pastor) vão ver:</p>
+            <p className="text-xs text-muted-foreground">Só as pessoas desses departamentos (e a mídia/pastor) vão ver:</p>
             <div className="flex flex-wrap gap-2">
               {DEPARTMENTS.map((d) => (
                 <button

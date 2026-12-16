@@ -11,12 +11,12 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 | Acesso | O que a pessoa faz |
 |---|---|
 | **Membro** (todos) | Vê mural, cultos e banners, calendário, galeria pós-culto. Compartilha no WhatsApp. |
-| **Recepção** | Cadastra visitantes na porta em menos de 15 segundos. Gera QR Code para o púlpito. |
+| **Recepção** | Cadastra visitantes na porta em menos de 15 segundos. Gera QR Code para o púlpito. Cadastra novos convertidos no fim do culto. |
 | **Líder de departamento** | Marca eventos na agenda (públicos ou reservados ao departamento). Pede artes/fotos/vídeos à mídia (briefing) e agenda horários com a mídia. Faz pedidos à administração (solicitações). Envia os louvores do culto. Visão de Púlpito. |
-| **Mídia** | Quadro de produção dos pedidos (briefing), horários livres e agendamentos. Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
+| **Mídia** | Quadro de produção dos pedidos (briefing), horários livres e agendamentos. Cuida da agenda: recebe o alerta de choque de datas, altera/exclui eventos e mantém os cultos fixos. Posta os avisos pedidos pelo administrativo. Publica avisos e festividades com cartaz, troca banners dos cultos, adiciona fotos/vídeos na galeria. |
 | **Projeção** | Opera o telão (em construção). |
 | **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados, visitantes, o quadro da mídia e as solicitações. Não altera nada. |
-| **Administrativo da igreja** | Secretaria/tesouraria: responde as solicitações dos líderes (aprova, recusa, conclui), recebe o alerta de choque de datas e resolve com os líderes (altera/exclui eventos), mantém os cultos fixos. |
+| **Administrativo da igreja** | Secretaria: cuida do relacionamento com a igreja. Responde dúvidas e solicitações dos líderes, manda avisos para a mídia postar no mural, cadastra e acompanha os novos convertidos. |
 | **Admin do app** | Dá os acessos às pessoas (Membros e Acessos). Cada pedido vai direto para quem cuida dele: administrativo, mídia… o admin não precisa autorizar nada. |
 
 ## Módulos prontos
@@ -54,7 +54,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 ### 7. Agenda dos Departamentos
 - O líder **marca o evento direto** (sem esperar aprovação), escolhendo **quem pode ver**: toda a igreja ou só alguns departamentos (eventos reservados).
 - O líder altera ou exclui **só os eventos que ele criou**.
-- O administrativo da igreja recebe um alerta **⚠️ choque de datas** quando dois eventos (ou um evento e um culto fixo) caem no mesmo dia e turno — e resolve conversando com os líderes. O líder não vê o alerta.
+- A mídia recebe um alerta **⚠️ choque de datas** quando dois eventos (ou um evento e um culto fixo) caem no mesmo dia e turno — e resolve conversando com os líderes. O líder não vê o alerta.
 
 ### 8. Galeria Pós-Culto
 - Eventos que já passaram, com botões **Ver fotos** (Drive/Google Fotos) e **Ver vídeo** (Instagram/YouTube) e compartilhamento.
@@ -74,7 +74,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - O líder pode cancelar; a mídia vê todos os agendamentos com nome de quem marcou.
 
 ### 11. Solicitações Administrativas
-- O líder pede à administração o que precisa: **compra/material, manutenção, uso de sala, financeiro, documento** ou outro — com departamento, título, detalhes e "para quando".
+- O líder pede à administração o que precisa: **dúvida, compra/material, manutenção, uso de sala, financeiro, documento** ou outro — com departamento, título, detalhes e "para quando".
 - O administrativo da igreja **aprova, recusa (com motivo), conclui** ou só comenta. Tudo fica num **histórico** com data e nome.
 - O líder acompanha o andamento, conversa pelo próprio pedido e pode cancelar enquanto está pendente. O pastor vê tudo.
 - Na tela inicial, o administrativo vê o selo **"N pendentes"**.
@@ -87,9 +87,19 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - **Acervo de letras:** cada parte separada por linha em branco vira um slide no telão. Busca até por trecho da letra. A mídia corrige/exclui; quem cadastrou também corrige.
 - Mídia, pastor e projeção veem tudo.
 
-### 13. Cultos Fixos (administrativo)
-- O administrativo cadastra, altera, **pausa** ou exclui os cultos que se repetem: dia da semana, "toda semana" ou "3º sábado do mês", horário, departamento responsável e **banner padrão**.
+### 13. Cultos Fixos (mídia)
+- A mídia (Painel da Mídia → Cultos fixos) cadastra, altera, **pausa** ou exclui os cultos que se repetem: dia da semana, "toda semana" ou "3º sábado do mês", horário, departamento responsável e **banner padrão**.
 - Tudo o que muda aqui aparece na hora no calendário, no mural e no envio de louvores. A mídia continua trocando banners de um dia ou "daqui pra frente".
+
+### 14. Avisos para o Mural (administrativo → mídia)
+- O administrativo escreve o aviso (título, texto, data/horário e uma foto opcional) e manda para a mídia.
+- No Painel da Mídia aparece **"Avisos p/ postar"** (e um selo na tela inicial). A mídia toca em **"Publicar no mural"**: o formulário já vem preenchido; é só revisar, trocar a arte se quiser e publicar.
+- Se não for publicar (ex.: repetido), a mídia explica o motivo e o administrativo vê.
+
+### 15. Novos Convertidos
+- No fim do culto, a recepção, o pastor ou o administrativo cadastra quem **aceitou Jesus** ou se **reconciliou**: nome, WhatsApp, bairro, se quer visita e pedido de oração.
+- **Só o administrativo e o pastor veem a lista** (dados pessoais). A recepção só cadastra.
+- O administrativo acompanha cada pessoa: **Novo → Em acompanhamento → Integrado à igreja** (ou Sem contato), com anotações e botão **"Chamar no WhatsApp"** com mensagem pronta. Selo "N novos" na tela inicial.
 
 ## Em construção
 - Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
@@ -103,5 +113,5 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 4. **Mídia (45s)** — publicar uma festividade com cartaz → trocar o banner da Santa Ceia "só esse dia".
 5. **Líder (60s)** — marcar um evento reservado do departamento → mostrar que outro membro não vê → enviar 2 louvores (um da Harpa com orquestra, um com playback) → mandar a lista no WhatsApp.
 6. **Briefing (45s)** — líder pede uma arte → no celular da mídia o pedido aparece no quadro → mídia envia prévia → líder aprova.
-7. **Administrativo e Pastor (45s)** — Membros e Acessos (dar o acesso Administrativo) → alerta de choque de datas → aprovar uma solicitação → acesso Pastor vê tudo.
+7. **Administrativo, Mídia e Pastor (60s)** — Membros e Acessos (dar o acesso Administrativo) → administrativo pede um aviso → mídia publica com 1 toque → cadastrar um novo convertido e chamar no WhatsApp → mídia vê o alerta de choque de datas → acesso Pastor vê tudo.
 8. **Fechamento (20s)** — o que vem a seguir (projeção no telão com Bíblia e Harpa, aba da EBD, notificações).

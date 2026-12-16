@@ -9,7 +9,7 @@ import { SchedulesManager } from "./schedules-manager";
 export const metadata = { title: "Cultos Fixos" };
 
 async function Cultos() {
-  await requireProfile(["office"]);
+  await requireProfile(["media"]);
   const supabase = await createClient();
   const { data, error } = await supabase.from("service_schedules").select("*").order("weekday").order("start_time");
   if (error) return <p className="text-sm text-destructive">Não foi possível carregar (código: {error.code}).</p>;

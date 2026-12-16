@@ -16,12 +16,13 @@ export function posterPath(url: string | null | undefined) {
 export async function removePosterIfUnused(supabase: Server, url: string | null | undefined) {
   const path = posterPath(url);
   if (!path || !url) return;
-  const [a, b, c] = await Promise.all([
+  const [a, b, c, d] = await Promise.all([
     supabase.from("announcements").select("id", { count: "exact", head: true }).eq("poster_url", url),
     supabase.from("service_banner_changes").select("id", { count: "exact", head: true }).eq("banner_url", url),
     supabase.from("service_schedules").select("id", { count: "exact", head: true }).eq("banner_url", url),
+    supabase.from("mural_requests").select("id", { count: "exact", head: true }).eq("image_url", url),
   ]);
-  if ((a.count ?? 0) > 0 || (b.count ?? 0) > 0 || (c.count ?? 0) > 0) return;
+  if ((a.count ?? 0) > 0 || (b.count ?? 0) > 0 || (c.count ?? 0) > 0 || (d.count ?? 0) > 0) return;
   const { error } = await supabase.storage.from("posters").remove([path]);
   if (error) console.error("Falha ao apagar imagem", error);
 }

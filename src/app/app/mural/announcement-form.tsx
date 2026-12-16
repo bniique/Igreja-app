@@ -32,15 +32,32 @@ function Field({ label, error, hint, children }: { label: string; error?: string
   );
 }
 
-export function AnnouncementForm({ initial }: { initial?: Announcement }) {
+export type AnnouncementDraft = {
+  title: string;
+  description: string;
+  eventDate: string;
+  eventTime: string;
+  posterUrl: string | null;
+};
+
+/** `draft` + `requestId`: publicar a partir de um pedido de aviso do administrativo. */
+export function AnnouncementForm({
+  initial,
+  draft,
+  requestId,
+}: {
+  initial?: Announcement;
+  draft?: AnnouncementDraft;
+  requestId?: string;
+}) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState<"aviso" | "festividade">(initial?.is_festivity ? "festividade" : "aviso");
   const [form, setForm] = useState({
-    title: initial?.title ?? "",
-    description: initial?.description ?? "",
-    eventDate: initial?.event_date ?? "",
-    eventTime: initial?.event_time?.slice(0, 5) ?? "",
+    title: initial?.title ?? draft?.title ?? "",
+    description: initial?.description ?? draft?.description ?? "",
+    eventDate: initial?.event_date ?? draft?.eventDate ?? "",
+    eventTime: initial?.event_time?.slice(0, 5) ?? draft?.eventTime ?? "",
     theme: initial?.theme ?? "",
     preacher: initial?.preacher ?? "",
     singers: initial?.singers ?? "",
@@ -48,7 +65,7 @@ export function AnnouncementForm({ initial }: { initial?: Announcement }) {
     reelsUrl: initial?.reels_url ?? "",
     department: initial?.department ?? "",
   });
-  const [posterUrl, setPosterUrl] = useState<string | null>(initial?.poster_url ?? null);
+  const [posterUrl, setPosterUrl] = useState<string | null>(initial?.poster_url ?? draft?.posterUrl ?? null);
   const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -61,7 +78,7 @@ export function AnnouncementForm({ initial }: { initial?: Announcement }) {
 
   /** Apaga do Storage imagens enviadas nesta tela que não serão usadas. */
   function discardIfNew(url: string | null) {
-    if (url && url !== initial?.poster_url) void discardUploadedPoster(url);
+    if (url && url !== initial?.poster_url && url !== draft?.posterUrl) void discardUploadedPoster(url);
   }
 
   async function onPickFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -95,7 +112,7 @@ export function AnnouncementForm({ initial }: { initial?: Announcement }) {
     e.preventDefault();
     setFormError(null);
     startTransition(async () => {
-      const result = await saveAnnouncement(initial?.id ?? null, { ...form, kind, posterUrl: posterUrl ?? "" });
+      const result = await saveAnnouncement(initial?.id ?? null, { ...form, kind, posterUrl: posterUrl ?? "" }, requestId);
       if (result.ok) {
         router.push("/app/mural");
         router.refresh();

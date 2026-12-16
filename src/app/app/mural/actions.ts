@@ -22,7 +22,11 @@ function refresh() {
   revalidatePath("/app/galeria");
 }
 
-export async function saveAnnouncement(id: string | null, input: AnnouncementInput): Promise<MuralResult> {
+export async function saveAnnouncement(
+  id: string | null,
+  input: AnnouncementInput,
+  fromRequestId?: string,
+): Promise<MuralResult> {
   if (!(await canManage())) return { ok: false, error: "Somente a equipe de mídia pode publicar no mural." };
   if (id !== null && !idSchema.safeParse(id).success) return { ok: false, error: "Aviso inválido." };
 
@@ -58,6 +62,16 @@ export async function saveAnnouncement(id: string | null, input: AnnouncementInp
     if (error) {
       console.error("Falha ao publicar aviso", error);
       return { ok: false, error: `Não foi possível publicar (código: ${error.code}).` };
+    }
+    if (fromRequestId && idSchema.safeParse(fromRequestId).success) {
+      const me = await getCurrentProfile();
+      await supabase
+        .from("mural_requests")
+        .update({ status: "published", announcement_id: data.id, handled_by: me?.id ?? null })
+        .eq("id", fromRequestId);
+      revalidatePath("/app/midia/avisos");
+      revalidatePath("/app/avisos");
+      revalidatePath("/app");
     }
     refresh();
     return { ok: true, id: data.id };

@@ -198,10 +198,11 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 ### Cultos fixos (admin)
 - `/app/admin/cultos` (módulo "Cultos Fixos (programação)", só admin): cria/altera/pausa (`active`)/exclui `service_schedules`, com upload do banner padrão para `posters/cultos/`. Sem migration nova (RLS "admin gerencia" já existia). `removePosterIfUnused` também confere `service_schedules`.
 
-### Acesso "Administrativo da igreja" (role `office`)
-- Decisão do usuário: o admin do app **não** é o administrativo da igreja e não deve ser gargalo. Cada pedido vai para quem cuida dele (solicitações → administrativo; briefing/agendamento → mídia).
-- Migration `20261216000017_administrativo.sql` (bundle `supabase/fase3l_administrativo.sql`): `office` no enum (comparado como texto), `public.is_office()` (admin ou office). Office: lê/atualiza/comenta `admin_requests`; lê todos os `calendar_events` e altera/exclui; gerencia `service_schedules`; envia/apaga em `posters/cultos/`. Não dá acessos nem publica no mural.
-- No app: `hasRole(roles, "office")` / `isOffice()` (admin continua passando). Módulos Agenda, Solicitações e Cultos Fixos incluem `office`.
+### Acesso "Administrativo da igreja" (role `office`) e divisão de papéis
+- Decisão do usuário: o admin do app só dá acessos; não é gargalo. **Mídia** cuida de agenda, choques, cultos fixos e mural. **Administrativo** cuida do relacionamento com a igreja.
+- Migration `..._017_administrativo.sql` (bundle `fase3l`): `office` no enum (comparado como texto), `public.is_office()` (admin ou office); office responde `admin_requests` (categoria "Dúvida" incluída).
+- Migration `..._018_administrativo_relacional.sql` (bundle `fase3m_relacional.sql`): agenda (`calendar_events` ler tudo/alterar/excluir) e `service_schedules` voltam para `has_role('media')`; tabela `mural_requests` (office pede; mídia publica/dispensa; imagem em `posters/avisos/`); tabela `new_converts` (office/recepção/pastor cadastram; só office e pastor leem; office acompanha `status` + `followup_notes`).
+- Telas: `/app/avisos` (office), `/app/midia/avisos` (mídia; "Publicar no mural" abre `/app/mural/novo?pedido=<id>` pré-preenchido e `saveAnnouncement(..., fromRequestId)` marca publicado), `/app/midia/cultos` (cultos fixos, movido de `/app/admin/cultos`), `/app/convertidos` (recepção só vê o formulário). Selos na home: mídia "avisos p/ postar" e choques; office "N novos" convertidos e solicitações pendentes.
 
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.

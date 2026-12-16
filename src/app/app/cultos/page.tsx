@@ -85,7 +85,7 @@ async function Cultos({ searchParams }: { searchParams: PageProps<"/app/cultos">
           announcements={(eventsRes.data ?? []) as Announcement[]}
           events={(agendaRes.data ?? []) as CalendarEvent[]}
           canEdit={canEdit}
-          isAdmin={hasRole(me.roles, "office")}
+          isAdmin={hasRole(me.roles, "media")}
           meId={me.id}
         />
       )}

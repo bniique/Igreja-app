@@ -34,7 +34,7 @@ const scheduleSchema = z.object({
 export type ScheduleInput = z.input<typeof scheduleSchema>;
 
 function refresh() {
-  revalidatePath("/app/admin/cultos");
+  revalidatePath("/app/midia/cultos");
   revalidatePath("/app/cultos");
   revalidatePath("/app/mural");
   revalidatePath("/app/louvores");
@@ -42,11 +42,11 @@ function refresh() {
 
 async function isAdmin() {
   const me = await getCurrentProfile();
-  return !!me && hasRole(me.roles, "office");
+  return !!me && hasRole(me.roles, "media");
 }
 
 export async function saveSchedule(id: string | null, input: ScheduleInput): Promise<ScheduleResult> {
-  if (!(await isAdmin())) return { ok: false, error: "Somente a administração." };
+  if (!(await isAdmin())) return { ok: false, error: "Somente a mídia." };
   if (id && !z.uuid().safeParse(id).success) return { ok: false, error: "Dados inválidos." };
   const p = scheduleSchema.safeParse(input);
   if (!p.success) {
@@ -90,7 +90,7 @@ export async function saveSchedule(id: string | null, input: ScheduleInput): Pro
 }
 
 export async function deleteSchedule(id: string): Promise<ScheduleResult> {
-  if (!(await isAdmin()) || !z.uuid().safeParse(id).success) return { ok: false, error: "Somente a administração." };
+  if (!(await isAdmin()) || !z.uuid().safeParse(id).success) return { ok: false, error: "Somente a mídia." };
   const supabase = await createClient();
   const { data: changes } = await supabase.from("service_banner_changes").select("banner_url").eq("schedule_id", id);
   const { data, error } = await supabase.from("service_schedules").delete().eq("id", id).select("banner_url");

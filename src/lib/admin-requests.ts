@@ -1,6 +1,7 @@
 import type { RequestStatus } from "@/types/database";
 
 export const REQUEST_CATEGORIES = [
+  "Dúvida",
   "Compra / material",
   "Manutenção / reparo",
   "Uso de espaço / sala",

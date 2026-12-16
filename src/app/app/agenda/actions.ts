@@ -64,7 +64,7 @@ const idSchema = z.uuid();
 async function canChange(id: string) {
   const me = await getCurrentProfile();
   if (!me || !idSchema.safeParse(id).success) return false;
-  if (hasRole(me.roles, "office")) return true;
+  if (hasRole(me.roles, "media")) return true;
   if (!hasRole(me.roles, "leader")) return false;
   const supabase = await createClient();
   const { data } = await supabase.from("calendar_events").select("requester_id").eq("id", id).maybeSingle<{ requester_id: string }>();

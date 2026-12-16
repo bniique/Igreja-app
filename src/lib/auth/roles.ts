@@ -48,12 +48,13 @@ export const APP_MODULES = [
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media", "pastor", "projection"] },
   { href: "/app/briefing", label: "Briefing para a Mídia", roles: ["leader"] },
   { href: "/app/agendar-midia", label: "Agendar com a Mídia", roles: ["leader"] },
-  { href: "/app/agenda", label: "Agenda dos Departamentos", roles: ["leader", "pastor", "office"] },
+  { href: "/app/agenda", label: "Agenda dos Departamentos", roles: ["leader", "pastor", "media"] },
   { href: "/app/solicitacoes", label: "Solicitações Administrativas", roles: ["leader", "pastor", "office"] },
   { href: "/app/midia", label: "Painel da Mídia", roles: ["media", "pastor"] },
+  { href: "/app/avisos", label: "Pedir Aviso no Mural", roles: ["office"] },
+  { href: "/app/convertidos", label: "Novos Convertidos", roles: ["office", "pastor", "reception"] },
   { href: "/projecao/controle", label: "Projeção", roles: ["projection"] },
   { href: "/app/admin/usuarios", label: "Membros e Acessos", roles: ["admin"] },
-  { href: "/app/admin/cultos", label: "Cultos Fixos (programação)", roles: ["office"] },
 ] as const satisfies readonly { href: string; label: string; roles: readonly AppRole[] }[];
 
 /** Prefixos de rota protegidos por role (verificados no servidor). */
@@ -72,7 +73,7 @@ export function canAccessPath(roles: readonly AppRole[] | null | undefined, path
   return rule ? hasAnyRole(roles, rule.roles) : true;
 }
 
-/** Administrativo da igreja (ou admin do app): solicitações, choques da agenda, cultos fixos. */
+/** Administrativo da igreja (ou admin do app): solicitações/dúvidas, pedidos de aviso, novos convertidos. */
 export function isOffice(roles: readonly AppRole[] | null | undefined) {
   return hasRole(roles, "office");
 }

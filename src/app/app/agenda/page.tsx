@@ -30,9 +30,9 @@ function Section({ title, empty, children }: { title: string; empty: string; chi
 }
 
 async function Agenda() {
-  const me = await requireProfile(["leader", "pastor", "office"]);
-  const isAdmin = hasRole(me.roles, "office");
-  const seesAll = canSeeEverything(me.roles) || isAdmin;
+  const me = await requireProfile(["leader", "pastor", "media"]);
+  const canManageAll = hasRole(me.roles, "media");
+  const seesAll = canSeeEverything(me.roles) || canManageAll;
   const today = churchToday();
   const supabase = await createClient();
 
@@ -98,7 +98,7 @@ async function Agenda() {
     <>
       {actions}
       {error && <p className="mb-3 text-sm text-destructive">Não foi possível carregar (código: {error.code}).</p>}
-      {!isAdmin && (
+      {!canManageAll && (
         <p className="mb-4 rounded-xl bg-white/80 p-3 text-xs text-muted-foreground">
           Acesso de pastor: você vê todos os eventos, inclusive os reservados.
         </p>
@@ -107,13 +107,13 @@ async function Agenda() {
         {clashes.length > 0 && (
           <Section title={`⚠️ Choques de data (${clashes.length})`} empty="">
             {clashes.map(({ e, c }) => (
-              <EventCard key={e.id} event={e} canManage={isAdmin || e.requester_id === me.id} conflicts={c} />
+              <EventCard key={e.id} event={e} canManage={canManageAll || e.requester_id === me.id} conflicts={c} />
             ))}
           </Section>
         )}
         <Section title="Próximos eventos" empty="Nenhum evento marcado daqui pra frente.">
           {withConflicts.map(({ e, c }) => (
-            <EventCard key={e.id} event={e} canManage={isAdmin || e.requester_id === me.id} conflicts={c} />
+            <EventCard key={e.id} event={e} canManage={canManageAll || e.requester_id === me.id} conflicts={c} />
           ))}
         </Section>
       </div>
