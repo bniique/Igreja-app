@@ -162,3 +162,9 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Cartaz: reduzido no celular (máx. 1600px JPEG) e enviado direto ao bucket público `posters` pelo client; o servidor só aceita URLs desse bucket. Excluir/trocar apaga o arquivo antigo.
 - Compartilhar: `src/lib/share.ts` monta o texto (sempre termina com as hashtags). "Enviar com cartaz" usa Web Share com arquivo; sem suporte, cai para wa.me.
 - `/app/galeria`: eventos passados com link de fotos (`gallery_url`) e/ou vídeo (`reels_url`); a mídia vê todos para completar os links.
+
+### Pendências combinadas com o usuário
+- Logos dos departamentos em `public/departamentos/` (unadikids, umadeb, coral-ebenezer, creio, ufadeb). Outros departamentos usam o brasão.
+- Banners fixos por culto (padrão semanal + troca "só esse dia" ou "daqui pra frente"), programáveis para o ano todo.
+- Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
+- Integração com o Muse (agente da Meta): avaliar depois que os banners estiverem prontos.
