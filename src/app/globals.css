@@ -7,7 +7,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-montserrat);
-  --font-display: var(--font-unbounded);
+  --font-display: var(--font-archivo);
+  --font-display--font-variation-settings: "wdth" 125;
   --font-mono: ui-monospace, monospace;
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);

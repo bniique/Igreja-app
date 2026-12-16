@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Unbounded } from "next/font/google";
+import { Archivo, Montserrat } from "next/font/google";
 
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 
 import "./globals.css";
 
-// Fontes da identidade visual (aproximações gratuitas das usadas nas artes da igreja)
+// Fontes da identidade visual. As artes usam Cy Grotesk (paga, sem licença web);
+// no app usamos Archivo larga (eixo wdth = 125) como substituta gratuita nos títulos.
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"] });
-const unbounded = Unbounded({ variable: "--font-unbounded", subsets: ["latin"], weight: ["300", "500", "800"] });
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
   title: { default: "AD Belém Jardim Monte Alegre", template: "%s · AD Belém JMA" },
@@ -29,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${montserrat.variable} ${unbounded.variable} h-full antialiased`}>
+    <html lang="pt-BR" className={`${montserrat.variable} ${archivo.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         {children}
         <RegisterServiceWorker />
