@@ -76,6 +76,16 @@ export default async function runRlsTests(db) {
   await ko('membro publica aviso', 'member', `insert into announcements(title) values ('x')`)
   await ok('mídia publica aviso', 'media', `insert into announcements(title,is_festivity) values ('Santa Ceia',true)`)
 
+  // Aba Membros e Acessos
+  const lu = await ok('admin lista usuários', 'admin', `select * from admin_list_users()`)
+  if (lu && lu.rows.length === 6) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }
+  await ko('membro não lista usuários', 'member', `select * from admin_list_users()`)
+  await ko('líder não lista usuários', 'leader', `select * from admin_list_users()`)
+  await ko('último admin não pode se rebaixar', 'admin', `update profiles set roles='{member}' where id=auth.uid()`)
+  await ok('admin promove outro admin', 'admin', `update profiles set roles='{member,admin}' where id='${U.media}'`)
+  await ok('com 2 admins, um pode sair', 'admin', `update profiles set roles='{member}' where id='${U.media}'`)
+  await ok('admin define departamento', 'admin', `update profiles set department='Louvor', roles='{member,leader}' where id='${U.member}'`)
+
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)
 }

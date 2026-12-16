@@ -12,6 +12,7 @@ import {
   Music,
   Palette,
   UserPlus,
+  UsersRound,
   Video,
   type LucideIcon,
 } from "lucide-react";
@@ -34,6 +35,7 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/solicitacoes": ClipboardList,
   "/app/midia": Clapperboard,
   "/projecao/controle": Monitor,
+  "/app/admin/usuarios": UsersRound,
 };
 
 async function Modules({ searchParams }: { searchParams: PageProps<"/app">["searchParams"] }) {

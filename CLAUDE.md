@@ -146,7 +146,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 ---
 
 ## 8. Notas de Implementação (estado atual)
-- **Fase 1 concluída.** Próxima: Fase 2.
+- **Fase 1 concluída** (+ aba admin `/app/admin/usuarios` para dar acessos; RPC `admin_list_users()`; trava "sempre 1 admin"). Próxima: Fase 2.
 - **Next.js 16** (`cacheComponents: true`): leia `node_modules/next/dist/docs/` antes de usar APIs. `middleware` agora é `src/proxy.ts`. Componentes que leem `cookies()`, `params` ou `searchParams` devem ficar dentro de `<Suspense>`.
 - **Auth:** `src/proxy.ts` renova a sessão e exige login (exceto `/login`, `/auth`, `/offline`). Checagem de role nas páginas com `requireProfile([...])` (`src/lib/auth/session.ts`). Mapa de módulos/roles em `src/lib/auth/roles.ts`.
 - **RBAC no banco:** `public.has_role(r)` / `public.has_any_role(r[])` — admin tem todas as roles. Usuários não podem alterar as próprias `roles`/`department` (trigger).
