@@ -7,25 +7,47 @@ import type { AppRole, Profile } from "@/types/database";
 
 import { hasAnyRole } from "./roles";
 
-/** Perfil do usuário logado (ou null). */
-export async function getCurrentProfile(): Promise<Profile | null> {
+type ProfileResult =
+  | { status: "anon" }
+  | { status: "ok"; profile: Profile }
+  | { status: "error"; code: string };
+
+/** Sessão + perfil, distinguindo "sem login" de "erro ao ler o perfil". */
+export async function loadProfile(): Promise<ProfileResult> {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   const userId = claims?.claims?.sub;
-  if (!userId) return null;
+  if (!userId) return { status: "anon" };
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select("id, full_name, roles, department, created_at")
     .eq("id", userId)
-    .single<Profile>();
-  return data;
+    .maybeSingle<Profile>();
+
+  if (error) {
+    console.error("Falha ao ler o perfil", error);
+    return { status: "error", code: error.code || "desconhecido" };
+  }
+  if (!data) return { status: "error", code: "perfil-inexistente" };
+  return { status: "ok", profile: data };
 }
 
-/** Exige login e, opcionalmente, uma das roles informadas. */
+/** Perfil do usuário logado (ou null). */
+export async function getCurrentProfile(): Promise<Profile | null> {
+  const result = await loadProfile();
+  return result.status === "ok" ? result.profile : null;
+}
+
+/**
+ * Exige login e, opcionalmente, uma das roles informadas.
+ * Se o usuário está logado mas o perfil não pôde ser lido, mostra uma página de
+ * erro (em vez de mandar para o login, o que criaria um ciclo de redirecionamento).
+ */
 export async function requireProfile(roles: readonly AppRole[] = []): Promise<Profile> {
-  const profile = await getCurrentProfile();
-  if (!profile) redirect("/login");
-  if (!hasAnyRole(profile.roles, roles)) redirect("/app?acesso=negado");
-  return profile;
+  const result = await loadProfile();
+  if (result.status === "anon") redirect("/login");
+  if (result.status === "error") redirect(`/app/perfil-indisponivel?codigo=${encodeURIComponent(result.code)}`);
+  if (!hasAnyRole(result.profile.roles, roles)) redirect("/app?acesso=negado");
+  return result.profile;
 }
