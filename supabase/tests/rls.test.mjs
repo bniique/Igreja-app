@@ -76,6 +76,10 @@ export default async function runRlsTests(db) {
   await ko('membro publica aviso', 'member', `insert into announcements(title) values ('x')`)
   await ok('mídia publica aviso', 'media', `insert into announcements(title,is_festivity) values ('Santa Ceia',true)`)
 
+  // Filhos (opcional)
+  await ok('recepção cadastra com filhos', 'recep', `insert into visitors(names,children,has_congregation,is_invited) values ('Marcos e Júlia','Pedro e Lucas',false,false)`)
+  await ko('filhos vazio não', 'recep', `insert into visitors(names,children,has_congregation,is_invited) values ('X','   ',false,false)`)
+
   // Aba Membros e Acessos
   const lu = await ok('admin lista usuários', 'admin', `select * from admin_list_users()`)
   if (lu && lu.rows.length === 6) pass++; else { fail++; console.log('✗ admin_list_users', lu && lu.rows.length) }

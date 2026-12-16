@@ -167,6 +167,11 @@ export function VisitorsLive({
               <div className="flex min-w-0 flex-1 items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className={cn("font-semibold break-words", big ? "text-xl" : "text-base")}>{v.names}</p>
+                  {v.children && (
+                    <p className={cn("break-words text-foreground", big ? "text-lg" : "text-sm")}>
+                      com os filhos {v.children}
+                    </p>
+                  )}
                   <p className={cn("text-muted-foreground", big ? "text-base" : "text-sm")}>
                     {v.has_congregation ? v.congregation_name : "Sem congregação"}
                     {" · "}

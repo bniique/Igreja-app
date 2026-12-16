@@ -17,6 +17,7 @@ export const visitorSchema = z
       .trim()
       .min(2, "Informe o nome do visitante (ou da família).")
       .max(200, "Nome muito longo."),
+    children: optionalText(200),
     hasCongregation: z.boolean({ error: "Escolha: tem congregação ou não." }),
     congregationName: optionalText(120),
     isInvited: z.boolean({ error: "Escolha: convidado ou veio sozinho(a)." }),

@@ -100,6 +100,7 @@ export type Visitor = Timestamps & {
   id: string;
   service_date: string;
   names: string;
+  children: string | null;
   has_congregation: boolean;
   congregation_name: string | null;
   is_invited: boolean;

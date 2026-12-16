@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, useTransition } from "react";
-import { CheckCircle2, Church, HeartHandshake, MapPin, UserRound, X } from "lucide-react";
+import { Baby, CheckCircle2, Church, HeartHandshake, MapPin, UserRound, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,6 +63,8 @@ export function ReceptionScreen({
   const [congregation, setCongregation] = useState("");
   const [isInvited, setIsInvited] = useState<boolean | null>(null);
   const [invitedBy, setInvitedBy] = useState("");
+  const [children, setChildren] = useState("");
+  const [showChildren, setShowChildren] = useState(false);
   const [city, setCity] = useState("");
   const [showCity, setShowCity] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -100,6 +102,8 @@ export function ReceptionScreen({
     setCongregation("");
     setIsInvited(null);
     setInvitedBy("");
+    setChildren("");
+    setShowChildren(false);
     setCity("");
     setShowCity(false);
     setErrors({});
@@ -121,6 +125,7 @@ export function ReceptionScreen({
 
     const payload: VisitorInput = {
       names,
+      children: children || undefined,
       hasCongregation: hasCongregation!,
       congregationName: hasCongregation ? congregation : undefined,
       isInvited: isInvited!,
@@ -173,7 +178,7 @@ export function ReceptionScreen({
               setNames(e.target.value);
               clearError("names");
             }}
-            placeholder="Ex.: Carlos, Ana e Pedro"
+            placeholder="Ex.: Carlos e Ana"
             autoCapitalize="words"
             autoComplete="off"
             enterKeyHint="next"
@@ -181,6 +186,36 @@ export function ReceptionScreen({
             aria-invalid={Boolean(errors.names)}
           />
           {errors.names && <p className="text-sm text-destructive">{errors.names}</p>}
+          {showChildren ? (
+            <div className="mt-1 grid gap-2">
+              <Label htmlFor="children" className="text-sm text-muted-foreground">
+                Filhos (opcional)
+              </Label>
+              <Input
+                id="children"
+                value={children}
+                onChange={(e) => {
+                  setChildren(e.target.value);
+                  clearError("children");
+                }}
+                placeholder="Ex.: Pedro e Lucas"
+                autoCapitalize="words"
+                autoComplete="off"
+                autoFocus
+                className="h-12 text-base"
+                aria-invalid={Boolean(errors.children)}
+              />
+              {errors.children && <p className="text-sm text-destructive">{errors.children}</p>}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowChildren(true)}
+              className="flex items-center gap-1.5 self-start text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <Baby className="size-4" aria-hidden /> + Veio com filhos
+            </button>
+          )}
         </div>
 
         <fieldset className="grid gap-2">

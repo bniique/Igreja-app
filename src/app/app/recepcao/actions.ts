@@ -29,6 +29,8 @@ export async function createVisitor(input: VisitorInput): Promise<ActionResult> 
   const supabase = await createClient();
   const { data, error } = await supabase.from("visitors").insert({
     names: v.names,
+    // só envia quando preenchido (compatível com bancos sem a coluna ainda)
+    ...(v.children ? { children: v.children } : {}),
     has_congregation: v.hasCongregation,
     congregation_name: v.hasCongregation ? v.congregationName : null,
     is_invited: v.isInvited,
