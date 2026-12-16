@@ -7,7 +7,7 @@ import { STATUS_LABELS, STATUS_ORDER } from "@/lib/briefing";
 import { cn } from "@/lib/utils";
 import type { MediaRequestStatus } from "@/types/database";
 
-/** Kanban em abas (no celular, uma coluna por vez). Urgências pendentes primeiro, depois por data do evento. */
+/** Kanban em abas (no celular, uma coluna por vez). Urgentes primeiro, depois por data do evento. */
 export function Kanban({ requests, readOnly }: { requests: RequestView[]; readOnly: boolean }) {
   const [tab, setTab] = useState<MediaRequestStatus>("briefing");
   const byStatus = (s: MediaRequestStatus) =>
@@ -15,7 +15,7 @@ export function Kanban({ requests, readOnly }: { requests: RequestView[]; readOn
       .filter((r) => r.status === s)
       .sort(
         (a, b) =>
-          Number(b.is_urgent && b.urgency_accepted === null) - Number(a.is_urgent && a.urgency_accepted === null) ||
+          Number(b.is_urgent) - Number(a.is_urgent) ||
           a.event_date.localeCompare(b.event_date),
       );
   const list = byStatus(tab);
@@ -25,7 +25,7 @@ export function Kanban({ requests, readOnly }: { requests: RequestView[]; readOn
       <div role="tablist" className="mb-4 grid grid-cols-4 gap-1 rounded-xl bg-white/85 p-1 shadow-sm">
         {STATUS_ORDER.map((s) => {
           const count = byStatus(s).length;
-          const urgent = byStatus(s).some((r) => r.is_urgent && r.urgency_accepted === null);
+          const urgent = s !== "delivered" && byStatus(s).some((r) => r.is_urgent);
           return (
             <button
               key={s}

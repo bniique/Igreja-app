@@ -42,10 +42,6 @@ export async function moveRequest(id: string, status: MediaRequestStatus): Promi
   return update(id, { status });
 }
 
-export async function decideUrgency(id: string, accepted: boolean): Promise<MidiaResult> {
-  return update(id, { urgency_accepted: !!accepted });
-}
-
 /** Prévia enviada (arquivo já está em media-previews/<id>/...): vai para "Aprovação" do líder. */
 export async function attachPreview(id: string, path: string): Promise<MidiaResult> {
   if (!path.startsWith(`${id}/`) || path.includes("..")) return { ok: false, error: "Arquivo inválido." };

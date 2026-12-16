@@ -178,7 +178,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 
 ### Briefing da mídia
 - Migration `20261216000012_briefing.sql` (bundle `supabase/fase3g_briefing.sql`): pastor lê `media_requests` e prévias; `final_url` https; `preview_url` = caminho dentro de `media-previews/<id>/`.
-- `/app/briefing` (líder): formulário Zod (`schema.ts`), trava de 5 dias (`LEAD_DAYS` em `src/lib/briefing.ts`, igual ao trigger do banco), urgência com motivo; lista com etapas; aprova/pede ajustes via RPC `review_media_preview`; cancela enquanto "briefing".
+- `/app/briefing` (líder): formulário Zod (`schema.ts`). **Antecedência de 30 dias** (decisão do usuário, substitui os 5 dias da seção 4.2; migration `..._013_briefing_30_dias.sql`, bundle `fase3h`): com menos, o trigger marca `is_urgent` sozinho; a mídia **não recusa** urgência (`urgency_accepted` sem uso); motivo opcional. `LEAD_DAYS` em `src/lib/briefing.ts`; lista com etapas; aprova/pede ajustes via RPC `review_media_preview`; cancela enquanto "briefing".
 - `/app/midia` (mídia; pastor só lê): Kanban em abas (`kanban.tsx`), card compartilhado `src/components/briefing/request-card.tsx`; prévia enviada direto ao bucket privado e exibida com link assinado (`src/lib/briefing-data.ts`). Ações em `src/app/app/midia/actions.ts`.
 - `DepartmentPicker` reutilizável em `src/components/app/department-picker.tsx`.
 

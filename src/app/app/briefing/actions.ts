@@ -34,13 +34,8 @@ export async function createBriefing(input: BriefingInput): Promise<BriefingResu
   const v = parsed.data;
   const today = churchToday();
   if (v.eventDate < today) return { ok: false, error: "A data do evento já passou.", fieldErrors: { eventDate: "Data já passou." } };
-  if (!v.isUrgent && v.eventDate < addDays(today, LEAD_DAYS)) {
-    return {
-      ok: false,
-      error: `Faltam menos de ${LEAD_DAYS} dias para o evento. Marque "Pedido de Urgência" e explique o motivo.`,
-      fieldErrors: { isUrgent: "Obrigatório para eventos próximos." },
-    };
-  }
+  // com menos de LEAD_DAYS dias o pedido entra como urgente (o banco também calcula)
+  const isUrgent = v.eventDate < addDays(today, LEAD_DAYS);
 
   const supabase = await createClient();
   const { error } = await supabase.from("media_requests").insert({
@@ -53,8 +48,8 @@ export async function createBriefing(input: BriefingInput): Promise<BriefingResu
     confirmed_names: v.confirmedNames,
     formats: v.formats as MediaFormat[],
     notes: v.notes,
-    is_urgent: v.isUrgent,
-    urgency_reason: v.isUrgent ? v.urgencyReason : null,
+    is_urgent: isUrgent,
+    urgency_reason: isUrgent ? v.urgencyReason : null,
     requester_id: me.id,
   });
   if (error) {

@@ -1,7 +1,7 @@
 import type { MediaFormat, MediaRequestStatus } from "@/types/database";
 
-/** Antecedência mínima sem urgência (mesma regra do banco). */
-export const LEAD_DAYS = 5;
+/** Antecedência pedida; com menos, o pedido entra como urgente (mesma regra do banco). */
+export const LEAD_DAYS = 30;
 
 export const FORMAT_LABELS: Record<MediaFormat, string> = {
   feed_4_5: "Feed 4:5",

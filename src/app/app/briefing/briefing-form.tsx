@@ -40,7 +40,6 @@ export function BriefingForm({ minNormalDate, today, myDepartments, onDone }: { 
   const [department, setDepartment] = useState(myDepartments[0] ?? "");
   const [form, setForm] = useState(EMPTY);
   const [formats, setFormats] = useState<MediaFormat[]>([]);
-  const [isUrgent, setIsUrgent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -59,11 +58,10 @@ export function BriefingForm({ minNormalDate, today, myDepartments, onDone }: { 
     e.preventDefault();
     setFormError(null);
     startTransition(async () => {
-      const r = await createBriefing({ ...form, department: departmentValue(department), formats, isUrgent: tooSoon && isUrgent });
+      const r = await createBriefing({ ...form, department: departmentValue(department), formats, urgencyReason: tooSoon ? form.urgencyReason : "" });
       if (r.ok) {
         setForm(EMPTY);
         setFormats([]);
-        setIsUrgent(false);
         setErrors({});
         onDone();
       } else {
@@ -76,7 +74,7 @@ export function BriefingForm({ minNormalDate, today, myDepartments, onDone }: { 
   return (
     <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white p-4 shadow-sm">
       <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
-        Todos os campos com informações do evento são obrigatórios. Peça com pelo menos <b>{LEAD_DAYS} dias</b> de antecedência.
+        Todos os campos com informações do evento são obrigatórios. Peça com pelo menos <b>1 mês ({LEAD_DAYS} dias)</b> de antecedência — depois disso o pedido entra como urgente.
       </p>
 
       <Field label="Departamento" error={errors.department}>
@@ -99,20 +97,12 @@ export function BriefingForm({ minNormalDate, today, myDepartments, onDone }: { 
           <p className="flex items-start gap-2 text-sm">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              Faltam menos de {LEAD_DAYS} dias para o evento. Só dá para enviar como <b>Pedido de Urgência</b>, que a
-              mídia precisa aceitar.
+              Faltam menos de {LEAD_DAYS} dias para o evento. O pedido vai entrar como <b>URGENTE</b> para a mídia.
             </span>
           </p>
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={isUrgent} onChange={(e) => setIsUrgent(e.target.checked)} className="size-5 accent-primary" />
-            Pedido de Urgência
-          </label>
-          {errors.isUrgent && <p className="text-sm text-destructive">{errors.isUrgent}</p>}
-          {isUrgent && (
-            <Field label="Por que é urgente?" error={errors.urgencyReason}>
-              <Textarea rows={2} value={form.urgencyReason} onChange={(e) => set("urgencyReason", e.target.value)} />
-            </Field>
-          )}
+          <Field label="Por que ficou em cima da hora? (opcional)" error={errors.urgencyReason}>
+            <Textarea rows={2} value={form.urgencyReason} onChange={(e) => set("urgencyReason", e.target.value)} />
+          </Field>
         </div>
       )}
 
@@ -148,7 +138,7 @@ export function BriefingForm({ minNormalDate, today, myDepartments, onDone }: { 
       </Field>
 
       {formError && <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{formError}</p>}
-      <Button type="submit" size="lg" className="w-full" disabled={pending || (tooSoon && !isUrgent)}>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "Enviando…" : "Enviar para a mídia"}
       </Button>
     </form>

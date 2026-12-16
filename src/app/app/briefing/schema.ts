@@ -22,18 +22,12 @@ export const briefingSchema = z
       .max(1000, "Use no máximo 1000 caracteres.")
       .optional()
       .transform((v) => (v ? v : null)),
-    isUrgent: z.boolean(),
     urgencyReason: z
       .string()
       .trim()
       .max(500, "Use no máximo 500 caracteres.")
       .optional()
       .transform((v) => (v ? v : null)),
-  })
-  .superRefine((v, ctx) => {
-    if (v.isUrgent && (!v.urgencyReason || v.urgencyReason.length < 10)) {
-      ctx.addIssue({ code: "custom", path: ["urgencyReason"], message: "Explique a urgência (mínimo 10 letras)." });
-    }
   });
 
 export type BriefingInput = z.input<typeof briefingSchema>;

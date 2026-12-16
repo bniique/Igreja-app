@@ -24,10 +24,11 @@ export default async function runRlsTests(db) {
   await db.exec(`update profiles set roles='{member}' where id='${U.member}'`)
 
   const mr = (n, urgent=false, reason=null) => `insert into media_requests(department,event_name,event_date,event_time,theme,verse,confirmed_names,formats,is_urgent,urgency_reason) values ('Jovens','Culto',${d(n)},'19:30','Tema','Jo 3:16','Pr. X','{feed_4_5}',${urgent},${reason?`'${reason}'`:'null'}) returning id`
-  const r1 = await ok('líder pede com 6 dias', 'leader', mr(6))
-  await ko('líder pede com 3 dias sem urgência', 'leader', mr(3))
-  await ko('urgência sem justificativa', 'leader', mr(3, true))
-  await ok('urgência com justificativa', 'leader', mr(3, true, 'Evento confirmado ontem pelo pastor'))
+  const r1 = await ok('líder pede com 40 dias', 'leader', mr(40))
+  const ru = await ok('líder pede com 6 dias (vira urgente sozinho)', 'leader', mr(6))
+  const urg = await as('leader', `select is_urgent from media_requests where id in ('${r1.rows[0].id}','${ru.rows[0].id}') order by event_date`)
+  if (urg.rows[0].is_urgent === true && urg.rows[1].is_urgent === false) pass++; else { fail++; console.log('✗ urgência automática', urg.rows) }
+  await ko('não pede para data passada', 'leader', mr(-1))
   await ko('membro não pede briefing', 'member', mr(6))
   const r2 = await as('leader2', `select count(*)::int c from media_requests`); if (r2.rows[0].c===0) pass++; else { fail++; console.log('✗ líder2 vê pedidos alheios') }
   const r3 = await as('media', `select count(*)::int c from media_requests`); if (r3.rows[0].c===2) pass++; else { fail++; console.log('✗ mídia não vê todos', r3.rows) }

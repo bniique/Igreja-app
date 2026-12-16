@@ -60,8 +60,8 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 
 ### 9. Briefing para a Mídia
 - O líder pede arte, foto ou vídeo num **formulário completo e obrigatório**: departamento, evento, data e horário, tema, versículo base, nomes confirmados e formatos (Feed 4:5, Stories 9:16, Telão 16:9, Cobertura Fotográfica, Gravação de Vídeo).
-- **Trava de 5 dias**: com menos de 5 dias, só como **Pedido de Urgência** com justificativa — a mídia aceita ou recusa.
-- A mídia trabalha num **quadro de produção**: Briefing → Em Produção → Aprovação → Entregue (urgências pendentes aparecem primeiro, com bolinha laranja).
+- **Pedir com 1 mês de antecedência**: com menos de 30 dias o pedido entra **automaticamente como URGENTE** (a mídia não recusa; vê o selo e prioriza).
+- A mídia trabalha num **quadro de produção**: Briefing → Em Produção → Aprovação → Entregue (urgentes aparecem primeiro, com bolinha laranja).
 - A mídia envia a **prévia** (imagem, vídeo ou PDF) pelo app; o líder vê, **aprova ou pede ajustes** por escrito.
 - Na entrega, o líder recebe o **link do material final** (Drive).
 - O líder acompanha cada pedido por uma barrinha de etapas.

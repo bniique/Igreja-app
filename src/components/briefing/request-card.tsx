@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cancelBriefing, reviewPreview } from "@/app/app/briefing/actions";
-import { attachPreview, decideUrgency, deleteRequest, deliverRequest, moveRequest } from "@/app/app/midia/actions";
+import { attachPreview, deleteRequest, deliverRequest, moveRequest } from "@/app/app/midia/actions";
 import { FORMAT_LABELS, STATUS_LABELS, STATUS_ORDER } from "@/lib/briefing";
 import { formatLongDate } from "@/lib/dates";
 import { getDepartment } from "@/lib/departments";
@@ -108,9 +108,8 @@ export function RequestCard({ request: r, mode }: { request: RequestView; mode: 
       <div className="flex flex-wrap items-center gap-1.5">
         {mode !== "leader" && <Badge variant="secondary">{STATUS_LABELS[r.status]}</Badge>}
         {r.is_urgent && (
-          <Badge variant={r.urgency_accepted === false ? "destructive" : "warning"} className="gap-1">
-            <AlertTriangle />
-            {r.urgency_accepted === null ? "Urgência — aguardando mídia" : r.urgency_accepted ? "Urgência aceita" : "Urgência recusada"}
+          <Badge variant="warning" className="gap-1">
+            <AlertTriangle /> Urgente
           </Badge>
         )}
         {r.status === "approval" && r.leader_approved_at && <Badge className="gap-1"><Check /> Líder aprovou</Badge>}
@@ -138,7 +137,7 @@ export function RequestCard({ request: r, mode }: { request: RequestView; mode: 
         <div><dt className="inline font-semibold">Versículo: </dt><dd className="inline">{r.verse}</dd></div>
         <div><dt className="inline font-semibold">Confirmados: </dt><dd className="inline whitespace-pre-line">{r.confirmed_names}</dd></div>
         {r.notes && <div><dt className="inline font-semibold">Observações: </dt><dd className="inline whitespace-pre-line">{r.notes}</dd></div>}
-        {r.is_urgent && r.urgency_reason && <div><dt className="inline font-semibold">Motivo da urgência: </dt><dd className="inline">{r.urgency_reason}</dd></div>}
+        {r.is_urgent && r.urgency_reason && <div><dt className="inline font-semibold">Por que ficou em cima da hora: </dt><dd className="inline">{r.urgency_reason}</dd></div>}
       </dl>
       <div className="mt-2 flex flex-wrap gap-1">
         {r.formats.map((f) => (
@@ -207,12 +206,6 @@ export function RequestCard({ request: r, mode }: { request: RequestView; mode: 
       {/* ---------- Ações da mídia ---------- */}
       {mode === "media" && (
         <div className="mt-3 space-y-2 border-t pt-3">
-          {r.is_urgent && r.urgency_accepted === null && (
-            <div className="grid grid-cols-2 gap-2">
-              <Button size="sm" disabled={busy} onClick={() => run(() => decideUrgency(r.id, true))}>Aceitar urgência</Button>
-              <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => decideUrgency(r.id, false))}>Recusar urgência</Button>
-            </div>
-          )}
           {r.status === "briefing" && (
             <Button className="w-full" disabled={busy} onClick={() => run(() => moveRequest(r.id, "in_progress"))}>
               Iniciar produção
