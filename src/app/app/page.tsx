@@ -58,10 +58,17 @@ async function agendaClashes() {
   return events.filter((e) => conflictsFor(e, events, occ).length > 0).length;
 }
 
+async function pendingAdminRequests() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("admin_requests").select("id", { count: "exact", head: true }).eq("status", "pending");
+  return count ?? 0;
+}
+
 async function Modules({ searchParams }: { searchParams: PageProps<"/app">["searchParams"] }) {
   const [profile, params] = await Promise.all([requireProfile(), searchParams]);
   const modules = APP_MODULES.filter((m) => hasAnyRole(profile.roles, m.roles));
   const clashes = canSeeEverything(profile.roles) ? await agendaClashes() : 0;
+  const pendingRequests = hasAnyRole(profile.roles, ["admin"]) ? await pendingAdminRequests() : 0;
 
   return (
     <>
@@ -96,6 +103,11 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="flex-1 font-medium">{m.label}</span>
+              {m.href === "/app/solicitacoes" && pendingRequests > 0 && (
+                <Badge variant="warning">
+                  {pendingRequests} {pendingRequests === 1 ? "pendente" : "pendentes"}
+                </Badge>
+              )}
               {m.href === "/app/agenda" && clashes > 0 && (
                 <Badge variant="warning">
                   ⚠️ {clashes} {clashes === 1 ? "choque" : "choques"}

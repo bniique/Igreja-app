@@ -176,6 +176,13 @@ export default async function runRlsTests(db) {
   const pm = await as('pastor', `select count(*)::int c from media_requests`)
   if (pm.rows[0].c > 0) pass++; else { fail++; console.log('✗ pastor vê briefings') }
   await ko('pastor não move kanban', 'pastor', `update media_requests set status='delivered' returning id`)
+  const sp = await as('pastor', `select (select count(*) from admin_requests)::int r, (select count(*) from admin_request_notes)::int n`)
+  if (sp.rows[0].r > 0 && sp.rows[0].n > 0) pass++; else { fail++; console.log('✗ pastor vê solicitações', sp.rows) }
+  await ko('pastor não aprova solicitação', 'pastor', `update admin_requests set status='completed' returning id`)
+  const ar2 = await ok('líder abre outra', 'leader', `insert into admin_requests(department,category,title,details) values ('creio','Compra','Microfone','1 microfone') returning id`)
+  await ko('outro líder não cancela', 'leader2', `delete from admin_requests where id='${ar2.rows[0].id}' returning id`)
+  await ok('líder cancela pendente', 'leader', `delete from admin_requests where id='${ar2.rows[0].id}' returning id`)
+  await ko('líder não cancela aprovada', 'leader', `delete from admin_requests where status='approved' returning id`)
   await ok('admin exclui evento de qualquer um', 'admin', `delete from calendar_events where title='Chá'`)
 
   console.log(`\n${pass} passaram, ${fail} falharam`)

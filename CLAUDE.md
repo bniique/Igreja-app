@@ -186,6 +186,10 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Migration `20261216000014_agendar_midia.sql` (bundle `supabase/fase3i_agendar_midia.sql`): trigger `enforce_media_booking_window` (horário dentro de janela ativa de `media_availability`, mesmo tipo, fuso SP; líder não muda horário, só cancela); pastor lê.
 - Slots calculados em `src/lib/media-booking.ts` (`availableSlots`, offset fixo -03:00). Líder: `/app/agendar-midia`. Mídia: `/app/midia/horarios` (janelas) e `/app/midia/agendamentos` (lista; pastor só lê).
 
+### Solicitações Administrativas
+- Migration `20261216000015_solicitacoes.sql` (bundle `supabase/fase3j_solicitacoes.sql`): pastor lê `admin_requests`/notas; dono exclui enquanto `pending`; limites de tamanho.
+- `/app/solicitacoes` (líder: os seus; admin: todos e muda status; pastor só lê). Categorias em `src/lib/admin-requests.ts`; card em `src/components/solicitacoes/admin-request-card.tsx` (histórico via `admin_request_notes`; recusa exige motivo). Selo "N pendentes" na home do admin.
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Tela de admin para editar a programação fixa (hoje só via SQL).
