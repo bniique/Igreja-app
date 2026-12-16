@@ -195,9 +195,11 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - `/app/louvores` (líder/mídia enviam; pastor/projeção leem): escolha do culto pelos próximos 35 dias (`loadOccurrences`) ou outra data; itens agrupados por departamento; ordem por `order_index` (troca com o vizinho); compartilhar lista no WhatsApp (`buildSetlistText`). Fonte do louvor: acervo, Harpa (se o hino ainda não estiver em `harpa_hymns`, grava `custom_title` "Harpa nº X") ou música nova (cria em `songs`).
 - `/app/louvores/acervo` (+ `nova`, `[id]`): letra em texto, blocos separados por linha em branco viram slides `{text}` (`parseLyrics`/`lyricsToText` em `src/lib/setlist.ts`, que também aceita o formato antigo de strings).
 
+### Cultos fixos (admin)
+- `/app/admin/cultos` (módulo "Cultos Fixos (programação)", só admin): cria/altera/pausa (`active`)/exclui `service_schedules`, com upload do banner padrão para `posters/cultos/`. Sem migration nova (RLS "admin gerencia" já existia). `removePosterIfUnused` também confere `service_schedules`.
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
-- Tela de admin para editar a programação fixa (hoje só via SQL).
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
 - Integração com o Muse (agente da Meta): avaliar depois que os banners estiverem prontos.
 - **Manter `docs/apresentacao.md` atualizado** a cada módulo novo (resumo por acesso + roteiro do vídeo para o pastor).

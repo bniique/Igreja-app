@@ -86,6 +86,10 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - **Acervo de letras:** cada parte separada por linha em branco vira um slide no telão. Busca até por trecho da letra. A mídia corrige/exclui; quem cadastrou também corrige.
 - Mídia, pastor e projeção veem tudo.
 
+### 13. Cultos Fixos (administração)
+- O admin cadastra, altera, **pausa** ou exclui os cultos que se repetem: dia da semana, "toda semana" ou "3º sábado do mês", horário, departamento responsável e **banner padrão**.
+- Tudo o que muda aqui aparece na hora no calendário, no mural e no envio de louvores. A mídia continua trocando banners de um dia ou "daqui pra frente".
+
 ## Em construção
 - Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
 - Aba da EBD

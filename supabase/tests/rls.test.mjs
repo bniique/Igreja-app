@@ -157,6 +157,9 @@ export default async function runRlsTests(db) {
   await ok('mídia cancela um dia', 'media2', `insert into service_banner_changes(schedule_id,starts_on,only_that_day,cancelled) values ('${ceia}','2027-02-20',true,true)`)
   await ko('mídia não altera a programação', 'media2', `update service_schedules set start_time='20:00' where id='${ceia}'`)
   await ok('admin altera a programação', 'admin', `update service_schedules set start_time='19:00' where id='${ceia}'`)
+  await ok('admin cria culto fixo', 'admin', `insert into service_schedules(name,weekday,start_time,banner_url) values ('Culto de Missões',4,'19:30','/banners/ebd.jpg') returning id`)
+  await ko('mídia não cria culto fixo', 'media2', `insert into service_schedules(name,weekday,start_time) values ('Outro',4,'19:30')`)
+  await ok('admin exclui culto fixo', 'admin', `delete from service_schedules where name='Culto de Missões' returning id`)
   await anonKo('anônimo não lê programação', `select * from service_schedules`)
 
   // Agenda reservada + pastor

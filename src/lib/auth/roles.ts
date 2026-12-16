@@ -52,6 +52,7 @@ export const APP_MODULES = [
   { href: "/app/midia", label: "Painel da Mídia", roles: ["media", "pastor"] },
   { href: "/projecao/controle", label: "Projeção", roles: ["projection"] },
   { href: "/app/admin/usuarios", label: "Membros e Acessos", roles: ["admin"] },
+  { href: "/app/admin/cultos", label: "Cultos Fixos (programação)", roles: ["admin"] },
 ] as const satisfies readonly { href: string; label: string; roles: readonly AppRole[] }[];
 
 /** Prefixos de rota protegidos por role (verificados no servidor). */

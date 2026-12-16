@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import {
+  CalendarCog,
   CalendarDays,
   ChevronRight,
   Church,
@@ -43,6 +44,7 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/midia": Clapperboard,
   "/projecao/controle": Monitor,
   "/app/admin/usuarios": UsersRound,
+  "/app/admin/cultos": CalendarCog,
 };
 
 /** Quantos eventos futuros têm choque de dia/turno (alerta para admin e pastor). */
