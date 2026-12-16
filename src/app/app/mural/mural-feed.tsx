@@ -66,7 +66,7 @@ export function MuralFeed({
             services.map((o) => <ServiceCard key={o.key} occurrence={o} canEdit={canEdit} />)
           )}
           <Link href="/app/cultos" className="block rounded-xl bg-white/85 p-3 text-center text-sm font-semibold text-primary shadow-sm">
-            Ver programação do ano →
+            Ver calendário completo →
           </Link>
         </div>
       ) : list.length === 0 ? (

@@ -39,7 +39,7 @@ export function hasAnyRole(
 /** Módulos do app mobile e quem pode acessá-los ([] = todos os logados). */
 export const APP_MODULES = [
   { href: "/app/mural", label: "Mural e Festividades", roles: [] },
-  { href: "/app/cultos", label: "Cultos e Banners", roles: [] },
+  { href: "/app/cultos", label: "Programação da Igreja", roles: [] },
   { href: "/app/galeria", label: "Galeria Pós-Culto", roles: [] },
   { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
   { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception"] },

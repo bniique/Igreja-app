@@ -165,7 +165,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 
 ### Cultos fixos e banners
 - Migration `20261216000009_cultos_fixos.sql` (bundle `supabase/fase3d_cultos_fixos.sql`): `service_schedules` (dia da semana, `week_of_month` p/ "3º sábado", horário, banner padrão em `/banners/*.jpg`; admin edita) e `service_banner_changes` (mídia: `only_that_day` = só esse dia / cancelado; senão = daqui pra frente). `announcements.department`.
-- Datas calculadas em `src/lib/services.ts` (`listOccurrences`), carregadas por `src/lib/services-data.ts`. Telas: aba "Cultos" no mural (7 dias) e `/app/cultos` (mês a mês, até 12 meses).
+- Datas calculadas em `src/lib/services.ts` (`listOccurrences`), carregadas por `src/lib/services-data.ts`. Telas: aba "Cultos" no mural (7 dias) e `/app/cultos` = "Programação da Igreja": calendário mensal (até 12 meses) com bolinhas por dia (culto, festividade, aviso, sem culto); toque no dia mostra os cards (`calendar-view.tsx`).
 - Logos dos departamentos em `public/departamentos/` + `src/lib/departments.ts`. Outros departamentos usam o brasão.
 - Upload/compartilhamento de imagem compartilhados: `src/lib/upload-image.ts`, `src/lib/share-file.ts`, `src/lib/posters.ts` (apaga do Storage só se nada mais usa).
 
