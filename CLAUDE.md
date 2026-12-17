@@ -244,6 +244,10 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Lembretes: (1) **líder**: amanhã tem culto fixo com departamento (`service_schedules.department`) ou festividade do departamento (`announcements.department`) e ainda não há `service_setlist` desse departamento para amanhã → líderes com o departamento em `profiles.departments`/`department`; (2) **todos**: festividade amanhã (`show_on_mural`); (3) **mídia**: resumo de pedidos parados (`briefing` há mais de 2 dias, ou evento em até 7 dias ainda em briefing/produção).
 - Migration `20261216000024_lembrete_louvores_todos.sql`: `service_schedules.setlist_departments text[]` (slugs) = departamentos que devem mandar louvores para aquele culto; o lembrete vai para os líderes de cada um que ainda não enviou. Vazio = desligado (padrão). Cultos sem departamento e com a lista vazia não geram lembrete.
 
+### Primeiro acesso (guia de boas-vindas)
+- `src/components/pwa/welcome-guide.tsx`: tela cheia na home, 3 passos (o que o app faz + acessos extras; instalar conforme iPhone/Android/computador, com `beforeinstallprompt`; notificações). Guardado no aparelho em `boas-vindas-v1`; `OpenGuideButton` ("Como usar o app", no fim da home) reabre pelo evento `abrir-guia`. Lógica de notificação compartilhada com o card da home em `src/components/pwa/use-push.ts` (`usePush`).
+- Lições de layout no celular (iPhone SE, 320px): filhos de flex precisam de `min-w-0`; área rolável dentro de tela fixa precisa de `min-h-0`; conteúdo largo demais faz o celular "aumentar" a página inteira.
+
 ### Pendências combinadas com o usuário
 - **Lançamento só em 2027**, depois que o pastor aprovar o app (vídeo de apresentação antes). Até lá não há uso real: notificações/lembretes ainda não foram testados com os líderes. Perguntar depois do lançamento se os avisos chegaram.
 - **Ensaios dos departamentos (UFADEB, CREIO, UMADEB…) no fim de semana:** o usuário quer lembretes de ensaio e talvez uma aba própria. **Não criar nada ainda.** Falta ele confirmar dias e horários e o que acontece nos ensaios (o que precisa existir no app). Citar sempre que ele perguntar o que está pendente.

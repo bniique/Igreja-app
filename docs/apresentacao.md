@@ -117,9 +117,16 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 ### 16. EBD (todos)
 - Aba da Escola Bíblica Dominical já aparece para todos, com a tela **"Em breve"** (conteúdo a definir com a igreja).
 
+### 17. Primeiro acesso (todos)
+- Na primeira vez que a pessoa entra, aparece um guia de boas-vindas em 3 passos:
+  1. **O que o app faz** (mural, programação, Bíblia/Harpa, secretaria) e os acessos extras da pessoa (ex.: Recepção, Mídia).
+  2. **Instalar na tela de início**: o passo a passo muda sozinho para iPhone (Safari → Compartilhar → Adicionar à Tela de Início) ou Android (menu ⋮ ou botão "Instalar o app").
+  3. **Ativar as notificações**.
+- Aparece uma vez só em cada celular. Para ver de novo: link **"Como usar o app"** no fim da tela inicial.
+
 ## Em construção
 - Bíblia e Harpa com letra no telão (dependem de licença dos textos)
-- Aba da EBD
+- Conteúdo da aba da EBD
 
 ## Roteiro sugerido para o vídeo (≈ 5 min)
 > Versão nova, focada em "o que o app consegue fazer": `docs/roteiro-video.md`.

@@ -15,7 +15,7 @@ As cenas com coisas que só existem fora do app (ícone na tela do celular, noti
 ---
 
 ## Cena 1 — Abertura (15s)
-**Na tela:** a tela inicial do celular com o ícone do app → tocar no ícone → app abrindo.
+**Na tela:** a tela inicial do celular com o ícone do app → tocar no ícone → app abrindo → guia de boas-vindas (3 passos: o que o app faz, instalar na tela de início, ativar notificações) → "Começar". *(Para gravar: limpar `localStorage` `boas-vindas-v1` para o guia aparecer.)*
 **Fala:** "Esse é o aplicativo da nossa igreja, a AD Belém Jardim Monte Alegre. Ele fica no celular de cada membro, igual a qualquer outro app, e não precisa baixar na loja."
 
 ## Cena 2 — Tudo da igreja num lugar só (40s)

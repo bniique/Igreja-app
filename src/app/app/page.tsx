@@ -25,6 +25,7 @@ import {
 import { firstName } from "@/lib/names";
 import { departmentNames } from "@/lib/departments";
 import { PushToggle } from "@/components/pwa/push-toggle";
+import { OpenGuideButton, WelcomeGuide } from "@/components/pwa/welcome-guide";
 import { Badge } from "@/components/ui/badge";
 import { conflictsFor } from "@/lib/agenda";
 import { APP_MODULES, canSeeEverything, hasAnyRole, ROLE_LABELS } from "@/lib/auth/roles";
@@ -131,6 +132,10 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
         </div>
       </section>
 
+      <WelcomeGuide
+        name={firstName(profile.full_name)}
+        extras={modules.filter((m) => m.roles.length > 0).map((m) => m.label)}
+      />
       <PushToggle />
 
       {params.acesso === "negado" && (
@@ -153,24 +158,26 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
             badges.push(`${pendingAvisos} ${pendingAvisos === 1 ? "aviso p/ postar" : "avisos p/ postar"}`);
           if (m.href === "/app/cultos" && clashes > 0) badges.push(`⚠️ ${clashes} ${clashes === 1 ? "choque" : "choques"}`);
           const className =
-            "flex items-center gap-3 rounded-xl border border-white/70 bg-white/85 p-4 shadow-sm backdrop-blur transition-colors hover:bg-secondary active:bg-secondary";
+            "flex min-w-0 items-center gap-3 rounded-xl border border-white/70 bg-white/85 p-4 shadow-sm backdrop-blur transition-colors hover:bg-secondary active:bg-secondary";
           const content = (
             <>
-              <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Icon className="size-5" aria-hidden />
               </span>
-              <span className="flex-1 font-medium">{m.label}</span>
+              <span className="min-w-0 flex-1 font-medium">{m.label}</span>
               {badges.length > 0 && (
-                <span className="flex flex-col items-end gap-1">
+                <span className="flex max-w-[45%] flex-col items-end gap-1">
                   {badges.map((b) => (
-                    <Badge key={b} variant="warning">{b}</Badge>
+                    <Badge key={b} variant="warning" className="h-auto whitespace-normal text-right">
+                      {b}
+                    </Badge>
                   ))}
                 </span>
               )}
               {m.href === "/app/galeria" ? (
-                <ExternalLink className="size-4 text-muted-foreground" aria-hidden />
+                <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               ) : (
-                <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               )}
             </>
           );
@@ -186,6 +193,7 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
           );
         })}
       </nav>
+      <OpenGuideButton />
     </>
   );
 }
