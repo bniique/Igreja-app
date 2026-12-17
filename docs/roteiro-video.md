@@ -1,0 +1,63 @@
+# Roteiro do vídeo — "O que o app da AD Belém 06 consegue fazer"
+
+**Formato:** gravação da tela do celular (iPhone: Central de Controle → Gravar Tela), com a sua voz por cima.
+**Duração:** cerca de 4 minutos.
+**Dica:** grave cada cena separada e junte depois (CapCut ou InShot). Use um celular com o app instalado e notificações ativadas.
+
+---
+
+## Antes de gravar (preparação)
+- Peça para a mídia publicar **1 festividade de exemplo** no mural, com cartaz.
+- Deixe **1 pedido de arte** e **1 louvor enviado** de exemplo.
+- Tenha um 2º celular (ou alguém) para mostrar a notificação chegando.
+- Deixe a tela limpa: modo Não Perturbe, bateria cheia, brilho alto.
+
+---
+
+## Cena 1 — Abertura (15s)
+**Na tela:** a tela inicial do celular com o ícone do app → tocar no ícone → app abrindo.
+**Fala:** "Esse é o aplicativo da nossa igreja, a AD Belém Jardim Monte Alegre. Ele fica no celular de cada membro, igual a qualquer outro app, e não precisa baixar na loja."
+
+## Cena 2 — Tudo da igreja num lugar só (40s)
+**Na tela:** Mural → aba **Cultos** (banners da semana) → aba **Festividades** → abrir o cartaz → **Compartilhar no WhatsApp**.
+**Fala:** "No mural você vê os cultos da semana, os avisos e as festividades, com o cartaz oficial. Com um toque, você manda o convite no WhatsApp, já com o texto pronto."
+
+## Cena 3 — Programação da igreja (25s)
+**Na tela:** Programação → calendário do mês → tocar num dia com bolinha → ver os cards.
+**Fala:** "Na programação tem o calendário do mês inteiro: cultos, festividades e eventos dos departamentos. Tocou no dia, viu tudo o que vai ter."
+
+## Cena 4 — Bíblia e Harpa (30s)
+**Na tela:** Bíblia → João → capítulo 3 → versículo 16 → **ARC** (abre no app da Bíblia). Depois Harpa → digitar um número → **Versão iPhone**.
+**Fala:** "Também dá para abrir a Bíblia direto no versículo, na versão ARC, e achar o hino da Harpa pelo número."
+
+## Cena 5 — Notificações (25s)
+**Na tela:** a pergunta "Deseja ativar as notificações?" → **Ativar**. Depois, a notificação chegando na tela bloqueada: "Amanhã tem festividade!".
+**Fala:** "Ativando as notificações, você fica sabendo de tudo na hora: festividade nova, lembrete na véspera, e a resposta quando você fala com a secretaria."
+
+## Cena 6 — Fale com a Secretaria (20s)
+**Na tela:** Fale com a Secretaria → escrever uma mensagem → enviar.
+**Fala:** "Precisa falar com a secretaria? Manda por aqui, e a resposta chega no app."
+
+## Cena 7 — Na porta da igreja: visitantes (30s)
+**Na tela:** Recepção → cadastrar "Família Silva, da AD Brás" → (corte) celular do púlpito mostrando o nome aparecendo → "Marcar como apresentado".
+**Fala:** "Na porta, a recepção cadastra o visitante em segundos. Na mesma hora o nome aparece para quem está no púlpito, e também no telão para dar as boas-vindas."
+
+## Cena 8 — Para os líderes (35s)
+**Na tela:** Pedidos para a Mídia → Festividade → preencher → enviar. Depois Louvores → enviar o louvor do domingo.
+**Fala:** "Os líderes pedem a arte da festividade para a mídia pelo app, acompanham cada etapa e aprovam a prévia. E enviam os louvores do culto. Se esquecerem, no sábado o app lembra."
+
+## Cena 9 — Para a mídia e o telão (30s)
+**Na tela:** quadro da Mídia (pedido chegando) → (corte) computador com o telão mostrando um louvor e as boas-vindas.
+**Fala:** "A mídia recebe tudo organizado, sem perder pedido no WhatsApp. E no culto, o telão já tem os louvores que os departamentos mandaram e os visitantes da recepção."
+
+## Cena 10 — Fechamento (15s)
+**Na tela:** voltar para a tela inicial do app, mostrar todos os botões, e por fim o brasão da igreja.
+**Fala:** "Tudo isso num app só, feito para a nossa igreja. Em breve, mais novidades, como a área da Escola Bíblica Dominical."
+
+---
+
+### Se o vídeo for só para membros
+Use as cenas **1 a 6 e 10** (cerca de 2 min e meio).
+
+### Se for para o pastor e a liderança
+Use o vídeo inteiro e, no final, mostre o **acesso Pastor**: a tela inicial com tudo liberado (pedidos, choques de data, solicitações e convertidos), só para acompanhar.

@@ -108,8 +108,8 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - Quem faz a ação não recebe o próprio aviso. O admin do app configura uma vez (chave guardada só na Vercel).
 
 ### 15. Lembretes automáticos
-- Todo dia de manhã (por volta das 10h) o app manda sozinho:
-  - **Líder:** "Faltam os louvores de amanhã" quando o departamento tem culto ou festividade no dia seguinte e ainda não enviou a lista.
+- Todo dia à tarde (por volta das 15h) o app manda sozinho:
+  - **Líder:** "Faltam os louvores de amanhã" quando o departamento tem culto ou festividade no dia seguinte e ainda não enviou a lista. No **sábado à tarde**, os líderes da UMADEB, CREIO, UFADEB e UNADIKIDS são lembrados do louvor do **Culto da Família** (e na véspera da **Santa Ceia**).
   - **Todos:** "Amanhã tem festividade da UMADEB!" (um dia antes de cada festividade do mural).
   - **Mídia:** "N pedidos esperando a mídia" quando tem arte parada ou evento chegando sem prévia.
 - Cada lembrete chega uma vez só.
@@ -122,6 +122,8 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - Aba da EBD
 
 ## Roteiro sugerido para o vídeo (≈ 5 min)
+> Versão nova, focada em "o que o app consegue fazer": `docs/roteiro-video.md`.
+
 1. **Abertura (20s)** — "Um app da nossa igreja, no celular de cada membro." Mostrar o ícone instalado na tela do celular.
 2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → Programação (calendário) → tocar num dia → Galeria (Behance) → Fale com a Secretaria → abrir João 3:16 na Bíblia e um hino da Harpa.
 3. **Recepção + Púlpito (60s)** — cadastrar uma família → no celular do púlpito ela aparece ao vivo, junto dos avisos para ler → "Marcar como apresentado" → QR Code.
