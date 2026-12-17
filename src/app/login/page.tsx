@@ -24,7 +24,7 @@ export default function LoginPage() {
               Acesse sua conta
             </CardTitle>
             <CardDescription>
-              Novas contas entram como membro. A administração libera os demais acessos.
+              Avisos, festividades, programação e tudo da igreja, num lugar só.
             </CardDescription>
           </CardHeader>
           <CardContent>
