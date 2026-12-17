@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import {
+  BookMarked,
+  BookOpen,
   ChevronRight,
   ExternalLink,
   Church,
@@ -36,6 +38,8 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/cultos": Church,
   "/app/galeria": Images,
   "/app/secretaria": MessagesSquare,
+  "/app/biblia": BookOpen,
+  "/app/harpa": BookMarked,
   "/app/recepcao": UserPlus,
   "/app/pulpito": Mic,
   "/app/louvores": Music,

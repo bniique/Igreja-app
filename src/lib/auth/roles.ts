@@ -44,6 +44,8 @@ export const APP_MODULES = [
   { href: "/app/cultos", label: "Programação da Igreja", roles: [] },
   { href: "/app/galeria", label: "Galeria Pós-Culto (Behance)", roles: [] },
   { href: "/app/secretaria", label: "Fale com a Secretaria", roles: [] },
+  { href: "/app/biblia", label: "Bíblia (ARC e RVR 1960)", roles: [] },
+  { href: "/app/harpa", label: "Harpa Cristã", roles: [] },
   { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
   { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception", "pastor"] },
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media", "pastor", "projection"] },

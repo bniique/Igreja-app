@@ -10,7 +10,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 ## Tipos de acesso
 | Acesso | O que a pessoa faz |
 |---|---|
-| **Membro** (todos) | Vê mural, programação (calendário) e banners dos cultos. Abre a galeria no Behance. Compartilha no WhatsApp. **Fala com a Secretaria** (com nome e telefone). |
+| **Membro** (todos) | Vê mural, programação (calendário) e banners dos cultos. Abre a galeria no Behance. Compartilha no WhatsApp. **Fala com a Secretaria** (com nome e telefone). Abre a **Bíblia** (português ARC e espanhol RVR 1960) e a **Harpa Cristã**. |
 | **Recepção** | Cadastra visitantes na porta em menos de 15 segundos (vão ao vivo para o púlpito). Gera QR Code para o púlpito. Cadastra novos convertidos no fim do culto. |
 | **Líder de departamento** | Marca eventos na programação (públicos ou reservados ao departamento). Faz **pedidos para a mídia** (festividade, evento ou aviso) e agenda horários com a mídia. Faz solicitações administrativas. Envia os louvores do culto. Visão de Púlpito. |
 | **Mídia** | Quadro de produção dos pedidos, horários livres e agendamentos. Publica no mural e manda avisos para o púlpito. Cuida da agenda: alerta de choque de datas, altera/exclui eventos, mantém os cultos fixos e troca banners. |
@@ -85,6 +85,11 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - **Só o administrativo e o pastor veem a lista** (dados pessoais).
 - O administrativo acompanha: **Novo → Em acompanhamento → Integrado à igreja** (ou Sem contato), com anotações e **"Chamar no WhatsApp"**.
 
+### 12. Bíblia e Harpa (todos)
+- **Bíblia:** escolhe o livro e o capítulo e toca em **"Ler em português (ARC)"** ou **"Leer en español (RVR 1960)"**. Abre no app gratuito da Bíblia (YouVersion); sem o app, abre no navegador. Serve para quem está no culto sem Bíblia.
+- **Harpa Cristã:** digita o número do hino (1 a 640) e abre o app da Harpa (iPhone: app oficial da CPAD; Android: busca na Play Store).
+- O app da igreja não guarda os textos: a Bíblia ARC e a Harpa têm direitos autorais (SBB e CPAD), por isso usamos os apps deles.
+
 ## Em construção
 - Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
 - Aba da EBD
@@ -92,7 +97,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 
 ## Roteiro sugerido para o vídeo (≈ 5 min)
 1. **Abertura (20s)** — "Um app da nossa igreja, no celular de cada membro." Mostrar o ícone instalado na tela do celular.
-2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → Programação (calendário) → tocar num dia → Galeria (Behance) → Fale com a Secretaria.
+2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → Programação (calendário) → tocar num dia → Galeria (Behance) → Fale com a Secretaria → abrir Salmos 23 na Bíblia e um hino da Harpa.
 3. **Recepção + Púlpito (60s)** — cadastrar uma família → no celular do púlpito ela aparece ao vivo, junto dos avisos para ler → "Marcar como apresentado" → QR Code.
 4. **Líder (60s)** — marcar um evento reservado na Programação → pedir uma festividade para a mídia (aviso de urgência) → enviar 2 louvores → mandar a lista no WhatsApp.
 5. **Mídia (60s)** — o pedido aparece no quadro → envia prévia → líder aprova → "Publicar no mural" já preenchido, marcando "também no púlpito" → vê um choque de datas.
