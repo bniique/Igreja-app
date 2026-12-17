@@ -35,8 +35,8 @@ export async function createBriefing(input: BriefingInput): Promise<BriefingResu
   const v = parsed.data;
   const today = churchToday();
   if (v.eventDate < today) return { ok: false, error: "A data do evento já passou.", fieldErrors: { eventDate: "Data já passou." } };
-  // com menos de LEAD_DAYS dias o pedido entra como urgente (o banco também calcula)
-  const isUrgent = v.eventDate < addDays(today, LEAD_DAYS);
+  // festividade com menos de LEAD_DAYS dias entra como urgente (o banco também calcula); evento não
+  const isUrgent = v.kind === "festividade" && v.eventDate < addDays(today, LEAD_DAYS);
 
   const supabase = await createClient();
   const { error } = await supabase.from("media_requests").insert({

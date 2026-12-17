@@ -60,7 +60,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
   - **Evento**: nome, departamento, data e horário, local, **como vai ser** e o que precisa.
   - **Aviso**: recado rápido (título, texto, data opcional, foto opcional), sem antecedência.
 - Em todos: **divulgar no mural** e/ou **ler no púlpito**.
-- Data e horário já vêm preenchidos (é só ajustar). **Pedir com 1 mês de antecedência**: com menos de 30 dias aparece o aviso *"vai entrar como urgência e o prazo de entrega final pode sofrer alteração"* — sem precisar justificar.
+- Data e horário já vêm preenchidos (é só ajustar). **Festividade: pedir com 1 mês de antecedência**. Depois que a pessoa escolhe a data, se faltar menos de 30 dias aparece o aviso *"vai entrar como urgência e o prazo de entrega final pode sofrer alteração"* — sem precisar justificar. **Evento e aviso não têm esse prazo.**
 - A mídia trabalha num **quadro de produção**: Briefing → Em Produção → Aprovação → Entregue (urgentes primeiro). Envia a **prévia** pelo app; o líder **aprova ou pede ajustes**; na entrega vem o **link do material final**.
 - No card do pedido, a mídia toca em **"Publicar no mural"** e o formulário já vem preenchido. Avisos chegam em **"Avisos p/ postar"** (selo na tela inicial).
 

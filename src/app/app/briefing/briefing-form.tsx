@@ -68,7 +68,9 @@ export function BriefingForm({
   const [pending, startTransition] = useTransition();
   const festa = kind === "festividade";
 
-  const tooSoon = !!form.eventDate && form.eventDate < minNormalDate;
+  // só avisa depois que a pessoa escolhe a data (a data já vem preenchida com hoje)
+  const [dateTouched, setDateTouched] = useState(false);
+  const tooSoon = festa && dateTouched && !!form.eventDate && form.eventDate < minNormalDate;
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -102,9 +104,11 @@ export function BriefingForm({
 
   return (
     <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white p-4 shadow-sm">
-      <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
-        Peça com pelo menos <b>1 mês ({LEAD_DAYS} dias)</b> de antecedência.
-      </p>
+      {festa && (
+        <p className="rounded-lg bg-secondary p-3 text-xs text-muted-foreground">
+          Peça com pelo menos <b>1 mês ({LEAD_DAYS} dias)</b> de antecedência.
+        </p>
+      )}
 
       <Field label="Departamento" error={errors.department}>
         <DepartmentPicker value={department} onChange={setDepartment} preferred={myDepartments} />
@@ -118,7 +122,11 @@ export function BriefingForm({
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Data" error={errors.eventDate}>
-          <Input type="date" min={today} value={form.eventDate} onChange={(e) => set("eventDate", e.target.value)} />
+          <Input type="date" min={today} value={form.eventDate} onChange={(e) => {
+              set("eventDate", e.target.value);
+              setDateTouched(true);
+            }}
+          />
         </Field>
         <Field label="Horário" error={errors.eventTime}>
           <Input type="time" value={form.eventTime} onChange={(e) => set("eventTime", e.target.value)} />

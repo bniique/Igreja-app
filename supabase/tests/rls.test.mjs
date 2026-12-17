@@ -250,6 +250,11 @@ export default async function runRlsTests(db) {
   // Pedidos para a mídia (festividade/evento/aviso) e avisos no púlpito
   await ok('líder pede evento sem tema', 'leader', `insert into media_requests(kind,department,event_name,event_date,event_time,formats,notes) values ('evento','creio','Passeio',${d(45)},'09:00','{feed_4_5}','Passeio no parque')`)
   await ko('festividade sem tema', 'leader', `insert into media_requests(kind,department,event_name,event_date,event_time,formats) values ('festividade','creio','Festa',${d(45)},'19:00','{feed_4_5}')`)
+  {
+    const ev = await ok('líder pede evento com 6 dias', 'leader', `insert into media_requests(kind,department,event_name,event_date,event_time,formats,notes) values ('evento','creio','Ensaio',${d(6)},'19:00','{feed_4_5}','Ensaio geral') returning id`)
+    const eu = await as('leader', `select is_urgent from media_requests where id = '${ev.rows[0].id}'`)
+    if (eu.rows[0].is_urgent === false) pass++; else { fail++; console.log('✗ evento perto da data não vira urgência', eu.rows) }
+  }
   await ko('evento sem descrição', 'leader', `insert into media_requests(kind,department,event_name,event_date,event_time,formats) values ('evento','creio','X',${d(45)},'19:00','{feed_4_5}')`)
   await ok('administrativo pede festividade', 'office', `insert into media_requests(department,event_name,event_date,event_time,theme,verse,confirmed_names,formats,read_on_pulpit) values ('Igreja','Aniversário da igreja',${d(50)},'19:00','Tema','Sl 23','Pr. Y','{stories_9_16}',true)`)
   await ko('pastor não pede à mídia', 'pastor', `insert into media_requests(kind,department,event_name,event_date,event_time,formats,notes) values ('evento','x','X',${d(45)},'09:00','{feed_4_5}','Detalhes')`)

@@ -216,6 +216,9 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - **Púlpito**: seção "Avisos para ler" (`components/visitors/pulpit-announcements.tsx`, "lido" salvo no aparelho) no app e no link do QR.
 - **Fale com a Secretaria** com abas Mensagens | Solicitações (aba só leader/pastor/office; `SolicitacoesContent` exportado de `solicitacoes/page.tsx`, que redireciona). Formulário aparece para todos (antes o admin só via a caixa de entrada — por isso "não dava para digitar").
 
+### Urgência só para festividade
+- Migration `20261216000021_urgencia_so_festividade.sql` (bundle `supabase/fase3p_urgencia_festividade.sql`): trigger `enforce_media_request_lead_time` só marca `is_urgent` quando `kind = 'festividade'` e faltam < 30 dias; eventos já enviados deixam de ser urgentes. No formulário o aviso de urgência só aparece depois que a pessoa mexe na data (ela já vem com hoje). "Setor 06" continua nos textos do WhatsApp e no nome do app (decisão do usuário); só o topo mostra "AD BELÉM 06".
+
 ### Bíblia e Harpa (todos)
 - Sem texto hospedado (ARC © SBB, RVR1960 © SBU, Harpa © CPAD). `/app/biblia`: livro → capítulo → versículo opcional → link `bible.com/bible/<id>/<USFM>.<cap>[.<vers>].<sigla>` (ARC=212, RVR1960=149, conferidos; contagem de versículos por capítulo — só números — em `src/lib/bible.ts`), que abre o app YouVersion. `/app/harpa`: número 1–640 + link do app gratuito "Harpa Cristã Com Áudios" (iOS id924734245, escolhido pelo usuário; os apps da CPAD cobram para ver os hinos) / busca na Play Store (Android) em `src/lib/harpa.ts`. Não importar letras da Harpa de sites da internet: só com autorização por escrito da CPAD. A projeção (seção 5) continua precisando dos textos licenciados.
 
