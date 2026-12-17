@@ -234,5 +234,6 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
+- **Integração com o Holyrics** (a igreja já usa): proposta = controle do app comanda o Holyrics pela API dele na internet (`https://api.holyrics.com.br/send/{action}`, headers `api_key` + `token`; ações `SearchLyrics`/`ShowLyrics` para a Harpa da biblioteca deles, `ShowVerse` com `references` e `version`, `ShowQuickPresentation` para boas-vindas/avisos/louvores; não exigem Holyrics Plan). Chaves seriam salvas numa tela do app, nunca no chat. **Aguardando o usuário falar com sonoplastia/projeção**: formato do título da Harpa no Holyrics, versão da Bíblia, e se tudo vai pelo Holyrics.
 - Integração com o Muse (agente da Meta): avaliar depois que os banners estiverem prontos.
 - **Manter `docs/apresentacao.md` atualizado** a cada módulo novo (resumo por acesso + roteiro do vídeo para o pastor).
