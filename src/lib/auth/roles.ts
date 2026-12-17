@@ -46,6 +46,7 @@ export const APP_MODULES = [
   { href: "/app/secretaria", label: "Fale com a Secretaria", roles: [] },
   { href: "/app/biblia", label: "Bíblia (ARC e RVR 1960)", roles: [] },
   { href: "/app/harpa", label: "Harpa Cristã", roles: [] },
+  { href: "/app/ebd", label: "EBD — Escola Bíblica Dominical", roles: [] },
   { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
   { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception", "pastor"] },
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media", "pastor", "projection"] },

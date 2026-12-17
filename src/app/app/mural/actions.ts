@@ -6,6 +6,7 @@ import { z } from "zod";
 import { hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { removePosterIfUnused } from "@/lib/posters";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 
 import { announcementSchema, type AnnouncementInput, type MuralResult } from "./schema";
@@ -75,6 +76,20 @@ export async function saveAnnouncement(
       revalidatePath("/app/midia/avisos");
       revalidatePath("/app/briefing");
       revalidatePath("/app");
+    }
+    // festividade nova no mural: avisa a igreja toda
+    if (row.is_festivity && row.show_on_mural) {
+      const me = await getCurrentProfile();
+      const when = row.event_date ? row.event_date.split("-").reverse().slice(0, 2).join("/") : null;
+      await notify(
+        { roles: ["member", "reception", "leader", "media", "projection", "pastor", "office", "admin"], exclude: me?.id },
+        {
+          title: "Nova festividade no mural",
+          body: [row.title, when && `${when}${row.event_time ? ` às ${row.event_time.slice(0, 5)}` : ""}`].filter(Boolean).join(" · "),
+          url: "/app/mural",
+          tag: `festividade-${data.id}`,
+        },
+      );
     }
     refresh();
     return { ok: true, id: data.id };
