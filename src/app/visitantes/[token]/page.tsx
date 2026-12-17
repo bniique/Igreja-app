@@ -32,7 +32,7 @@ export default function VisitantesPage(props: PageProps<"/visitantes/[token]">) 
             <Brasao size={34} />
           </span>
           <span className="leading-tight">
-            <span className="block font-display text-sm font-extrabold tracking-wide">AD BELÉM · SETOR 06</span>
+            <span className="block font-display text-sm font-extrabold tracking-wide">AD BELÉM 06</span>
             <span className="block text-xs text-primary-foreground/85">Jardim Monte Alegre</span>
           </span>
         </div>
