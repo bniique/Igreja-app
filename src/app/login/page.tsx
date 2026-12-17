@@ -14,9 +14,8 @@ export default function LoginPage() {
         <div className="flex flex-col items-center gap-4 text-center">
           <Brasao size={120} priority />
           <div className="text-primary">
-            <h1 className="font-display text-2xl font-extrabold tracking-wide">AD BELÉM</h1>
+            <h1 className="font-display text-2xl font-extrabold tracking-wide">AD BELÉM · SETOR 06</h1>
             <p className="mt-1 text-sm font-medium tracking-[0.2em] uppercase">Jardim Monte Alegre</p>
-            <p className="mt-0.5 text-xs font-semibold tracking-[0.3em] uppercase">Setor 06</p>
           </div>
         </div>
         <Card className="border-white/60 bg-white/85 backdrop-blur">
