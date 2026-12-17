@@ -134,7 +134,8 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
 
       <WelcomeGuide
         name={firstName(profile.full_name)}
-        extras={modules.filter((m) => m.roles.length > 0).map((m) => m.label)}
+        extras={modules.filter((m) => m.roles.length > 0).map((m) => ({ href: m.href, label: m.label }))}
+        roleNames={profile.roles.filter((r) => r !== "member").map((r) => ROLE_LABELS[r].replace(/ \(.*\)$/, ""))}
       />
       <PushToggle />
 

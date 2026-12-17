@@ -122,6 +122,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
   1. **O que o app faz** (mural, programação, Bíblia/Harpa, secretaria) e os acessos extras da pessoa (ex.: Recepção, Mídia).
   2. **Instalar na tela de início**: o passo a passo muda sozinho para iPhone (Safari → Compartilhar → Adicionar à Tela de Início) ou Android (menu ⋮ ou botão "Instalar o app").
   3. **Ativar as notificações**.
+- Quando a administração libera um acesso novo (ex.: coloca a pessoa como líder ou recepção), na próxima vez que ela abrir o app aparece **"Novo acesso liberado!"** com só as áreas novas e uma frase do que cada uma faz.
 - Aparece uma vez só em cada celular. Para ver de novo: link **"Como usar o app"** no fim da tela inicial.
 
 ## Em construção
