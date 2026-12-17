@@ -61,7 +61,7 @@ export function MessageCard({ message: m, mode }: { message: SecretaryMessageVie
               <span className="flex-1 text-sm text-muted-foreground">{formatPhone(m.phone)}</span>
               <Button asChild size="sm" variant="outline">
                 <a
-                  href={whatsappLink(m.phone, `Olá, ${firstName}! Paz do Senhor! Aqui é da secretaria da AD Belém Jardim Monte Alegre, sobre sua mensagem (${m.topic}).`)}
+                  href={whatsappLink(m.phone, `Olá, ${firstName}! Paz do Senhor! Aqui é da secretaria da AD Belém Jardim Monte Alegre - Setor 06, sobre sua mensagem (${m.topic}).`)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

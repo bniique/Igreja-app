@@ -36,7 +36,7 @@ export function buildAnnouncementText(a: ShareableAnnouncement) {
   if (a.preacher) lines.push(`🎙️ Preletor: ${a.preacher}`);
   if (a.singers) lines.push(`🎶 Cantores: ${a.singers}`);
   if (a.description) lines.push("", a.description.trim());
-  lines.push("", "📍 AD Belém Jardim Monte Alegre", "", CHURCH_HASHTAGS);
+  lines.push("", "📍 AD Belém Jardim Monte Alegre - Setor 06", "", CHURCH_HASHTAGS);
   return lines.join("\n");
 }
 

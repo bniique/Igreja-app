@@ -24,7 +24,7 @@ export function ConvertCard({ convert: c, canEdit }: { convert: ConvertView; can
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
   const firstName = c.full_name.split(" ")[0];
-  const greeting = `Olá, ${firstName}! Paz do Senhor! Aqui é da AD Belém Jardim Monte Alegre. Ficamos muito felizes com a sua decisão no culto. Podemos conversar?`;
+  const greeting = `Olá, ${firstName}! Paz do Senhor! Aqui é da AD Belém Jardim Monte Alegre - Setor 06. Ficamos muito felizes com a sua decisão no culto. Podemos conversar?`;
 
   return (
     <article className="rounded-2xl border bg-white shadow-sm">

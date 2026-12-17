@@ -33,7 +33,7 @@ export default function VisitantesPage(props: PageProps<"/visitantes/[token]">) 
           </span>
           <span className="leading-tight">
             <span className="block font-display text-sm font-extrabold tracking-wide">AD BELÉM</span>
-            <span className="block text-xs text-primary-foreground/85">Jardim Monte Alegre</span>
+            <span className="block text-xs text-primary-foreground/85">Jardim Monte Alegre · Setor 06</span>
           </span>
         </div>
       </header>

@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/app",
-    name: "AD Belém Jardim Monte Alegre",
+    name: "AD Belém Jardim Monte Alegre - Setor 06",
     short_name: "AD Belém JMA",
     description: "Mural, recepção, mídia, louvores e projeção da igreja.",
     lang: "pt-BR",

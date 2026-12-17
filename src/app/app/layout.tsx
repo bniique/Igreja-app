@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 
+import { BackButton } from "@/components/app/back-button";
 import { Brasao } from "@/components/app/brand";
 import { UserMenu } from "@/components/app/user-menu";
 
@@ -9,15 +10,24 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
     <div className="bg-marble flex min-h-dvh flex-col">
       <header className="sticky top-0 z-20 bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground shadow-md">
         <div className="mx-auto flex h-16 w-full max-w-2xl items-center justify-between px-4">
-          <Link href="/app" className="flex items-center gap-2.5">
-            <span className="flex size-11 items-center justify-center rounded-full bg-white p-1 shadow-sm">
-              <Brasao size={34} />
-            </span>
-            <span className="leading-tight">
-              <span className="block font-display text-sm font-extrabold tracking-wide">AD BELÉM</span>
-              <span className="block text-xs text-primary-foreground/85">Jardim Monte Alegre</span>
-            </span>
-          </Link>
+          <div className="flex min-w-0 items-center gap-1">
+            <Suspense fallback={null}>
+            <BackButton />
+          </Suspense>
+            <Link href="/app" className="flex items-center gap-2.5">
+              <span className="flex size-11 items-center justify-center rounded-full bg-white p-1 shadow-sm">
+                <Brasao size={34} />
+              </span>
+              <span className="leading-tight">
+                <span className="block font-display text-sm font-extrabold tracking-wide">
+                  AD BELÉM
+                </span>
+                <span className="block text-xs text-primary-foreground/85">
+                  Jardim Monte Alegre · Setor 06
+                </span>
+              </span>
+            </Link>
+          </div>
           <Suspense>
             <UserMenu />
           </Suspense>

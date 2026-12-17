@@ -11,7 +11,7 @@ const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 
 export const metadata: Metadata = {
-  title: { default: "AD Belém Jardim Monte Alegre", template: "%s · AD Belém JMA" },
+  title: { default: "AD Belém Jardim Monte Alegre - Setor 06", template: "%s · AD Belém JMA" },
   description: "Gestão, comunicação e projeção da igreja.",
   applicationName: "AD Belém JMA",
   appleWebApp: { capable: true, title: "AD Belém JMA", statusBarStyle: "default" },
