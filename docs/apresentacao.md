@@ -98,17 +98,24 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - **Se a internet cair**, o controle continua com o que já tinha carregado (fica salvo no computador).
 - A Harpa aparece só com o número do hino (letras dependem de autorização da CPAD).
 
+### 14. Notificações no celular
+- Na tela inicial: **"Ativar notificações"** (no iPhone, depois de instalar o app na Tela de Início). Chegam mesmo com o app fechado; tocar abre a tela certa.
+- **Mídia:** novo pedido (festividade/evento, marcando urgência), novo aviso para postar, novo agendamento, **choque de datas** na agenda, líder aprovou ou pediu ajustes na arte.
+- **Líder:** pedido entrou em produção, **arte pronta para aprovar**, pedido entregue; solicitação aprovada/recusada/concluída e respostas.
+- **Administrativo:** nova mensagem no Fale com a Secretaria, nova solicitação, novo convertido.
+- **Membro:** a Secretaria respondeu.
+- Quem faz a ação não recebe o próprio aviso. O admin do app configura uma vez (chave guardada só na Vercel).
+
 ## Em construção
 - Bíblia e Harpa com letra no telão (dependem de licença dos textos)
 - Aba da EBD
-- Notificações no celular
 
 ## Roteiro sugerido para o vídeo (≈ 5 min)
 1. **Abertura (20s)** — "Um app da nossa igreja, no celular de cada membro." Mostrar o ícone instalado na tela do celular.
 2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → Programação (calendário) → tocar num dia → Galeria (Behance) → Fale com a Secretaria → abrir João 3:16 na Bíblia e um hino da Harpa.
 3. **Recepção + Púlpito (60s)** — cadastrar uma família → no celular do púlpito ela aparece ao vivo, junto dos avisos para ler → "Marcar como apresentado" → QR Code.
-4. **Líder (60s)** — marcar um evento reservado na Programação → pedir uma festividade para a mídia (aviso de urgência) → enviar 2 louvores → mandar a lista no WhatsApp.
+4. **Líder (60s)** — marcar um evento reservado na Programação → pedir uma festividade para a mídia (aviso de urgência; o celular da mídia apita) → enviar 2 louvores → mandar a lista no WhatsApp.
 5. **Mídia (60s)** — o pedido aparece no quadro → envia prévia → líder aprova → "Publicar no mural" já preenchido, marcando "também no púlpito" → vê um choque de datas.
 6. **Administrativo e Pastor (45s)** — responde uma mensagem da secretaria → aprova uma solicitação → cadastra um novo convertido e chama no WhatsApp → acesso Pastor vê tudo.
 7. **Projeção (45s)** — no computador: abrir o controle e o telão → passar um louvor enviado pelos Jovens → "Exibir boas-vindas" com a família cadastrada na porta → tela preta.
-8. **Fechamento (20s)** — o que vem a seguir (Bíblia e Harpa no telão, aba da EBD, notificações).
+8. **Fechamento (20s)** — o que vem a seguir (Bíblia e Harpa no telão, aba da EBD).

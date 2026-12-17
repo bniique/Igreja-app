@@ -64,6 +64,7 @@ export const ROUTE_ROLES: readonly { prefix: string; roles: readonly AppRole[] }
     roles: m.roles,
   })),
   { prefix: "/projecao", roles: ["projection"] },
+  { prefix: "/app/admin", roles: ["admin"] },
   { prefix: "/app/agenda", roles: ["leader", "pastor", "media"] },
   { prefix: "/app/solicitacoes", roles: ["leader", "pastor", "office"] },
 ];

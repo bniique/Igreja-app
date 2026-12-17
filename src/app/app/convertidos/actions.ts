@@ -7,6 +7,7 @@ import { canSeeEverything, hasAnyRole, hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { normalizePhone } from "@/lib/converts";
 import { churchToday } from "@/lib/dates";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type ConvertResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
@@ -67,6 +68,14 @@ export async function createConvert(input: ConvertInput): Promise<ConvertResult>
     console.error("Falha ao cadastrar convertido", error);
     return { ok: false, error: `Não foi possível salvar (código: ${error.code}).` };
   }
+  await notify(
+    { roles: ["office"], exclude: me.id },
+    {
+      title: v.decision === "reconciled" ? "Nova reconciliação no culto" : "Novo convertido no culto",
+      body: `${v.fullName}${v.wantsVisit ? " · quer receber visita" : ""}`,
+      url: "/app/convertidos",
+    },
+  );
   refresh();
   return { ok: true };
 }

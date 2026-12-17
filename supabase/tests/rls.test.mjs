@@ -273,6 +273,42 @@ export default async function runRlsTests(db) {
   await anonKo('link inválido não lê avisos', `select * from pulpit_link_announcements($1)`, ['x'], 'LINK_INVALIDO')
   await anonKo('anon não chama pulpit_announcements', `select * from pulpit_announcements(current_date)`)
 
+
+  // Notificações (Web Push)
+  {
+    const { createHash } = await import('node:crypto')
+    const tok = 'push:segredo-de-teste'
+    const hash = createHash('sha256').update(tok).digest('hex')
+    const pk = 'B' + 'a'.repeat(86)
+    await ko('líder não configura notificações', 'leader', `select push_setup('${pk}', '${hash}')`)
+    await ok('admin configura notificações', 'admin', `select push_setup('${pk}', '${hash}')`)
+    await ko('ninguém lê push_config direto', 'admin', `select * from push_config`)
+    const pub = await as('member', `select push_public_key() as k`)
+    if (pub.rows[0].k === pk) pass++; else { fail++; console.log('✗ chave pública', pub.rows) }
+    await anonKo('anon não pega a chave pública', `select push_public_key()`)
+    await ok('membro ativa notificações', 'member', `select push_subscribe('https://push.exemplo/m1', '${'p'.repeat(40)}', '${'a'.repeat(16)}', 'iPhone')`)
+    await ok('mídia ativa notificações', 'media2', `select push_subscribe('https://push.exemplo/x1', '${'p'.repeat(40)}', '${'a'.repeat(16)}')`)
+    await ko('não grava inscrição direto', 'member', `insert into push_subscriptions(endpoint,p256dh,auth) values ('https://push.exemplo/z', '${'p'.repeat(40)}', '${'a'.repeat(16)}')`)
+    const own = await as('member', `select endpoint from push_subscriptions`)
+    if (own.rows.length === 1 && own.rows[0].endpoint === 'https://push.exemplo/m1') pass++; else { fail++; console.log('✗ dono vê só as suas', own.rows) }
+    const other = await as('office', `select endpoint from push_subscriptions`)
+    if (other.rows.length === 0) pass++; else { fail++; console.log('✗ outro não vê inscrições', other.rows) }
+    await ko('token errado não lista aparelhos', 'leader', `select * from push_targets('errado', '{media}', '{}')`)
+    const tg = await ok('servidor lista aparelhos da mídia', 'leader', `select * from push_targets('${tok}', '{media}', '{}')`)
+    if (tg && tg.rows.length === 1 && tg.rows[0].endpoint === 'https://push.exemplo/x1') pass++; else { fail++; console.log('✗ alvos da mídia', tg && tg.rows) }
+    const tu = await ok('servidor lista aparelhos de um usuário', 'media2', `select * from push_targets('${tok}', '{}', '{${U.member}}', '${U.media2}')`)
+    if (tu && tu.rows.length === 1) pass++; else { fail++; console.log('✗ alvo por usuário', tu && tu.rows) }
+    const ce = await ok('líder marca evento reservado', 'leader2', `insert into calendar_events(title,department,event_date,shift,visibility,visible_to) values ('Reservado','x',${d(33)},'noite','departments','{x}') returning id`)
+    const mine = await ok('líder marca evento no mesmo turno', 'leader', `insert into calendar_events(title,department,event_date,shift) values ('Ensaio','y',${d(33)},'noite') returning id`)
+    const cc = await as('leader', `select calendar_clash_count('${mine.rows[0].id}') as n`)
+    if (cc.rows[0].n === 1) pass++; else { fail++; console.log('✗ conta choque com evento reservado', cc.rows) }
+    await ko('outro líder não consulta choque de evento alheio', 'leader', `select calendar_clash_count('${ce.rows[0].id}')`)
+    await ok('servidor esquece aparelho', 'leader', `select push_forget('${tok}', 'https://push.exemplo/x1')`)
+    await ok('trocar a chave limpa aparelhos', 'admin', `select push_setup('${'C' + 'b'.repeat(86)}', '${hash}')`)
+    const left = await as('member', `select count(*)::int as n from push_subscriptions`)
+    if (left.rows[0].n === 0) pass++; else { fail++; console.log('✗ limpeza ao trocar chave', left.rows) }
+  }
+
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)
 }

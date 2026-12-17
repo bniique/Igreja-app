@@ -21,6 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { PushToggle } from "@/components/pwa/push-toggle";
 import { Badge } from "@/components/ui/badge";
 import { conflictsFor } from "@/lib/agenda";
 import { APP_MODULES, canSeeEverything, hasAnyRole, ROLE_LABELS } from "@/lib/auth/roles";
@@ -110,6 +111,8 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
           {profile.department && <Badge variant="outline">{profile.department}</Badge>}
         </div>
       </section>
+
+      <PushToggle />
 
       {params.acesso === "negado" && (
         <p role="alert" className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">

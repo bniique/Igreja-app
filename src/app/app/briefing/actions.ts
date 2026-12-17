@@ -8,6 +8,8 @@ import { hasAnyRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { churchToday } from "@/lib/dates";
 import { addDays } from "@/lib/services";
+import { getDepartment } from "@/lib/departments";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 import type { MediaFormat } from "@/types/database";
 
@@ -60,6 +62,14 @@ export async function createBriefing(input: BriefingInput): Promise<BriefingResu
     console.error("Falha ao enviar briefing", error);
     return { ok: false, error: `Não foi possível enviar (código: ${error.code}).` };
   }
+  await notify(
+    { roles: ["media"], exclude: me.id },
+    {
+      title: `${isUrgent ? "Urgente: " : ""}novo pedido de ${v.kind === "festividade" ? "festividade" : "evento"}`,
+      body: `${v.eventName} · ${getDepartment(v.department)?.name ?? v.department}`,
+      url: "/app/midia",
+    },
+  );
   refresh();
   return { ok: true };
 }
@@ -88,6 +98,15 @@ export async function reviewPreview(id: string, approved: boolean, feedback: str
     console.error("Falha ao revisar prévia", error);
     return { ok: false, error: "Não foi possível enviar sua resposta. Atualize a página e tente de novo." };
   }
+  const { data: row } = await supabase.from("media_requests").select("event_name, requester_id").eq("id", id).maybeSingle();
+  await notify(
+    { roles: ["media"], exclude: row?.requester_id },
+    {
+      title: approved ? "Arte aprovada pelo líder" : "Líder pediu ajustes na arte",
+      body: `${row?.event_name ?? "Pedido"}${!approved && text ? `: ${text.slice(0, 120)}` : ""}`,
+      url: "/app/midia",
+    },
+  );
   refresh();
   return { ok: true };
 }

@@ -7,6 +7,7 @@ import { hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { normalizePhone } from "@/lib/converts";
 import { SECRETARY_TOPICS } from "@/lib/secretary";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type SecretariaResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
@@ -56,6 +57,10 @@ export async function sendSecretaryMessage(input: SecretariaInput): Promise<Secr
   const profileUpdate: { phone: string; full_name?: string } = { phone: p.data.phone };
   if (!me.full_name.trim()) profileUpdate.full_name = p.data.fullName;
   await supabase.from("profiles").update(profileUpdate).eq("id", me.id);
+  await notify(
+    { roles: ["office"], exclude: me.id },
+    { title: `Fale com a Secretaria: ${p.data.topic}`, body: `${p.data.fullName} mandou uma mensagem. Toque para ler.`, url: "/app/secretaria" },
+  );
   refresh();
   return { ok: true };
 }
@@ -82,8 +87,15 @@ export async function replySecretaryMessage(id: string, reply: string, status: s
       replied_at: p.data.reply ? new Date().toISOString() : null,
     })
     .eq("id", p.data.id)
-    .select("id");
+    .select("id, requester_id, topic");
   if (error || !data?.length) return { ok: false, error: "Não foi possível salvar." };
+  if (p.data.status === "answered" && p.data.reply) {
+    const row = data[0] as { requester_id: string | null; topic: string };
+    await notify(
+      { users: [row.requester_id], exclude: me.id },
+      { title: "A Secretaria respondeu", body: `${row.topic}: ${p.data.reply.slice(0, 120)}`, url: "/app/secretaria" },
+    );
+  }
   refresh();
   return { ok: true };
 }

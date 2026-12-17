@@ -231,8 +231,13 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - `/app/midia/fundos` (mídia): upload ao bucket `backgrounds` (imagem reduzida a 1920px; vídeo MP4/WebM até 30 MB), categoria, escurecimento, padrão (um por categoria), ativar/desativar, excluir (apaga o arquivo).
 - Falta: Bíblia/Harpa com texto (licença), seletor PT/ES/Bilíngue (só faz sentido com esses textos).
 
+### Notificações no celular (Web Push)
+- Migration `20261216000022_notificacoes.sql` (bundle `supabase/fase3q_notificacoes.sql`): `push_subscriptions` (dono lê/apaga; grava só via RPC `push_subscribe`), `push_config` (sem policies: chave pública + hash do token de envio), RPCs `push_public_key`, `push_setup` (admin; trocar a chave apaga as inscrições), `push_token_ok`, `push_targets(token, roles, users, exclude)` (roles exatas, sem expandir admin), `push_forget`, `calendar_clash_count(event)` (só o número de choques, para o líder não ver eventos reservados).
+- **Chave privada VAPID só na Vercel** (`VAPID_PRIVATE_KEY`), gerada no navegador do admin em `/app/admin/notificacoes` (link em Membros e Acessos). Token de envio = sha256("push:" + chave privada); o banco guarda sha256(token). Sem a variável, `notify()` não faz nada.
+- `src/lib/push/server.ts` → `notify({ roles?, users?, exclude? }, { title, body, url })` roda em `after()` (não atrasa a resposta); 404/410 apaga o aparelho. Ações do cliente em `src/lib/push/actions.ts`; botão `src/components/pwa/push-toggle.tsx` na home; `public/sw.js` (v3) trata `push` e `notificationclick`.
+- Disparos: briefing (novo → mídia; revisão do líder → mídia; mudança de etapa → quem pediu), aviso pedido → mídia, agendamento → mídia, choque de agenda → mídia, Secretaria (nova → office, sem o texto na tela bloqueada; resposta → quem mandou), solicitações (nova/comentário → office; status/comentário → quem pediu), convertido → office.
+
 ### Pendências combinadas com o usuário
-- Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
 - **Integração com o Holyrics** (a igreja já usa): proposta = controle do app comanda o Holyrics pela API dele na internet (`https://api.holyrics.com.br/send/{action}`, headers `api_key` + `token`; ações `SearchLyrics`/`ShowLyrics` para a Harpa da biblioteca deles, `ShowVerse` com `references` e `version`, `ShowQuickPresentation` para boas-vindas/avisos/louvores; não exigem Holyrics Plan). Chaves seriam salvas numa tela do app, nunca no chat. **Aguardando o usuário falar com sonoplastia/projeção**: formato do título da Harpa no Holyrics, versão da Bíblia, e se tudo vai pelo Holyrics.
 - Integração com o Muse (agente da Meta): avaliar depois que os banners estiverem prontos.

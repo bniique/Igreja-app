@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 import type { MediaRequestStatus } from "@/types/database";
 
@@ -23,13 +24,25 @@ function refresh() {
   revalidatePath("/app/briefing");
 }
 
+const STATUS_MESSAGES: Partial<Record<MediaRequestStatus, string>> = {
+  in_progress: "Seu pedido entrou em produção",
+  approval: "Sua arte está pronta para aprovar",
+  delivered: "Seu pedido foi entregue",
+};
+
 async function update(id: string, values: Record<string, unknown>): Promise<MidiaResult> {
   const supabase = await mediaClient(id);
   if (!supabase) return { ok: false, error: "Somente a equipe de mídia." };
-  const { data, error } = await supabase.from("media_requests").update(values).eq("id", id).select("id");
+  const { data, error } = await supabase.from("media_requests").update(values).eq("id", id).select("id, event_name, requester_id");
   if (error || !data?.length) {
     if (error) console.error("Falha ao atualizar briefing", error);
     return { ok: false, error: `Não foi possível salvar${error ? ` (código: ${error.code})` : ""}.` };
+  }
+  // avisa quem pediu quando o pedido muda de etapa
+  const title = STATUS_MESSAGES[values.status as MediaRequestStatus];
+  if (title) {
+    const row = data[0] as { event_name: string; requester_id: string };
+    await notify({ users: [row.requester_id] }, { title, body: row.event_name, url: "/app/briefing" });
   }
   refresh();
   return { ok: true };

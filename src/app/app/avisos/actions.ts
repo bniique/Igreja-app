@@ -7,6 +7,7 @@ import { postersPublicPrefix } from "@/app/app/mural/schema";
 import { hasAnyRole, hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { removePosterIfUnused } from "@/lib/posters";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type AvisoResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
@@ -73,6 +74,7 @@ export async function createMuralRequest(input: AvisoInput): Promise<AvisoResult
     console.error("Falha ao pedir aviso", error);
     return { ok: false, error: `Não foi possível enviar (código: ${error.code}).` };
   }
+  await notify({ roles: ["media"], exclude: me.id }, { title: "Novo aviso para postar", body: p.data.title, url: "/app/midia/avisos" });
   refresh();
   return { ok: true };
 }

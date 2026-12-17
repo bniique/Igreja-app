@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Link from "next/link";
+import { Bell } from "lucide-react";
 
 import { requireProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -35,6 +37,9 @@ export default function UsuariosPage() {
         <p className="text-sm text-muted-foreground">
           Todos entram como membro. Toque em uma pessoa para liberar acessos especiais.
         </p>
+        <Link href="/app/admin/notificacoes" className="mt-2 inline-flex items-center gap-1.5 text-sm text-primary underline">
+          <Bell className="size-4" aria-hidden /> Configurar notificações no celular
+        </Link>
       </div>
       <Suspense
         fallback={

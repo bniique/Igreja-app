@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type BookingResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
@@ -54,6 +55,18 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
     if (error.code === "23514") return { ok: false, error: "Esse horário não está mais disponível. Escolha outro." };
     return { ok: false, error: `Não foi possível agendar (código: ${error.code}).` };
   }
+  const when = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(v.startsAt));
+  await notify(
+    { roles: ["media"], exclude: me.id },
+    { title: "Novo agendamento com a mídia", body: `${when} · ${v.purpose.slice(0, 100)}`, url: "/app/midia/agendamentos" },
+  );
   refresh();
   return { ok: true };
 }

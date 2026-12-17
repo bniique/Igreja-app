@@ -6,6 +6,7 @@ import { z } from "zod";
 import { REQUEST_CATEGORIES } from "@/lib/admin-requests";
 import { hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
+import { notify } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type SolicitacaoResult = { ok: true } | { ok: false; error: string; fieldErrors?: Record<string, string> };
@@ -54,6 +55,10 @@ export async function createRequest(input: RequestInput): Promise<SolicitacaoRes
     console.error("Falha ao abrir solicitação", error);
     return { ok: false, error: `Não foi possível enviar (código: ${error.code}).` };
   }
+  await notify(
+    { roles: ["office"], exclude: me.id },
+    { title: `Nova solicitação: ${p.data.category}`, body: p.data.title, url: "/app/secretaria?aba=solicitacoes" },
+  );
   refresh();
   return { ok: true };
 }
@@ -70,8 +75,20 @@ export async function setRequestStatus(id: string, status: string, note: string)
   const text = note.trim().slice(0, 1000) || null;
   if (st.data === "rejected" && !text) return { ok: false, error: "Explique o motivo da recusa." };
   const supabase = await createClient();
-  const { data, error } = await supabase.from("admin_requests").update({ status: st.data, admin_notes: text }).eq("id", id).select("id");
+  const { data, error } = await supabase
+    .from("admin_requests")
+    .update({ status: st.data, admin_notes: text })
+    .eq("id", id)
+    .select("id, requester_id, title");
   if (error || !data?.length) return { ok: false, error: `Não foi possível salvar${error ? ` (código: ${error.code})` : ""}.` };
+  const titles = { approved: "Solicitação aprovada", rejected: "Solicitação recusada", completed: "Solicitação concluída" } as const;
+  if (st.data !== "pending") {
+    const row = data[0] as { requester_id: string; title: string };
+    await notify(
+      { users: [row.requester_id], exclude: me.id },
+      { title: titles[st.data], body: `${row.title}${text ? `: ${text.slice(0, 100)}` : ""}`, url: "/app/secretaria?aba=solicitacoes" },
+    );
+  }
   refresh();
   return { ok: true };
 }
@@ -84,6 +101,16 @@ export async function addComment(id: string, note: string): Promise<SolicitacaoR
   const supabase = await createClient();
   const { error } = await supabase.from("admin_request_notes").insert({ request_id: id, note: text.slice(0, 1000), author_id: me.id });
   if (error) return { ok: false, error: "Não foi possível enviar a mensagem." };
+  // quem pediu comentou → avisa o administrativo; o administrativo comentou → avisa quem pediu
+  const { data: req } = await supabase.from("admin_requests").select("requester_id, title").eq("id", id).maybeSingle();
+  if (req) {
+    const fromRequester = req.requester_id === me.id;
+    await notify(fromRequester ? { roles: ["office"], exclude: me.id } : { users: [req.requester_id], exclude: me.id }, {
+      title: fromRequester ? "Nova mensagem numa solicitação" : "Resposta na sua solicitação",
+      body: `${req.title}: ${text.slice(0, 100)}`,
+      url: "/app/secretaria?aba=solicitacoes",
+    });
+  }
   refresh();
   return { ok: true };
 }

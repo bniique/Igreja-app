@@ -6,6 +6,9 @@ import { z } from "zod";
 import { hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { churchToday } from "@/lib/dates";
+import { notify } from "@/lib/push/server";
+import { loadOccurrences } from "@/lib/services-data";
+import { SHIFT_LABELS, shiftOfTime } from "@/lib/agenda";
 import { createClient } from "@/lib/supabase/server";
 
 import { eventSchema, type AgendaResult, type EventInput } from "./schema";
@@ -34,6 +37,28 @@ function toRow(v: ReturnType<typeof eventSchema.parse>) {
   };
 }
 
+/** Se o evento bate dia+turno com outro evento ou culto fixo, avisa a mídia (quem cuida dos choques). */
+async function warnClash(supabase: Awaited<ReturnType<typeof createClient>>, id: string, v: ReturnType<typeof eventSchema.parse>, actor: string) {
+  const [{ data: n }, services] = await Promise.all([
+    supabase.rpc("calendar_clash_count", { _event_id: id }),
+    loadOccurrences(v.eventDate, v.eventDate),
+  ]);
+  const fixed = services.ok
+    ? services.occurrences.filter((s) => !s.cancelled && s.date === v.eventDate && shiftOfTime(s.schedule.start_time) === v.shift).length
+    : 0;
+  const total = (typeof n === "number" ? n : 0) + fixed;
+  if (total === 0) return;
+  const [y, m, d] = v.eventDate.split("-");
+  await notify(
+    { roles: ["media"], exclude: actor },
+    {
+      title: "Choque de datas na agenda",
+      body: `${v.title} (${d}/${m}/${y}, ${SHIFT_LABELS[v.shift].toLowerCase()}) bate com ${total} ${total === 1 ? "outro compromisso" : "outros compromissos"}.`,
+      url: "/app/cultos",
+    },
+  );
+}
+
 function refresh() {
   revalidatePath("/app/cultos");
   revalidatePath("/app");
@@ -50,11 +75,16 @@ export async function createEvent(input: EventInput): Promise<AgendaResult> {
   if (p.data.eventDate < churchToday()) return { ok: false, error: "Escolha uma data de hoje em diante.", fieldErrors: { eventDate: "Data já passou." } };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("calendar_events").insert({ ...toRow(p.data), requester_id: me.id, status: "approved" });
+  const { data: created, error } = await supabase
+    .from("calendar_events")
+    .insert({ ...toRow(p.data), requester_id: me.id, status: "approved" })
+    .select("id")
+    .single();
   if (error) {
     console.error("Falha ao pedir data", error);
     return { ok: false, error: `Não foi possível enviar (código: ${error.code}).` };
   }
+  await warnClash(supabase, created.id as string, p.data, me.id);
   refresh();
   return { ok: true };
 }
@@ -82,6 +112,8 @@ export async function updateEvent(id: string, input: EventInput): Promise<Agenda
     if (error) console.error("Falha ao editar evento", error);
     return { ok: false, error: `Não foi possível salvar${error ? ` (código: ${error.code})` : ""}.` };
   }
+  const me = await getCurrentProfile();
+  if (me) await warnClash(supabase, id, p.data, me.id);
   refresh();
   return { ok: true };
 }
