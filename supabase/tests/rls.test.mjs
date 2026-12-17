@@ -327,6 +327,16 @@ export default async function runRlsTests(db) {
     if (rem && rem.rows[0].j.public_key) pass++; else { fail++; console.log('✗ chave pública nos lembretes') }
     const again = await anonOk('rodar de novo não repete', `select push_daily_reminders($1) as j`, [tok])
     if (again && again.rows[0].j.items.length === 0) pass++; else { fail++; console.log('✗ lembretes repetidos', again && JSON.stringify(again.rows[0].j.items)) }
+    // Culto sem departamento: lembrete para os departamentos da lista (desligado enquanto vazia)
+    await db.exec(`insert into service_schedules(name,weekday,start_time) values ('Culto Teste Família', extract(dow from ${d(2)})::int, '18:00');`)
+    await ok('mídia liga lembrete do culto para UMADEB/CREIO', 'media', `update service_schedules set setlist_departments='{umadeb,creio}' where name='Culto Teste Família' returning id`)
+    await ko('lista com departamento inválido', 'media', `update service_schedules set setlist_departments='{"UMA DEB"}' where name='Culto Teste Família' returning id`)
+    await ok('admin põe líder no CREIO', 'admin', `update profiles set departments='{creio}' where id='${U.leader}'`)
+    await ok('líder do CREIO ativa notificações', 'leader', `select push_subscribe('https://push.exemplo/l1', '${'p'.repeat(40)}', '${'a'.repeat(16)}')`)
+    await db.exec(`insert into service_schedules(name,weekday,start_time,setlist_departments) values ('Culto Teste Amanhã', extract(dow from ${d(1)})::int, '18:00', '{creio}');`)
+    const fam = await anonOk('lembrete para departamento da lista', `select push_daily_reminders($1) as j`, [tok])
+    const fl = fam ? fam.rows[0].j.items.filter((i) => i.kind === 'louvores') : []
+    if (fl.length === 1 && fl[0].department === 'creio' && fl[0].targets.length === 1 && fl[0].targets[0].endpoint === 'https://push.exemplo/l1') pass++; else { fail++; console.log('✗ lembrete pela lista do culto', JSON.stringify(fl)) }
     await anonOk('servidor (sem login) esquece aparelho', `select push_forget($1, 'https://push.exemplo/l2')`, [tok])
   }
 
