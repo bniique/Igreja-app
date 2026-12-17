@@ -255,7 +255,7 @@ function NewAccess({
             </span>
             <Title>Novo acesso liberado!</Title>
             <p className="text-sm text-muted-foreground">
-              {name ? `${name}, a` : "A"} administração liberou novas áreas do app para você
+              {name ? `${name}, agora` : "Agora"} você tem novas áreas no app
               {roleNames.length > 0 ? (
                 <>
                   {" "}
