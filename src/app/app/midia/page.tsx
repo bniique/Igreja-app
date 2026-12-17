@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CalendarClock, CalendarCog, Clock, MessageSquarePlus } from "lucide-react";
+import { CalendarClock, CalendarCog, Clock, MessageSquarePlus, MonitorPlay } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { RequestView } from "@/components/briefing/request-card";
@@ -52,6 +52,13 @@ async function Painel() {
           <Button asChild variant="outline">
             <Link href="/app/midia/cultos">
               <CalendarCog /> Cultos fixos
+            </Link>
+          </Button>
+        )}
+        {isMedia && (
+          <Button asChild variant="outline">
+            <Link href="/app/midia/fundos">
+              <MonitorPlay /> Fundos do telão
             </Link>
           </Button>
         )}

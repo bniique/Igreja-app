@@ -222,6 +222,15 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 ### Bíblia e Harpa (todos)
 - Sem texto hospedado (ARC © SBB, RVR1960 © SBU, Harpa © CPAD). `/app/biblia`: livro → capítulo → versículo opcional → link `bible.com/bible/<id>/<USFM>.<cap>[.<vers>].<sigla>` (ARC=212, RVR1960=149, conferidos; contagem de versículos por capítulo — só números — em `src/lib/bible.ts`), que abre o app YouVersion. `/app/harpa`: número 1–640 + link do app gratuito "Harpa Cristã Com Áudios" (iOS id924734245, escolhido pelo usuário; os apps da CPAD cobram para ver os hinos) / busca na Play Store (Android) em `src/lib/harpa.ts`. Não importar letras da Harpa de sites da internet: só com autorização por escrito da CPAD. A projeção (seção 5) continua precisando dos textos licenciados.
 
+### Projeção — Fase 4 (1ª versão)
+- Sem migration nova: usa RLS já existentes (projeção lê `service_setlist`, `songs`, `visitors`, `projection_backgrounds`; RPC `pulpit_announcements`) e as policies de `realtime.messages` para o tópico `projection:%`.
+- Sync em `src/lib/projection/sync.ts`: `BroadcastChannel("projecao")` + canal privado do Realtime `projection:live`; o telão pede o estado ao abrir ("hello") e guarda o último no `localStorage`. Estado = `LiveState` (`types.ts`): `mode` content/background/black, `slide`, `background`, `rev`.
+- `src/components/projecao/stage.tsx`: renderiza o telão (tamanho da letra por unidades `cq*`, fundo imagem/vídeo + escurecimento). Usado em `/projecao/tela` (`tela-client.tsx`) e na prévia do controle.
+- `/projecao/controle` (`controle-client.tsx`): roteiro (louvores, visitantes a cada 15 s, avisos), busca no acervo, texto livre, slides clicáveis, Tela preta/Só fundo/Logo, fundos (padrão da categoria entra sozinho ao mudar o tipo). Atalhos: setas/Espaço/PageDown, B, Esc. Montagem dos slides em `src/lib/projection/slides.ts`.
+- Offline: `src/lib/projection/cache.ts` (Dexie, banco `projecao`): dia (`dia:<data>`), `acervo`, `fundos` e os arquivos dos fundos (blob).
+- `/app/midia/fundos` (mídia): upload ao bucket `backgrounds` (imagem reduzida a 1920px; vídeo MP4/WebM até 30 MB), categoria, escurecimento, padrão (um por categoria), ativar/desativar, excluir (apaga o arquivo).
+- Falta: Bíblia/Harpa com texto (licença), seletor PT/ES/Bilíngue (só faz sentido com esses textos).
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.

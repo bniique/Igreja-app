@@ -14,7 +14,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 | **Recepção** | Cadastra visitantes na porta em menos de 15 segundos (vão ao vivo para o púlpito). Gera QR Code para o púlpito. Cadastra novos convertidos no fim do culto. |
 | **Líder de departamento** | Marca eventos na programação (públicos ou reservados ao departamento). Faz **pedidos para a mídia** (festividade, evento ou aviso) e agenda horários com a mídia. Faz solicitações administrativas. Envia os louvores do culto. Visão de Púlpito. |
 | **Mídia** | Quadro de produção dos pedidos, horários livres e agendamentos. Publica no mural e manda avisos para o púlpito. Cuida da agenda: alerta de choque de datas, altera/exclui eventos, mantém os cultos fixos e troca banners. |
-| **Projeção** | Opera o telão (em construção). |
+| **Projeção** | Opera o telão no computador: louvores do culto, boas-vindas aos visitantes, avisos, texto livre, logo, tela preta. |
 | **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados, visitantes, avisos do púlpito, o quadro da mídia, mensagens e solicitações. Não altera nada. |
 | **Administrativo da igreja** | Secretaria: responde o "Fale com a Secretaria" e as solicitações dos líderes, faz pedidos para a mídia, cadastra e acompanha os novos convertidos. |
 | **Admin do app** | Dá os acessos às pessoas (Membros e Acessos). Cada pedido vai direto para quem cuida dele: administrativo, mídia… o admin não precisa autorizar nada. |
@@ -90,8 +90,16 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - **Harpa Cristã:** digita o número do hino (1 a 640), o número é copiado e abre o app da Harpa (é só colar na busca) (iPhone: app gratuito "Harpa Cristã Com Áudios"; Android: busca na Play Store).
 - O app da igreja não guarda os textos: a Bíblia ARC e a Harpa têm direitos autorais (SBB e CPAD), por isso usamos os apps deles.
 
+### 13. Projeção no telão (computador)
+- Duas telas: o **controle** (operador) e o **telão** (abre numa janela no projetor/TV ou no OBS; duplo clique = tela cheia).
+- **Roteiro do culto chega sozinho:** os louvores que os departamentos enviaram (com a letra em slides), os **visitantes** que a recepção cadastrou (botão **"Exibir boas-vindas"**, com nome e igreja) e os avisos marcados para o púlpito.
+- Busca no **acervo de letras**, **texto livre** (ex.: versículo do pregador), **logo da igreja**, **Tela preta** e **Só fundo**. Atalhos de teclado: setas/Espaço passam o slide.
+- **Fundos do telão:** a mídia cadastra imagens ou vídeos curtos por categoria, ajusta o escurecimento e escolhe o padrão de cada uma.
+- **Se a internet cair**, o controle continua com o que já tinha carregado (fica salvo no computador).
+- A Harpa aparece só com o número do hino (letras dependem de autorização da CPAD).
+
 ## Em construção
-- Projeção no telão (Bíblia ARC + espanhol, Harpa bilíngue, boas-vindas aos visitantes)
+- Bíblia e Harpa com letra no telão (dependem de licença dos textos)
 - Aba da EBD
 - Notificações no celular
 
@@ -102,4 +110,5 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 4. **Líder (60s)** — marcar um evento reservado na Programação → pedir uma festividade para a mídia (aviso de urgência) → enviar 2 louvores → mandar a lista no WhatsApp.
 5. **Mídia (60s)** — o pedido aparece no quadro → envia prévia → líder aprova → "Publicar no mural" já preenchido, marcando "também no púlpito" → vê um choque de datas.
 6. **Administrativo e Pastor (45s)** — responde uma mensagem da secretaria → aprova uma solicitação → cadastra um novo convertido e chama no WhatsApp → acesso Pastor vê tudo.
-7. **Fechamento (20s)** — o que vem a seguir (projeção no telão com Bíblia e Harpa, aba da EBD, notificações).
+7. **Projeção (45s)** — no computador: abrir o controle e o telão → passar um louvor enviado pelos Jovens → "Exibir boas-vindas" com a família cadastrada na porta → tela preta.
+8. **Fechamento (20s)** — o que vem a seguir (Bíblia e Harpa no telão, aba da EBD, notificações).
