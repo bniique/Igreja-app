@@ -65,3 +65,15 @@ export async function setupPush(input: z.input<typeof setupSchema>): Promise<Pus
   if (error) return { ok: false, error: "Não foi possível salvar. O SQL das notificações já foi rodado?" };
   return { ok: true };
 }
+
+/** Manda uma notificação de teste só para quem tocou no botão. */
+export async function sendTestPush(): Promise<PushResult> {
+  const me = await getCurrentProfile();
+  if (!me) return { ok: false, error: "Faça login." };
+  const { notify } = await import("./server");
+  await notify(
+    { users: [me.id] },
+    { title: "Teste da AD Belém 06", body: "As notificações estão chegando neste celular. 🙌", url: "/app", tag: "teste" },
+  );
+  return { ok: true };
+}

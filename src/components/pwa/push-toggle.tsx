@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { Bell, BellOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { getPushPublicKey, removePushSubscription, savePushSubscription } from "@/lib/push/actions";
+import { getPushPublicKey, removePushSubscription, savePushSubscription, sendTestPush } from "@/lib/push/actions";
 
 type State = "carregando" | "sem-suporte" | "instalar" | "nao-configurado" | "bloqueado" | "desligado" | "ligado";
 
@@ -31,6 +31,7 @@ async function registration() {
 export function PushToggle() {
   const [state, setState] = useState<State>("carregando");
   const [error, setError] = useState<string | null>(null);
+  const [tested, setTested] = useState(false);
   const [pending, start] = useTransition();
 
   useEffect(() => {
@@ -106,8 +107,22 @@ export function PushToggle() {
 
   if (state === "ligado") {
     return (
-      <p className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+      <p className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Bell className="size-3.5" aria-hidden /> Notificações ativadas neste celular ·{" "}
+        <button
+          type="button"
+          disabled={pending}
+          className="underline"
+          onClick={() =>
+            start(async () => {
+              await sendTestPush();
+              setTested(true);
+            })
+          }
+        >
+          {tested ? "teste enviado" : "enviar teste"}
+        </button>
+        {" · "}
         <button type="button" onClick={disable} disabled={pending} className="underline">
           desativar
         </button>
