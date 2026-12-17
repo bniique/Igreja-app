@@ -5,6 +5,8 @@ import { useEffect, useState, useTransition } from "react";
 import { getPushPublicKey, savePushSubscription } from "@/lib/push/actions";
 
 export const DISMISS_KEY = "notificacoes-agora-nao";
+/** Avisa os outros lugares da tela (guia e card da home) que as notificações mudaram. */
+const CHANGED_EVENT = "notificacoes-mudou";
 
 export type PushState =
   | "carregando"
@@ -70,10 +72,17 @@ export function usePush() {
       }
       if (alive) setState(next);
     })().catch(() => alive && setState("sem-suporte"));
+    const onChange = (e: Event) => setState((e as CustomEvent<PushState>).detail);
+    window.addEventListener(CHANGED_EVENT, onChange);
     return () => {
       alive = false;
+      window.removeEventListener(CHANGED_EVENT, onChange);
     };
   }, []);
+
+  function update(next: PushState) {
+    window.dispatchEvent(new CustomEvent(CHANGED_EVENT, { detail: next }));
+  }
 
   function enable() {
     setError(null);
@@ -81,11 +90,11 @@ export function usePush() {
       try {
         const permission = await Notification.requestPermission();
         if (permission !== "granted") {
-          setState(permission === "denied" ? "bloqueado" : "desligado");
+          update(permission === "denied" ? "bloqueado" : "desligado");
           return;
         }
         const key = await getPushPublicKey();
-        if (!key) return setState("nao-configurado");
+        if (!key) return update("nao-configurado");
         const reg = await registration();
         await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
@@ -118,7 +127,7 @@ export function usePush() {
           setError(r.error);
           return;
         }
-        setState("ligado");
+        update("ligado");
       } catch {
         setError("Não foi possível ativar neste aparelho.");
       }
@@ -127,7 +136,7 @@ export function usePush() {
 
   function dismiss() {
     localStorage.setItem(DISMISS_KEY, "1");
-    setState("ligado");
+    update("ligado");
   }
 
   return { state, error, pending, enable, dismiss };

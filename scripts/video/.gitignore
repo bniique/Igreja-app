@@ -1,0 +1,7 @@
+frames/
+*.mp4
+*.png
+*.jpg
+*.woff2
+state_*.json
+pub.txt

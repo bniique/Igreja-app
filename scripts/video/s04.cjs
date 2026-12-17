@@ -1,0 +1,27 @@
+const { scene, sleep } = require('./lib.cjs'); const { DONE } = require('./common.cjs');
+(async () => {
+  const S = await scene('s04', { who: 'membro', local: DONE });
+  const f = await S.phone('/app/biblia');
+  await S.chip('Bíblia e Harpa');
+  await S.start(); await S.cover(false); await sleep(500);
+  await S.cap('Também dá para abrir a Bíblia direto no versículo, na versão ARC.', 800);
+  await S.tap(f.getByRole('button', { name: 'João', exact: true }), { after: 700 });
+  await S.tap(f.getByRole('button', { name: '3', exact: true }), { after: 700 });
+  await S.tap(f.getByRole('button', { name: '16', exact: true }), { after: 900 });
+  let pop = S.popup();
+  await S.tap(f.getByRole('link', { name: /ARC/ }).first(), { after: 200 });
+  await pop;
+  await S.overlay(`<div class="card" style="text-align:center"><h3 style="justify-content:center">Abre no app da Bíblia</h3><div style="font-size:44px;font-weight:700;margin:10px 0 6px">João 3:16</div><div>Almeida Revista e Corrigida (ARC)</div></div>`);
+  await sleep(3200); await S.overlay(null); await sleep(400);
+  await S.go('/app/harpa');
+  await S.cap('E achar o hino da Harpa Cristã pelo número.', 400);
+  await S.type(f.locator('#hino'), '15', 250);
+  await sleep(1200);
+  pop = S.popup();
+  await S.tap(f.getByRole('link', { name: /Versão iPhone/ }), { after: 200 });
+  await pop;
+  await S.overlay(`<div class="card" style="text-align:center"><h3 style="justify-content:center">Abre o app da Harpa</h3><div style="font-size:44px;font-weight:700;margin:10px 0 6px">Hino nº 15</div><div>O número já vai copiado: é só colar na busca.</div></div>`);
+  await sleep(3500); await S.overlay(null); await sleep(400);
+  await S.cap(''); await S.cover(true); await sleep(700);
+  await S.end();
+})();

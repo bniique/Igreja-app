@@ -1,0 +1,26 @@
+const { scene, sleep } = require('./lib.cjs'); const { DONE, esc } = require('./common.cjs');
+(async () => {
+  const S = await scene('s02', { who: 'membro', local: DONE });
+  const f = await S.phone('/app/mural');
+  await S.chip('Mural e festividades');
+  await S.start(); await S.cover(false); await sleep(700);
+  await S.tap(f.getByRole('tab', { name: /^Cultos/ }));
+  await S.cap('No mural você vê os cultos da semana…', 2200);
+  await S.scrollBy(700, 'p1', 1600);
+  await S.tap(f.getByRole('tab', { name: /^Avisos/ }));
+  await S.cap('…os avisos da igreja…', 2600);
+  await S.tap(f.getByRole('tab', { name: /^Festividades/ }));
+  await S.cap('…e as festividades, com o cartaz oficial.', 2600);
+  await S.scrollBy(500, 'p1', 1800);
+  await S.scrollBy(-500, 'p1', 1200);
+  await S.cap('Com um toque, você manda o convite no WhatsApp, já com o texto pronto.', 1200);
+  const pop = S.popup();
+  await S.tap(f.getByRole('link', { name: /Compartilhar/ }).first(), { after: 200 });
+  const url = await pop;
+  const text = decodeURIComponent(new URL(url).searchParams.get('text') || '');
+  await S.overlay(`<div class="card"><h3>Mensagem pronta para enviar</h3><div class="bubble">${esc(text)}</div></div>`);
+  await sleep(5500);
+  await S.overlay(null); await sleep(600);
+  await S.cap(''); await S.cover(true); await sleep(700);
+  await S.end();
+})();

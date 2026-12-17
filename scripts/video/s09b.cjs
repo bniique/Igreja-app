@@ -1,0 +1,21 @@
+const { scene, sleep } = require('./lib.cjs'); const { DONE } = require('./common.cjs');
+(async () => {
+  const S = await scene('s09b', { who: 'projecao', local: DONE });
+  const sc = 0.8;
+  const c = await S.phone('/projecao/controle', 'p1', 21, 300, sc, 'Computador da projeção', 1280, 800);
+  const t = await S.phone('/projecao/tela', 'p2', 21, 1040, sc, 'Telão', 1280, 720);
+  await S.chip('No culto: o telão');
+  await sleep(2500);
+  await S.start(); await S.cover(false); await sleep(800);
+  await S.cap('No culto, o telão já tem os louvores que os departamentos mandaram…', 600);
+  await S.tap(c.getByRole('button', { name: /Gratidão/ }).first(), { after: 900 });
+  const slides = c.locator('section').nth(1).locator('.grid button');
+  await S.tap(slides.nth(0), { after: 2200 });
+  await S.tap(slides.nth(1), { after: 2200 });
+  await S.cap('…e os visitantes que a recepção cadastrou, para as boas-vindas.', 600);
+  await S.tap(c.getByRole('button', { name: 'Exibir boas-vindas' }), { after: 900 });
+  await S.tap(slides.nth(0), { after: 3000 });
+  await S.cap('Tudo sincronizado, mesmo se a internet cair durante o culto.', 3200);
+  await S.cap(''); await S.cover(true); await sleep(700);
+  await S.end();
+})();

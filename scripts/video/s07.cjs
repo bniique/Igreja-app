@@ -1,0 +1,22 @@
+const { scene, sleep } = require('./lib.cjs'); const { DONE } = require('./common.cjs');
+(async () => {
+  const S = await scene('s07', { who: 'recepcao', local: DONE });
+  const sc = 1.25, top = 285, H = 1130;
+  const a = await S.phone('/app/recepcao', 'p1', 20, top, sc, 'Na porta (recepção)', 390, H);
+  const b = await S.phone('/app/pulpito', 'p2', 20 + 390 * sc + 21 + 30, top, sc, 'No púlpito', 390, H);
+  await sleep(1500); await b.getByText('Visitantes de hoje').first().evaluate(el => el.scrollIntoView({ block: 'start' }));
+  await S.chip('Visitantes');
+  await S.start(); await S.cover(false); await sleep(800);
+  await S.cap('Na porta, a recepção cadastra o visitante em segundos.', 300);
+  await S.type(a.locator('#names'), 'Família Silva', 70);
+  await S.tap(a.getByRole('button', { name: 'Tem congregação' }), { after: 400 });
+  await S.type(a.getByLabel('Nome da congregação'), 'AD Brás', 70);
+  await S.tap(a.getByRole('button', { name: 'Veio sozinho(a)' }), { after: 400 });
+  await S.tap(a.getByRole('button', { name: /Cadastrar visitante/ }), { after: 300 });
+  await S.cap('Na mesma hora, o nome aparece para quem está no púlpito.', 3500);
+  await S.cap('Depois de apresentar, é só marcar.', 500);
+  await S.tap(b.locator('li').filter({ hasText: 'Família Silva' }).getByRole('button', { name: /Marcar como apresentado/ }), { after: 2000, id: 'p2' });
+  await S.cap('E também vai para o telão, para dar as boas-vindas.', 3000);
+  await S.cap(''); await S.cover(true); await sleep(700);
+  await S.end();
+})();

@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(/__v/montserrat.woff2);font-weight:100 900}
+html,body{margin:0;height:100%;overflow:hidden;font-family:M,sans-serif}
+body{background:linear-gradient(160deg,#5b8fd6 0%,#2a4f9a 45%,#16264f 100%);color:#fff}
+.sb{display:flex;justify-content:space-between;padding:16px 30px 0;font-weight:600;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px;padding:46px 26px}
+.i{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px}
+.i b{width:62px;height:62px;border-radius:15px;display:block;opacity:.85}
+.i img{width:62px;height:62px;border-radius:15px;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.dock{position:absolute;left:12px;right:12px;bottom:12px;height:92px;border-radius:30px;background:rgba(255,255,255,.22);display:flex;justify-content:space-around;align-items:center}
+.dock b{width:60px;height:60px;border-radius:15px;display:block;opacity:.85}
+#zoom{position:fixed;inset:0;background:#fff;transform:scale(0);opacity:0;transition:all .45s ease-out}
+#zoom.on{transform:scale(1);opacity:1}
+</style></head><body>
+<div class="sb"><span id="clk">19:30</span><span>●●●</span></div>
+<div class="grid">
+<div class="i"><b style="background:#f2c14e"></b>&nbsp;</div><div class="i"><b style="background:#7ed58f"></b>&nbsp;</div><div class="i"><b style="background:#f28b82"></b>&nbsp;</div><div class="i"><b style="background:#a7c7ff"></b>&nbsp;</div>
+<div class="i"><b style="background:#c58af9"></b>&nbsp;</div><div class="i"><b style="background:#fdcfe8"></b>&nbsp;</div><div class="i" id="app"><img src="/icons/icon-192.png"><span>AD Belém 06</span></div><div class="i"><b style="background:#e6c9a8"></b>&nbsp;</div>
+<div class="i"><b style="background:#aecbfa"></b>&nbsp;</div><div class="i"><b style="background:#ccff90"></b>&nbsp;</div><div class="i"><b style="background:#fbbc04"></b>&nbsp;</div><div class="i"><b style="background:#d7aefb"></b>&nbsp;</div>
+</div>
+<div class="dock"><b style="background:#34a853"></b><b style="background:#4285f4"></b><b style="background:#fbbc04"></b><b style="background:#ea4335"></b></div>
+<div id="zoom"></div>
+</body></html>

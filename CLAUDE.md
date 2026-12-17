@@ -175,6 +175,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - `calendar_events`: `visibility` ('all' | 'departments') + `visible_to text[]`, `start_time`. **Sem aprovação** (migration `..._011_agenda_sem_aprovacao.sql`, bundle `fase3f`): líder marca direto (`status` sempre `approved`); altera/exclui só o que criou (`requester_id`); admin altera/exclui tudo. Leitura: admin/pastor tudo; dono os seus; demais os públicos ou do seu departamento. (`admin_note`/`reviewed_*` ficaram sem uso.)
 - Choques (mesmo dia+turno com outro evento ou culto fixo) não aparecem para o líder: só para admin/pastor em `/app/agenda` (seção "Choques de data") e no selo do card "Agenda dos Departamentos" na home (`conflictsFor` em `src/lib/agenda.ts`). A administração resolve falando com os líderes.
 - Telas: `/app/agenda` (líder: meus eventos; admin/pastor: choques + todos), `/app/agenda/nova`, `/app/agenda/[id]/editar` (admin ou quem criou). Eventos aparecem no calendário `/app/cultos` (bolinha verde).
+- Lista ao vivo de visitantes (`visitors-live.tsx`) chama `supabase.realtime.setAuth()` antes de entrar no canal: sem isso o Realtime entra como anônimo, recusa o filtro por `service_date` e a lista não atualiza sozinha (achado ao gravar o vídeo).
 - Pastor também usa a Visão de Púlpito (pode marcar visitante como apresentado).
 
 ### Briefing da mídia
@@ -247,6 +248,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 ### Primeiro acesso (guia de boas-vindas)
 - `src/components/pwa/welcome-guide.tsx`: tela cheia na home, 3 passos (o que o app faz + acessos extras; instalar conforme iPhone/Android/computador, com `beforeinstallprompt`; notificações). Guardado no aparelho em `boas-vindas-v1`; `OpenGuideButton` ("Como usar o app", no fim da home) reabre pelo evento `abrir-guia`. Lógica de notificação compartilhada com o card da home em `src/components/pwa/use-push.ts` (`usePush`).
 - **Novo acesso liberado:** quem entra como membro e depois recebe role do admin vê, ao abrir a home, uma tela só com as áreas novas (com frase de cada uma em `HINTS`). Os acessos já mostrados ficam no aparelho em `acessos-vistos-v1` (lista de `href`); sem essa chave (aparelho antigo) só grava, sem avisar. Aparelho novo vê o guia completo, já com os acessos.
+- Ativar notificações no guia avisa o card da home (evento `notificacoes-mudou` em `use-push.ts`), que some na hora.
 - Lições de layout no celular (iPhone SE, 320px): filhos de flex precisam de `min-w-0`; área rolável dentro de tela fixa precisa de `min-h-0`; conteúdo largo demais faz o celular "aumentar" a página inteira.
 
 ### Pendências combinadas com o usuário
@@ -258,5 +260,5 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Integração com o Muse (agente da Meta): **parada por decisão do usuário** (não usar por enquanto).
 - Aguardando o usuário: Harpa (autorização da CPAD), conteúdo da EBD, cultos de Doutrina/EBD (se alguém manda louvores).
 - **Dados de exemplo do vídeo:** `supabase/exemplo_video.sql` (4 festividades com cartazes reais em `public/exemplos/`, ids fixos `e0000000-…-00000000000N`, datas nos próximos sábados). **Lembrar o usuário de rodar `supabase/exemplo_video_apagar.sql` antes do lançamento** (e apagar `public/exemplos/` se quiser).
-- **Vídeo de apresentação: será GERADO AQUI pelo Claude** (decisão do usuário), quando ele pedir. Plano: Supabase local + dados de exemplo (incluindo os 4 cartazes de `public/exemplos/`), Playwright com `recordVideo` em 390×844 percorrendo as cenas de `docs/roteiro-video.md`, legendas com as falas do roteiro e montagem final com `ffmpeg` (disponível no ambiente). Sem voz (usuário pode narrar depois). Tudo do app deve ficar documentado no roteiro para isso.
+- **Vídeo de apresentação: versão 1 GERADA em 17/12** (scripts em `scripts/video/`, ver README; ajustes pedidos pelo usuário entram regravando só a cena). Antes, decisão do usuário: gerado aqui pelo Claude. Plano: Supabase local + dados de exemplo (incluindo os 4 cartazes de `public/exemplos/`), Playwright com `recordVideo` em 390×844 percorrendo as cenas de `docs/roteiro-video.md`, legendas com as falas do roteiro e montagem final com `ffmpeg` (disponível no ambiente). Sem voz (usuário pode narrar depois). Tudo do app deve ficar documentado no roteiro para isso.
 - **Manter `docs/apresentacao.md` atualizado** a cada módulo novo (resumo por acesso + roteiro do vídeo para o pastor).

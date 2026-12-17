@@ -44,29 +44,38 @@ export function VisitorsLive({
 
   useEffect(() => {
     const supabase = createClient();
-    const channel = supabase
-      .channel(`visitors:${serviceDate}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "visitors", filter: `service_date=eq.${serviceDate}` },
-        (payload) => upsert(payload.new as Visitor),
-      )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "visitors", filter: `service_date=eq.${serviceDate}` },
-        (payload) => upsert(payload.new as Visitor),
-      )
-      .on("postgres_changes", { event: "DELETE", schema: "public", table: "visitors" }, (payload) => {
-        const id = (payload.old as Partial<Visitor>).id;
-        if (id) setDeleted((prev) => new Set(prev).add(id));
-      })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") setLive("ao-vivo");
-        else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive("offline");
-      });
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+    let alive = true;
+    (async () => {
+      // Entra no canal com o login da pessoa (sem isso o Realtime usa o acesso anônimo,
+      // recusa o filtro por data e a lista não atualiza sozinha).
+      await supabase.realtime.setAuth();
+      if (!alive) return;
+      channel = supabase
+        .channel(`visitors:${serviceDate}`)
+        .on(
+          "postgres_changes",
+          { event: "INSERT", schema: "public", table: "visitors", filter: `service_date=eq.${serviceDate}` },
+          (payload) => upsert(payload.new as Visitor),
+        )
+        .on(
+          "postgres_changes",
+          { event: "UPDATE", schema: "public", table: "visitors", filter: `service_date=eq.${serviceDate}` },
+          (payload) => upsert(payload.new as Visitor),
+        )
+        .on("postgres_changes", { event: "DELETE", schema: "public", table: "visitors" }, (payload) => {
+          const id = (payload.old as Partial<Visitor>).id;
+          if (id) setDeleted((prev) => new Set(prev).add(id));
+        })
+        .subscribe((status) => {
+          if (status === "SUBSCRIBED") setLive("ao-vivo");
+          else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive("offline");
+        });
+    })();
 
     return () => {
-      supabase.removeChannel(channel);
+      alive = false;
+      if (channel) supabase.removeChannel(channel);
     };
   }, [serviceDate]);
 

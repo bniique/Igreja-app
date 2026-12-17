@@ -2,6 +2,7 @@
 
 **Como vai ser feito:** o próprio Claude gera o vídeo, gravando o app automaticamente em tamanho de celular (com os dados de exemplo e os cartazes reais), cena por cena, e juntando tudo com as legendas abaixo. Se quiser narração, você grava a voz por cima depois (as falas estão prontas em cada cena).
 **Duração:** cerca de 4 minutos.
+**Versão 1 gerada em 17/12/2026** (3 min 51 s, vertical 1080×1920, sem voz). Os scripts que gravam estão em `scripts/video/` (passo a passo no README de lá). Ajustes em relação ao roteiro abaixo: a ativação das notificações aparece no guia da cena 1; a cena 5 mostra a tela bloqueada recebendo 3 avisos; a cena 7 mostra os dois celulares lado a lado (porta e púlpito); a cena 9 mostra o computador da projeção e o telão juntos; a cena 10 mostra a tela inicial do pastor antes do fechamento. Nomes de pessoas são fictícios e as letras dos louvores são de exemplo.
 As cenas com coisas que só existem fora do app (ícone na tela do celular, notificação na tela bloqueada, telão no computador) entram como tela ilustrativa com legenda.
 
 ---
