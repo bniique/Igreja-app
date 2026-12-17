@@ -3,7 +3,6 @@ import type { AppRole } from "@/types/database";
 /** Cargos eclesiásticos (só identificação; não alteram permissões). */
 export const CHURCH_TITLES = [
   "Pastor",
-  "Pastora",
   "Evangelista",
   "Missionário(a)",
   "Presbítero",

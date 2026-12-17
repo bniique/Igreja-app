@@ -253,5 +253,5 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Integração com o Muse (agente da Meta): **parada por decisão do usuário** (não usar por enquanto).
 - Aguardando o usuário: Harpa (autorização da CPAD), conteúdo da EBD, cultos de Doutrina/EBD (se alguém manda louvores).
 - **Dados de exemplo do vídeo:** `supabase/exemplo_video.sql` (4 festividades com cartazes reais em `public/exemplos/`, ids fixos `e0000000-…-00000000000N`, datas nos próximos sábados). **Lembrar o usuário de rodar `supabase/exemplo_video_apagar.sql` antes do lançamento** (e apagar `public/exemplos/` se quiser).
-- Vídeo de apresentação: roteiro "o que o app consegue fazer" em `docs/roteiro-video.md` (gravação de tela no celular).
+- **Vídeo de apresentação: será GERADO AQUI pelo Claude** (decisão do usuário), quando ele pedir. Plano: Supabase local + dados de exemplo (incluindo os 4 cartazes de `public/exemplos/`), Playwright com `recordVideo` em 390×844 percorrendo as cenas de `docs/roteiro-video.md`, legendas com as falas do roteiro e montagem final com `ffmpeg` (disponível no ambiente). Sem voz (usuário pode narrar depois). Tudo do app deve ficar documentado no roteiro para isso.
 - **Manter `docs/apresentacao.md` atualizado** a cada módulo novo (resumo por acesso + roteiro do vídeo para o pastor).

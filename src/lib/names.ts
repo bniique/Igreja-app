@@ -1,5 +1,5 @@
 const TITLES =
-  /^(pr|pra|pb|ev|dc|dca|miss|irm|irmã|irmão|pastor|pastora|presbítero|diácono|diaconisa|evangelista|missionária?)\.?$/i;
+  /^(pr|pb|ev|dc|dca|miss|irm|irmã|irmão|pastor|presbítero|diácono|diaconisa|evangelista|missionária?)\.?$/i;
 
 /** Primeiro nome; com título na frente, mantém o título ("Pr. José Silva" → "Pr. José"). */
 export function firstName(full: string | null | undefined) {

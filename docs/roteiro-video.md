@@ -1,8 +1,8 @@
 # Roteiro do vídeo — "O que o app da AD Belém 06 consegue fazer"
 
-**Formato:** gravação da tela do celular (iPhone: Central de Controle → Gravar Tela), com a sua voz por cima.
+**Como vai ser feito:** o próprio Claude gera o vídeo, gravando o app automaticamente em tamanho de celular (com os dados de exemplo e os cartazes reais), cena por cena, e juntando tudo com as legendas abaixo. Se quiser narração, você grava a voz por cima depois (as falas estão prontas em cada cena).
 **Duração:** cerca de 4 minutos.
-**Dica:** grave cada cena separada e junte depois (CapCut ou InShot). Use um celular com o app instalado e notificações ativadas.
+As cenas com coisas que só existem fora do app (ícone na tela do celular, notificação na tela bloqueada, telão no computador) entram como tela ilustrativa com legenda.
 
 ---
 
