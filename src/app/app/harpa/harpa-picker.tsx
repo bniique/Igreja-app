@@ -51,7 +51,7 @@ export function HarpaPicker() {
             ? copied
               ? `Número ${n} copiado! No app da Harpa, toque na busca e cole.`
               : `Ao tocar, o número ${n} é copiado. No app da Harpa, é só colar na busca.`
-            : "Abra o app da Harpa Cristã:"}
+            : "Abra o app da Harpa Cristã (grátis):"}
         </p>
         <a
           href={HARPA_IOS_URL}
@@ -60,7 +60,7 @@ export function HarpaPicker() {
           onClick={copyNumber}
           className={cn(buttonVariants({ size: "lg" }), "h-auto min-h-12 w-full whitespace-normal py-3 text-center")}
         >
-          iPhone — Harpa Cristã Com Áudios (grátis) <ExternalLink aria-hidden />
+          Versão iPhone <ExternalLink aria-hidden />
         </a>
         <a
           href={HARPA_ANDROID_URL}
@@ -69,7 +69,7 @@ export function HarpaPicker() {
           onClick={copyNumber}
           className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 w-full whitespace-normal py-3 text-center")}
         >
-          Android — Play Store <ExternalLink aria-hidden />
+          Versão Android <ExternalLink aria-hidden />
         </a>
       </div>
     </div>
