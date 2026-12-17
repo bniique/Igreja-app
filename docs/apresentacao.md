@@ -99,7 +99,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - A Harpa aparece só com o número do hino (letras dependem de autorização da CPAD).
 
 ### 14. Notificações no celular
-- Na tela inicial: **"Ativar notificações"** (no iPhone, depois de instalar o app na Tela de Início). Chegam mesmo com o app fechado; tocar abre a tela certa.
+- Na tela inicial o app pergunta uma vez: **"Deseja ativar as notificações?"** → **Ativar** ou **Agora não** (no iPhone, depois de instalar o app na Tela de Início). Depois disso não aparece mais nada; para desligar, é pelos ajustes do celular. Chegam mesmo com o app fechado; tocar abre a tela certa.
 - **Mídia:** novo pedido (festividade/evento, marcando urgência), novo aviso para postar, novo agendamento, **choque de datas** na agenda, líder aprovou ou pediu ajustes na arte.
 - **Líder:** pedido entrou em produção, **arte pronta para aprovar**, pedido entregue; solicitação aprovada/recusada/concluída e respostas.
 - **Administrativo:** nova mensagem no Fale com a Secretaria, nova solicitação, novo convertido.

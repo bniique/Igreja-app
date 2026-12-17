@@ -114,7 +114,7 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
         </div>
       </section>
 
-      <PushToggle canTest={profile.roles.includes("admin")} />
+      <PushToggle />
 
       {params.acesso === "negado" && (
         <p role="alert" className="mb-4 rounded-md bg-destructive/10 p-3 text-sm text-destructive">

@@ -1,15 +1,12 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Bell, BellOff } from "lucide-react";
+import { Bell } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  getPushPublicKey,
-  removePushSubscription,
-  savePushSubscription,
-  sendTestPush,
-} from "@/lib/push/actions";
+import { getPushPublicKey, savePushSubscription } from "@/lib/push/actions";
+
+const DISMISS_KEY = "notificacoes-agora-nao";
 
 type State =
   | "carregando"
@@ -48,11 +45,11 @@ async function registration() {
   );
 }
 
-/** Cartão "Receber avisos no celular" (some quando já está ligado, ficando só uma linha discreta). */
-export function PushToggle({ canTest = false }: { canTest?: boolean }) {
+/** Pergunta "Ativar notificações?" uma vez. Depois de ativar (ou de "Agora não"), não mostra mais nada:
+ * para desligar, a pessoa usa os ajustes do celular. */
+export function PushToggle() {
   const [state, setState] = useState<State>("carregando");
   const [error, setError] = useState<string | null>(null);
-  const [tested, setTested] = useState(false);
   const [pending, start] = useTransition();
 
   useEffect(() => {
@@ -63,7 +60,8 @@ export function PushToggle({ canTest = false }: { canTest?: boolean }) {
         "PushManager" in window &&
         "Notification" in window;
       let next: State;
-      if (!supported)
+      if (localStorage.getItem(DISMISS_KEY)) next = "ligado";
+      else if (!supported)
         next = isIos() && !isStandalone() ? "instalar" : "sem-suporte";
       else if (!(await getPushPublicKey())) next = "nao-configurado";
       else if (Notification.permission === "denied") next = "bloqueado";
@@ -130,71 +128,20 @@ export function PushToggle({ canTest = false }: { canTest?: boolean }) {
     });
   }
 
-  function disable() {
-    start(async () => {
-      const reg = await navigator.serviceWorker.getRegistration("/");
-      const sub = await reg?.pushManager.getSubscription();
-      if (sub) {
-        await removePushSubscription(sub.endpoint);
-        await sub.unsubscribe();
-      }
-      setState("desligado");
-    });
+  function dismiss() {
+    localStorage.setItem(DISMISS_KEY, "1");
+    setState("ligado");
   }
 
-  if (
-    state === "carregando" ||
-    state === "sem-suporte" ||
-    state === "nao-configurado"
-  )
-    return null;
-
-  if (state === "ligado") {
-    return (
-      <p className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-        <Bell className="size-3.5" aria-hidden /> Notificações ativadas neste
-        celular ·{" "}
-        {canTest && (
-          <>
-            <button
-              type="button"
-              disabled={pending}
-              className="underline"
-              onClick={() =>
-                start(async () => {
-                  await sendTestPush();
-                  setTested(true);
-                })
-              }
-            >
-              {tested ? "teste enviado" : "enviar teste"}
-            </button>
-            {" · "}
-          </>
-        )}
-        <button
-          type="button"
-          onClick={disable}
-          disabled={pending}
-          className="underline"
-        >
-          desativar
-        </button>
-      </p>
-    );
-  }
+  if (state !== "instalar" && state !== "desligado") return null;
 
   return (
     <div className="mb-4 flex items-start gap-3 rounded-xl bg-white/90 p-3 shadow-sm">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        {state === "bloqueado" ? (
-          <BellOff className="size-5" aria-hidden />
-        ) : (
-          <Bell className="size-5" aria-hidden />
-        )}
+        <Bell className="size-5" aria-hidden />
       </span>
       <div className="flex-1 space-y-2 text-sm">
-        <p className="font-medium">Receber avisos no celular</p>
+        <p className="font-medium">Deseja ativar as notificações?</p>
         {state === "instalar" && (
           <p className="text-xs text-muted-foreground">
             No iPhone, primeiro instale o app: no Safari toque em{" "}
@@ -202,22 +149,28 @@ export function PushToggle({ canTest = false }: { canTest?: boolean }) {
             ícone.
           </p>
         )}
-        {state === "bloqueado" && (
-          <p className="text-xs text-muted-foreground">
-            As notificações estão bloqueadas. Libere nas configurações do
-            celular (Notificações → AD Belém) e volte aqui.
-          </p>
-        )}
         {state === "desligado" && (
           <>
             <p className="text-xs text-muted-foreground">
               Pedidos, respostas e lembretes chegam mesmo com o app fechado.
             </p>
+          </>
+        )}
+        <div className="flex flex-wrap gap-2">
+          {state === "desligado" && (
             <Button size="sm" onClick={enable} disabled={pending}>
               <Bell /> {pending ? "Ativando…" : "Ativar notificações"}
             </Button>
-          </>
-        )}
+          )}
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={dismiss}
+            disabled={pending}
+          >
+            Agora não
+          </Button>
+        </div>
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
     </div>

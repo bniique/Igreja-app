@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Copy, KeyRound, TriangleAlert } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { setupPush } from "@/lib/push/actions";
+import { sendTestPush, setupPush } from "@/lib/push/actions";
 import { PUSH_TOKEN_PREFIX } from "@/lib/push/shared";
 
 function toB64Url(bytes: ArrayBuffer | Uint8Array) {
@@ -32,6 +32,7 @@ export function PushSetup({ hasKey, server }: { hasKey: boolean; server: "sem-ch
   const router = useRouter();
   const [privateKey, setPrivateKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [tested, setTested] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -64,7 +65,25 @@ export function PushSetup({ hasKey, server }: { hasKey: boolean; server: "sem-ch
           <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
         )}
         <div className="text-sm">
-          {working && <p className="font-medium">Notificações funcionando.</p>}
+          {working && (
+            <>
+              <p className="font-medium">Notificações funcionando.</p>
+              <button
+                type="button"
+                disabled={pending}
+                className="mt-1 text-xs text-primary underline"
+                onClick={() =>
+                  start(async () => {
+                    const r = await sendTestPush();
+                    setTested(r.ok ? "Teste enviado para os seus celulares com notificação ativada." : r.error);
+                  })
+                }
+              >
+                Enviar teste para mim
+              </button>
+              {tested && <p className="mt-1 text-xs text-muted-foreground">{tested}</p>}
+            </>
+          )}
           {!hasKey && <p className="font-medium">Ainda não configurado.</p>}
           {hasKey && server === "sem-chave" && (
             <>
