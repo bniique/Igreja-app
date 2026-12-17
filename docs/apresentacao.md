@@ -86,8 +86,8 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - O administrativo acompanha: **Novo → Em acompanhamento → Integrado à igreja** (ou Sem contato), com anotações e **"Chamar no WhatsApp"**.
 
 ### 12. Bíblia e Harpa (todos)
-- **Bíblia:** escolhe o livro e o capítulo e toca em **"Ler em português (ARC)"** ou **"Leer en español (RVR 1960)"**. Abre no app gratuito da Bíblia (YouVersion); sem o app, abre no navegador. Serve para quem está no culto sem Bíblia.
-- **Harpa Cristã:** digita o número do hino (1 a 640) e abre o app da Harpa (iPhone: app oficial da CPAD; Android: busca na Play Store).
+- **Bíblia:** escolhe o livro, o capítulo e, se quiser, o versículo, e toca em **"Ler em português (ARC)"** ou **"Leer en español (RVR 1960)"**. Abre no app gratuito da Bíblia (YouVersion); sem o app, abre no navegador. Serve para quem está no culto sem Bíblia.
+- **Harpa Cristã:** digita o número do hino (1 a 640) e abre o app da Harpa (iPhone: app oficial e gratuito da CPAD; Android: busca na Play Store).
 - O app da igreja não guarda os textos: a Bíblia ARC e a Harpa têm direitos autorais (SBB e CPAD), por isso usamos os apps deles.
 
 ## Em construção
@@ -97,7 +97,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 
 ## Roteiro sugerido para o vídeo (≈ 5 min)
 1. **Abertura (20s)** — "Um app da nossa igreja, no celular de cada membro." Mostrar o ícone instalado na tela do celular.
-2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → Programação (calendário) → tocar num dia → Galeria (Behance) → Fale com a Secretaria → abrir Salmos 23 na Bíblia e um hino da Harpa.
+2. **Membro (60s)** — Mural → aba Cultos → compartilhar banner no WhatsApp → Programação (calendário) → tocar num dia → Galeria (Behance) → Fale com a Secretaria → abrir João 3:16 na Bíblia e um hino da Harpa.
 3. **Recepção + Púlpito (60s)** — cadastrar uma família → no celular do púlpito ela aparece ao vivo, junto dos avisos para ler → "Marcar como apresentado" → QR Code.
 4. **Líder (60s)** — marcar um evento reservado na Programação → pedir uma festividade para a mídia (aviso de urgência) → enviar 2 louvores → mandar a lista no WhatsApp.
 5. **Mídia (60s)** — o pedido aparece no quadro → envia prévia → líder aprova → "Publicar no mural" já preenchido, marcando "também no púlpito" → vê um choque de datas.

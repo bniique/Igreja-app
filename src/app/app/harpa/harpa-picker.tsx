@@ -42,7 +42,7 @@ export function HarpaPicker() {
           rel="noopener noreferrer"
           className={cn(buttonVariants({ size: "lg" }), "w-full")}
         >
-          iPhone — app oficial da CPAD <ExternalLink aria-hidden />
+          iPhone — app oficial da CPAD (grátis) <ExternalLink aria-hidden />
         </a>
         <a
           href={HARPA_ANDROID_URL}

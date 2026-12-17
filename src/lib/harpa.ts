@@ -4,8 +4,8 @@
  */
 export const HARPA_TOTAL = 640;
 
-/** App "Harpa Cristã" publicado pela CPAD na App Store. */
-export const HARPA_IOS_URL = "https://apps.apple.com/br/app/id603994970";
+/** App oficial "Harpa Cristã CPAD" (grátis, lançado em 2026). O antigo, id603994970, é pago. */
+export const HARPA_IOS_URL = "https://apps.apple.com/br/app/id6766529187";
 
-/** No Android não há app da CPAD confirmado: abrimos a busca da Play Store. */
-export const HARPA_ANDROID_URL = "https://play.google.com/store/search?q=Harpa%20Crist%C3%A3&c=apps";
+/** No Android não confirmamos o app da CPAD: abrimos a busca da Play Store por ele. */
+export const HARPA_ANDROID_URL = "https://play.google.com/store/search?q=Harpa%20Crist%C3%A3%20CPAD&c=apps";

@@ -217,7 +217,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - **Fale com a Secretaria** com abas Mensagens | Solicitações (aba só leader/pastor/office; `SolicitacoesContent` exportado de `solicitacoes/page.tsx`, que redireciona). Formulário aparece para todos (antes o admin só via a caixa de entrada — por isso "não dava para digitar").
 
 ### Bíblia e Harpa (todos)
-- Sem texto hospedado (ARC © SBB, RVR1960 © SBU, Harpa © CPAD). `/app/biblia`: livro → capítulo → link `bible.com/bible/<id>/<USFM>.<cap>.<sigla>` (ARC=212, RVR1960=149; `src/lib/bible.ts`), que abre o app YouVersion. `/app/harpa`: número 1–640 + link do app da CPAD (iOS) / busca na Play Store (Android) em `src/lib/harpa.ts`. A projeção (seção 5) continua precisando dos textos licenciados.
+- Sem texto hospedado (ARC © SBB, RVR1960 © SBU, Harpa © CPAD). `/app/biblia`: livro → capítulo → versículo opcional → link `bible.com/bible/<id>/<USFM>.<cap>[.<vers>].<sigla>` (ARC=212, RVR1960=149, conferidos; contagem de versículos por capítulo — só números — em `src/lib/bible.ts`), que abre o app YouVersion. `/app/harpa`: número 1–640 + link do app oficial **gratuito** "Harpa Cristã CPAD" (iOS id6766529187; o antigo id603994970 é pago) / busca na Play Store (Android) em `src/lib/harpa.ts`. Não importar letras da Harpa de sites da internet: só com autorização por escrito da CPAD. A projeção (seção 5) continua precisando dos textos licenciados.
 
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
