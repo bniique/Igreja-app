@@ -22,6 +22,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { firstName } from "@/lib/names";
+import { departmentNames } from "@/lib/departments";
 import { PushToggle } from "@/components/pwa/push-toggle";
 import { Badge } from "@/components/ui/badge";
 import { conflictsFor } from "@/lib/agenda";
@@ -85,6 +87,12 @@ async function newConvertsCount() {
   return count ?? 0;
 }
 
+async function newMediaRequests() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("media_requests").select("id", { count: "exact", head: true }).eq("status", "briefing");
+  return count ?? 0;
+}
+
 async function pendingAdminRequests() {
   const supabase = await createClient();
   const { count } = await supabase.from("admin_requests").select("id", { count: "exact", head: true }).eq("status", "pending");
@@ -94,23 +102,32 @@ async function pendingAdminRequests() {
 async function Modules({ searchParams }: { searchParams: PageProps<"/app">["searchParams"] }) {
   const [profile, params] = await Promise.all([requireProfile(), searchParams]);
   const modules = APP_MODULES.filter((m) => hasAnyRole(profile.roles, m.roles));
-  const clashes = canSeeEverything(profile.roles) || hasAnyRole(profile.roles, ["media"]) ? await agendaClashes() : 0;
-  const openMessages = hasAnyRole(profile.roles, ["office"]) ? await openSecretaryMessages() : 0;
-  const newConverts = hasAnyRole(profile.roles, ["office"]) ? await newConvertsCount() : 0;
-  const pendingAvisos = hasAnyRole(profile.roles, ["media"]) ? await pendingMuralRequests() : 0;
-  const pendingRequests = hasAnyRole(profile.roles, ["office"]) ? await pendingAdminRequests() : 0;
+  const media = hasAnyRole(profile.roles, ["media"]);
+  const office = hasAnyRole(profile.roles, ["office"]);
+  const [clashes, openMessages, newConverts, pendingAvisos, newBriefings, pendingRequests] = await Promise.all([
+    canSeeEverything(profile.roles) || media ? agendaClashes() : 0,
+    office ? openSecretaryMessages() : 0,
+    office ? newConvertsCount() : 0,
+    media ? pendingMuralRequests() : 0,
+    media ? newMediaRequests() : 0,
+    office ? pendingAdminRequests() : 0,
+  ]);
 
   return (
     <>
       <section className="mb-6">
-        <h1 className="font-display text-xl font-extrabold text-primary uppercase">Olá, {profile.full_name.split(" ")[0] || "bem-vindo(a)"}!</h1>
+        <h1 className="font-display text-xl font-extrabold text-primary uppercase">Olá, {firstName(profile.full_name) || "bem-vindo(a)"}!</h1>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {profile.roles.map((role) => (
             <Badge key={role} variant="secondary">
               {ROLE_LABELS[role]}
             </Badge>
           ))}
-          {profile.department && <Badge variant="outline">{profile.department}</Badge>}
+          {departmentNames(profile.departments, profile.department).map((name) => (
+            <Badge key={name} variant="outline">
+              {name}
+            </Badge>
+          ))}
         </div>
       </section>
 
@@ -130,6 +147,8 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
           if (m.href === "/app/secretaria" && pendingRequests > 0)
             badges.push(`${pendingRequests} ${pendingRequests === 1 ? "solicitação" : "solicitações"}`);
           if (m.href === "/app/convertidos" && newConverts > 0) badges.push(`${newConverts} ${newConverts === 1 ? "novo" : "novos"}`);
+          if (m.href === "/app/midia" && newBriefings > 0)
+            badges.push(`${newBriefings} ${newBriefings === 1 ? "pedido novo" : "pedidos novos"}`);
           if (m.href === "/app/midia" && pendingAvisos > 0)
             badges.push(`${pendingAvisos} ${pendingAvisos === 1 ? "aviso p/ postar" : "avisos p/ postar"}`);
           if (m.href === "/app/cultos" && clashes > 0) badges.push(`⚠️ ${clashes} ${clashes === 1 ? "choque" : "choques"}`);

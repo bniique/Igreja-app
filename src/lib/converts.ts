@@ -12,6 +12,14 @@ export const CONVERT_STATUS_LABELS: Record<ConvertStatus, string> = {
   no_contact: "Sem contato",
 };
 
+/** Rótulos curtos para as abas (cabem em 4 colunas no celular). */
+export const CONVERT_STATUS_TABS: Record<ConvertStatus, string> = {
+  new: "Novos",
+  following: "Acompa\u00ADnhando", // hífen invisível: só quebra em tela pequena
+  integrated: "Integrados",
+  no_contact: "Sem contato",
+};
+
 export const CONVERT_STATUS_ORDER: ConvertStatus[] = ["new", "following", "integrated", "no_contact"];
 
 /** Só dígitos; aceita com ou sem 55. */

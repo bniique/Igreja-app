@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ConvertCard, type ConvertView } from "@/components/convertidos/convert-card";
 import { canSeeEverything, hasRole } from "@/lib/auth/roles";
 import { requireProfile } from "@/lib/auth/session";
-import { CONVERT_STATUS_LABELS, CONVERT_STATUS_ORDER } from "@/lib/converts";
+import { CONVERT_STATUS_TABS, CONVERT_STATUS_ORDER } from "@/lib/converts";
 import { churchToday } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -60,12 +60,12 @@ async function Convertidos({ searchParams }: { searchParams: PageProps<"/app/con
             href={`/app/convertidos?status=${s}`}
             scroll={false}
             className={cn(
-              "rounded-xl px-1 py-2 text-center text-[11px] leading-tight font-semibold",
+              "rounded-xl px-0.5 py-2 text-center text-[10px] leading-tight font-semibold",
               tab === s ? "bg-primary text-primary-foreground" : "text-muted-foreground",
             )}
           >
             <span className="block text-lg font-bold">{counts[s]}</span>
-            {CONVERT_STATUS_LABELS[s]}
+            {CONVERT_STATUS_TABS[s]}
           </Link>
         ))}
       </nav>

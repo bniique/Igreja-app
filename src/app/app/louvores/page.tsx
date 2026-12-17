@@ -25,6 +25,16 @@ function shortDate(iso: string) {
   return shortFmt.format(new Date(`${iso}T12:00:00Z`)).replace(".", "");
 }
 
+/** Próximo culto em que algum departamento da pessoa louva (para o líder já cair no culto certo). */
+function myNextService<T extends { schedule: { department: string | null; setlist_departments?: string[] } }>(services: T[], mine: string[]) {
+  if (!mine.length) return undefined;
+  return services.find(
+    (o) =>
+      (o.schedule.department && mine.includes(o.schedule.department)) ||
+      (o.schedule.setlist_departments ?? []).some((d) => mine.includes(d)),
+  );
+}
+
 async function Louvores({ searchParams }: { searchParams: PageProps<"/app/louvores">["searchParams"] }) {
   const [me, params] = await Promise.all([
     requireProfile(["leader", "media", "pastor", "projection"]),
@@ -43,7 +53,7 @@ async function Louvores({ searchParams }: { searchParams: PageProps<"/app/louvor
   const chosen =
     services.find((o) => o.date === dateParam && o.schedule.id === cultoParam) ??
     (dateParam ? services.find((o) => o.date === dateParam) : undefined) ??
-    (dateParam ? undefined : services[0]);
+    (dateParam ? undefined : (myNextService(services, me.departments ?? []) ?? services[0]));
   const serviceDate = chosen?.date ?? dateParam ?? today;
   const scheduleId = chosen?.schedule.id ?? null;
   const serviceLabel = chosen

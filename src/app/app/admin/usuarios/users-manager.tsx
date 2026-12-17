@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CHURCH_TITLES, ROLE_LABELS } from "@/lib/auth/roles";
-import { DEPARTMENTS, getDepartment } from "@/lib/departments";
+import { DEPARTMENTS, departmentNames } from "@/lib/departments";
 import { cn } from "@/lib/utils";
 
 import { updateUserAccess } from "./actions";
@@ -129,12 +129,11 @@ function UserRow({ user, isMe }: { user: AdminUser; isMe: boolean }) {
                 </Badge>
               ))
             )}
-            {(user.departments ?? []).map((slug) => (
-              <Badge key={slug} variant="outline">
-                {getDepartment(slug)?.name ?? slug}
+            {departmentNames(user.departments, user.department).map((name) => (
+              <Badge key={name} variant="outline">
+                {name}
               </Badge>
             ))}
-            {user.department && <Badge variant="outline">{user.department}</Badge>}
           </span>
         </span>
         <ChevronDown

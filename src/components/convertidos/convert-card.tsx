@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CONVERT_STATUS_LABELS, CONVERT_STATUS_ORDER, DECISION_LABELS, formatPhone, whatsappLink } from "@/lib/converts";
 import { cn } from "@/lib/utils";
 import type { ConvertStatus, NewConvert } from "@/types/database";
+import { firstName as getFirstName } from "@/lib/names";
 
 export type ConvertView = NewConvert & { registrar?: { full_name: string } | null };
 
@@ -23,7 +24,7 @@ export function ConvertCard({ convert: c, canEdit }: { convert: ConvertView; can
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
-  const firstName = c.full_name.split(" ")[0];
+  const firstName = getFirstName(c.full_name);
   const greeting = `Olá, ${firstName}! Paz do Senhor! Aqui é da AD Belém Jardim Monte Alegre - Setor 06. Ficamos muito felizes com a sua decisão no culto. Podemos conversar?`;
 
   return (

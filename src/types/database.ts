@@ -231,6 +231,8 @@ export type ServiceSchedule = {
   description: string | null;
   active: boolean;
   sort: number;
+  /** Departamentos que enviam louvores para este culto (lembrete na véspera). */
+  setlist_departments?: string[];
 };
 
 export type ServiceBannerChange = {

@@ -14,15 +14,15 @@ export default function AppLayout({ children }: LayoutProps<"/app">) {
             <Suspense fallback={null}>
             <BackButton />
           </Suspense>
-            <Link href="/app" className="flex items-center gap-2.5">
-              <span className="flex size-11 items-center justify-center rounded-full bg-white p-1 shadow-sm">
+            <Link href="/app" className="flex min-w-0 items-center gap-2.5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-sm">
                 <Brasao size={34} />
               </span>
-              <span className="leading-tight">
+              <span className="min-w-0 overflow-hidden leading-tight whitespace-nowrap">
                 <span className="block font-display text-sm font-extrabold tracking-wide">
                   AD BELÉM 06
                 </span>
-                <span className="block text-xs text-primary-foreground/85">
+                <span className="block truncate text-xs text-primary-foreground/85">
                   Jardim Monte Alegre
                 </span>
               </span>

@@ -12,6 +12,7 @@ import { formatPhone, whatsappLink } from "@/lib/converts";
 import { SECRETARY_STATUS_LABELS } from "@/lib/secretary";
 import { cn } from "@/lib/utils";
 import type { SecretaryMessage } from "@/types/database";
+import { firstName as getFirstName } from "@/lib/names";
 
 export type SecretaryMessageView = SecretaryMessage & { replier?: { full_name: string } | null };
 
@@ -28,7 +29,7 @@ export function MessageCard({ message: m, mode }: { message: SecretaryMessageVie
   const [reply, setReply] = useState(m.reply ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const firstName = m.full_name.split(" ")[0];
+  const firstName = getFirstName(m.full_name);
 
   function save(status: "answered" | "closed" | "open") {
     setError(null);

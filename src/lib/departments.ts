@@ -14,3 +14,12 @@ export const DEPARTMENT_SLUGS = DEPARTMENTS.map((d) => d.slug) as [DepartmentSlu
 export function getDepartment(slug: string | null | undefined) {
   return DEPARTMENTS.find((d) => d.slug === slug) ?? null;
 }
+
+/** Nomes dos departamentos da pessoa (marcados + "outro" em texto livre), sem repetir. */
+export function departmentNames(departments: string[] | null | undefined, other?: string | null) {
+  const names = (departments ?? []).map((d) => getDepartment(d)?.name ?? d);
+  const extra = other?.trim();
+  if (extra && !names.some((n) => n.toLowerCase() === extra.toLowerCase()) && !(departments ?? []).includes(extra.toLowerCase()))
+    names.push(getDepartment(extra.toLowerCase())?.name ?? extra);
+  return names;
+}
