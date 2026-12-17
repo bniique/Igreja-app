@@ -99,7 +99,7 @@ export function EventForm({
     startTransition(async () => {
       const r = initial ? await updateEvent(initial.id, input) : await createEvent(input);
       if (r.ok) {
-        router.push("/app/agenda");
+        router.push("/app/cultos");
         router.refresh();
       } else {
         setFormError(r.error);

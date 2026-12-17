@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { AlertTriangle, Check, ExternalLink, FileUp, RotateCcw, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, Check, ExternalLink, FileUp, Megaphone, RotateCcw, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -107,6 +108,9 @@ export function RequestCard({ request: r, mode }: { request: RequestView; mode: 
     <article className="rounded-2xl border bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-1.5">
         {mode !== "leader" && <Badge variant="secondary">{STATUS_LABELS[r.status]}</Badge>}
+        <Badge variant="outline">{r.kind === "evento" ? "Evento" : "Festividade"}</Badge>
+        {r.publish_on_mural !== false && <Badge variant="outline">Vai pro mural</Badge>}
+        {r.read_on_pulpit && <Badge variant="outline">Ler no púlpito</Badge>}
         {r.is_urgent && (
           <Badge variant="warning" className="gap-1">
             <AlertTriangle /> Urgente
@@ -133,9 +137,10 @@ export function RequestCard({ request: r, mode }: { request: RequestView; mode: 
         {formatLongDate(r.event_date)} · {formatEventTime(r.event_time)}
       </p>
       <dl className="mt-2 space-y-1 text-sm">
-        <div><dt className="inline font-semibold">Tema: </dt><dd className="inline">{r.theme}</dd></div>
-        <div><dt className="inline font-semibold">Versículo: </dt><dd className="inline">{r.verse}</dd></div>
-        <div><dt className="inline font-semibold">Confirmados: </dt><dd className="inline whitespace-pre-line">{r.confirmed_names}</dd></div>
+        {r.location && <div><dt className="inline font-semibold">Local: </dt><dd className="inline">{r.location}</dd></div>}
+        {r.theme && <div><dt className="inline font-semibold">Tema: </dt><dd className="inline">{r.theme}</dd></div>}
+        {r.verse && <div><dt className="inline font-semibold">Versículo: </dt><dd className="inline">{r.verse}</dd></div>}
+        {r.confirmed_names && <div><dt className="inline font-semibold">Confirmados: </dt><dd className="inline whitespace-pre-line">{r.confirmed_names}</dd></div>}
         {r.notes && <div><dt className="inline font-semibold">Observações: </dt><dd className="inline whitespace-pre-line">{r.notes}</dd></div>}
         {r.is_urgent && r.urgency_reason && <div><dt className="inline font-semibold">Por que ficou em cima da hora: </dt><dd className="inline">{r.urgency_reason}</dd></div>}
       </dl>
@@ -230,6 +235,13 @@ export function RequestCard({ request: r, mode }: { request: RequestView; mode: 
                 <Button size="sm" disabled={busy} onClick={() => run(() => deliverRequest(r.id, finalUrl))}>Entregar</Button>
               </div>
             </div>
+          )}
+          {(r.publish_on_mural !== false || r.read_on_pulpit) && (
+            <Button asChild variant="outline" size="sm" className="w-full">
+              <Link href={`/app/mural/novo?briefing=${r.id}`}>
+                <Megaphone /> {r.publish_on_mural !== false ? "Publicar no mural" : "Mandar pro púlpito"}
+              </Link>
+            </Button>
           )}
           <div className="flex gap-2">
             {idx > 0 && (

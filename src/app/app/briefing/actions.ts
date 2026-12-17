@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { LEAD_DAYS } from "@/lib/briefing";
-import { hasRole } from "@/lib/auth/roles";
+import { hasAnyRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { churchToday } from "@/lib/dates";
 import { addDays } from "@/lib/services";
@@ -15,12 +15,13 @@ import { briefingSchema, type BriefingInput, type BriefingResult } from "./schem
 
 function refresh() {
   revalidatePath("/app/briefing");
+  revalidatePath("/app");
   revalidatePath("/app/midia");
 }
 
 export async function createBriefing(input: BriefingInput): Promise<BriefingResult> {
   const me = await getCurrentProfile();
-  if (!me || !hasRole(me.roles, "leader")) return { ok: false, error: "Somente líderes podem enviar briefings." };
+  if (!me || !hasAnyRole(me.roles, ["leader", "office"])) return { ok: false, error: "Somente líderes e o administrativo fazem pedidos à mídia." };
 
   const parsed = briefingSchema.safeParse(input);
   if (!parsed.success) {
@@ -39,8 +40,12 @@ export async function createBriefing(input: BriefingInput): Promise<BriefingResu
 
   const supabase = await createClient();
   const { error } = await supabase.from("media_requests").insert({
+    kind: v.kind,
     department: v.department,
     event_name: v.eventName,
+    location: v.location,
+    publish_on_mural: v.publishOnMural,
+    read_on_pulpit: v.readOnPulpit,
     event_date: v.eventDate,
     event_time: v.eventTime.slice(0, 5),
     theme: v.theme,
@@ -49,7 +54,6 @@ export async function createBriefing(input: BriefingInput): Promise<BriefingResu
     formats: v.formats as MediaFormat[],
     notes: v.notes,
     is_urgent: isUrgent,
-    urgency_reason: isUrgent ? v.urgencyReason : null,
     requester_id: me.id,
   });
   if (error) {

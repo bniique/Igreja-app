@@ -49,6 +49,8 @@ export type Announcement = Timestamps & {
   gallery_url: string | null;
   reels_url: string | null;
   department: string | null;
+  show_on_mural?: boolean;
+  show_on_pulpit?: boolean;
   created_by: string | null;
   updated_at: string;
 };
@@ -59,9 +61,13 @@ export type MediaRequest = Timestamps & {
   event_name: string;
   event_date: string;
   event_time: string;
-  theme: string;
-  verse: string;
-  confirmed_names: string;
+  kind?: "festividade" | "evento";
+  location?: string | null;
+  publish_on_mural?: boolean;
+  read_on_pulpit?: boolean;
+  theme: string | null;
+  verse: string | null;
+  confirmed_names: string | null;
   formats: MediaFormat[];
   notes: string | null;
   is_urgent: boolean;
@@ -250,6 +256,9 @@ export type MuralRequest = {
   status: MuralRequestStatus;
   media_note: string | null;
   announcement_id: string | null;
+  read_on_pulpit?: boolean;
+  show_on_mural?: boolean;
+  department?: string | null;
   requester_id: string;
   handled_by: string | null;
   created_at: string;

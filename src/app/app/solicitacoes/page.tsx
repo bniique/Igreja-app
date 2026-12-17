@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 
 import { AdminRequestCard, type AdminRequestView, type NoteView } from "@/components/solicitacoes/admin-request-card";
 import { canSeeEverything, hasRole } from "@/lib/auth/roles";
@@ -13,7 +13,7 @@ import { StatusTabs } from "./status-tabs";
 
 export const metadata = { title: "Solicitações Administrativas" };
 
-async function Solicitacoes() {
+export async function SolicitacoesContent() {
   const me = await requireProfile(["leader", "pastor", "office"]);
   const isAdmin = hasRole(me.roles, "office");
   const seesAll = canSeeEverything(me.roles) || isAdmin;
@@ -76,13 +76,7 @@ async function Solicitacoes() {
   );
 }
 
+/** Solicitações agora ficam dentro do "Fale com a Secretaria". */
 export default function SolicitacoesPage() {
-  return (
-    <div>
-      <h1 className="mb-3 font-display text-xl font-extrabold text-primary uppercase">Solicitações</h1>
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-white/70" />}>
-        <Solicitacoes />
-      </Suspense>
-    </div>
-  );
+  redirect("/app/secretaria?aba=solicitacoes");
 }

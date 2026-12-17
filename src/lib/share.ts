@@ -1,5 +1,8 @@
 import { formatLongDate } from "@/lib/dates";
 
+/** Portfólio da mídia (fotos e vídeos dos cultos). */
+export const BEHANCE_URL = "https://www.behance.net/mdiamontealegre";
+
 export const CHURCH_HASHTAGS = "#ADBelemJardimMonteAlegre #ADBJardimMonteAlegre";
 
 /** "19:30:00" → "19h30" */

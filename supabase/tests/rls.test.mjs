@@ -247,6 +247,27 @@ export default async function runRlsTests(db) {
   await ko('membro não apaga respondida', 'member', `delete from secretary_messages where id='${sm.rows[0].id}' returning id`)
   await ko('pastor não responde', 'pastor', `update secretary_messages set reply='y' returning id`)
 
+  // Pedidos para a mídia (festividade/evento/aviso) e avisos no púlpito
+  await ok('líder pede evento sem tema', 'leader', `insert into media_requests(kind,department,event_name,event_date,event_time,formats,notes) values ('evento','creio','Passeio',${d(45)},'09:00','{feed_4_5}','Passeio no parque')`)
+  await ko('festividade sem tema', 'leader', `insert into media_requests(kind,department,event_name,event_date,event_time,formats) values ('festividade','creio','Festa',${d(45)},'19:00','{feed_4_5}')`)
+  await ko('evento sem descrição', 'leader', `insert into media_requests(kind,department,event_name,event_date,event_time,formats) values ('evento','creio','X',${d(45)},'19:00','{feed_4_5}')`)
+  await ok('administrativo pede festividade', 'office', `insert into media_requests(department,event_name,event_date,event_time,theme,verse,confirmed_names,formats,read_on_pulpit) values ('Igreja','Aniversário da igreja',${d(50)},'19:00','Tema','Sl 23','Pr. Y','{stories_9_16}',true)`)
+  await ko('pastor não pede à mídia', 'pastor', `insert into media_requests(kind,department,event_name,event_date,event_time,formats,notes) values ('evento','x','X',${d(45)},'09:00','{feed_4_5}','Detalhes')`)
+  await ok('líder pede aviso só para o púlpito', 'leader', `insert into mural_requests(title,details,show_on_mural,read_on_pulpit) values ('Oração','Orem pelo irmão João',false,true)`)
+  await ko('aviso sem destino', 'leader', `insert into mural_requests(title,details,show_on_mural,read_on_pulpit) values ('X','Detalhes aqui',false,false)`)
+  await ok('líder envia imagem do aviso', 'leader', `insert into storage.objects(bucket_id,name) values ('posters','avisos/b.jpg')`)
+  await ok('mídia publica aviso só no púlpito', 'media2', `insert into announcements(title,description,show_on_mural,show_on_pulpit) values ('Oração pelo irmão João','Orem por ele',false,true)`)
+  await ok('mídia publica aviso no púlpito com data', 'media2', `insert into announcements(title,event_date,show_on_pulpit) values ('Santa Ceia especial',current_date+3,true)`)
+  await ok('mídia publica aviso só no mural', 'media2', `insert into announcements(title) values ('Só mural')`)
+  const pann = await as('member', `select title from pulpit_announcements(current_date)`)
+  const titles = pann.rows.map((r) => r.title)
+  if (titles.includes('Oração pelo irmão João') && titles.includes('Santa Ceia especial') && !titles.includes('Só mural')) pass++; else { fail++; console.log('✗ avisos do púlpito', titles) }
+  const lk2 = await ok('recepção cria outro link', 'recep', `insert into pulpit_links default values returning token`)
+  const pla = await anonOk('anon lê avisos pelo link', `select * from pulpit_link_announcements($1)`, [lk2.rows[0].token])
+  if (pla && pla.rows.length >= 2) pass++; else { fail++; console.log('✗ avisos pelo link', pla && pla.rows.length) }
+  await anonKo('link inválido não lê avisos', `select * from pulpit_link_announcements($1)`, ['x'], 'LINK_INVALIDO')
+  await anonKo('anon não chama pulpit_announcements', `select * from pulpit_announcements(current_date)`)
+
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)
 }

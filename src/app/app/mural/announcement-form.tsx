@@ -38,6 +38,12 @@ export type AnnouncementDraft = {
   eventDate: string;
   eventTime: string;
   posterUrl: string | null;
+  kind?: "aviso" | "festividade";
+  theme?: string;
+  singers?: string;
+  department?: string;
+  showOnMural?: boolean;
+  showOnPulpit?: boolean;
 };
 
 /** `draft` + `requestId`: publicar a partir de um pedido de aviso do administrativo. */
@@ -52,18 +58,22 @@ export function AnnouncementForm({
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [kind, setKind] = useState<"aviso" | "festividade">(initial?.is_festivity ? "festividade" : "aviso");
+  const [kind, setKind] = useState<"aviso" | "festividade">(
+    initial ? (initial.is_festivity ? "festividade" : "aviso") : (draft?.kind ?? "aviso"),
+  );
+  const [showOnMural, setShowOnMural] = useState(initial?.show_on_mural ?? draft?.showOnMural ?? true);
+  const [showOnPulpit, setShowOnPulpit] = useState(initial?.show_on_pulpit ?? draft?.showOnPulpit ?? false);
   const [form, setForm] = useState({
     title: initial?.title ?? draft?.title ?? "",
     description: initial?.description ?? draft?.description ?? "",
     eventDate: initial?.event_date ?? draft?.eventDate ?? "",
     eventTime: initial?.event_time?.slice(0, 5) ?? draft?.eventTime ?? "",
-    theme: initial?.theme ?? "",
+    theme: initial?.theme ?? draft?.theme ?? "",
     preacher: initial?.preacher ?? "",
-    singers: initial?.singers ?? "",
+    singers: initial?.singers ?? draft?.singers ?? "",
     galleryUrl: initial?.gallery_url ?? "",
     reelsUrl: initial?.reels_url ?? "",
-    department: initial?.department ?? "",
+    department: initial?.department ?? draft?.department ?? "",
   });
   const [posterUrl, setPosterUrl] = useState<string | null>(initial?.poster_url ?? draft?.posterUrl ?? null);
   const [uploading, setUploading] = useState(false);
@@ -112,7 +122,7 @@ export function AnnouncementForm({
     e.preventDefault();
     setFormError(null);
     startTransition(async () => {
-      const result = await saveAnnouncement(initial?.id ?? null, { ...form, kind, posterUrl: posterUrl ?? "" }, requestId);
+      const result = await saveAnnouncement(initial?.id ?? null, { ...form, kind, posterUrl: posterUrl ?? "", showOnMural, showOnPulpit }, requestId);
       if (result.ok) {
         router.push("/app/mural");
         router.refresh();
@@ -226,6 +236,19 @@ export function AnnouncementForm({
       <Field label="Descrição (opcional)" error={errors.description}>
         <Textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)} placeholder="Detalhes, endereço, o que levar…" />
       </Field>
+
+      <div className="space-y-2">
+        <Label>Onde aparece?</Label>
+        <label className="flex items-center gap-2 rounded-xl border bg-white p-3 text-sm">
+          <input type="checkbox" className="size-4 accent-primary" checked={showOnMural} onChange={(e) => setShowOnMural(e.target.checked)} />
+          No mural do app
+        </label>
+        <label className="flex items-center gap-2 rounded-xl border bg-white p-3 text-sm">
+          <input type="checkbox" className="size-4 accent-primary" checked={showOnPulpit} onChange={(e) => setShowOnPulpit(e.target.checked)} />
+          Enviar pro púlpito (lido no culto)
+        </label>
+        {errors.showOnMural && <p className="text-sm text-destructive">{errors.showOnMural}</p>}
+      </div>
 
       <div className="space-y-4 rounded-xl bg-secondary/60 p-3">
         <p className="text-sm font-semibold">Depois do culto (Galeria)</p>

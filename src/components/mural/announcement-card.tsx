@@ -73,6 +73,7 @@ export function AnnouncementCard({
       <div className="space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           {a.is_festivity ? <Badge className="bg-brand-gold text-foreground">Festividade</Badge> : <Badge variant="secondary">Aviso</Badge>}
+          {a.show_on_pulpit && <Badge variant="outline">{a.show_on_mural === false ? "Só no púlpito" : "Também no púlpito"}</Badge>}
           {dept && (
             <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               {/* eslint-disable-next-line @next/next/no-img-element -- logo local */}

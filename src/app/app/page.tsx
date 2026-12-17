@@ -1,15 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import {
-  CalendarDays,
   ChevronRight,
+  ExternalLink,
   Church,
-  ClipboardList,
   Clapperboard,
   HeartHandshake,
   Images,
   Megaphone,
-  MessageSquarePlus,
   MessagesSquare,
   Mic,
   Monitor,
@@ -27,6 +25,7 @@ import { APP_MODULES, canSeeEverything, hasAnyRole, ROLE_LABELS } from "@/lib/au
 import { requireProfile } from "@/lib/auth/session";
 import { churchToday } from "@/lib/dates";
 import { loadOccurrences } from "@/lib/services-data";
+import { BEHANCE_URL } from "@/lib/share";
 import { createClient } from "@/lib/supabase/server";
 import type { CalendarEvent } from "@/types/database";
 
@@ -42,12 +41,9 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/louvores": Music,
   "/app/briefing": Palette,
   "/app/agendar-midia": Video,
-  "/app/agenda": CalendarDays,
-  "/app/solicitacoes": ClipboardList,
   "/app/midia": Clapperboard,
   "/projecao/controle": Monitor,
   "/app/admin/usuarios": UsersRound,
-  "/app/avisos": MessageSquarePlus,
   "/app/convertidos": HeartHandshake,
 };
 
@@ -120,42 +116,44 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
       <nav aria-label="Módulos" className="grid gap-2">
         {modules.map((m) => {
           const Icon = ICONS[m.href];
-          return (
-            <Link
-              key={m.href}
-              href={m.href}
-              className="flex items-center gap-3 rounded-xl border border-white/70 bg-white/85 p-4 shadow-sm backdrop-blur transition-colors hover:bg-secondary active:bg-secondary"
-            >
+          const badges: string[] = [];
+          if (m.href === "/app/secretaria" && openMessages > 0) badges.push(`${openMessages} ${openMessages === 1 ? "mensagem" : "mensagens"}`);
+          if (m.href === "/app/secretaria" && pendingRequests > 0)
+            badges.push(`${pendingRequests} ${pendingRequests === 1 ? "solicitação" : "solicitações"}`);
+          if (m.href === "/app/convertidos" && newConverts > 0) badges.push(`${newConverts} ${newConverts === 1 ? "novo" : "novos"}`);
+          if (m.href === "/app/midia" && pendingAvisos > 0)
+            badges.push(`${pendingAvisos} ${pendingAvisos === 1 ? "aviso p/ postar" : "avisos p/ postar"}`);
+          if (m.href === "/app/cultos" && clashes > 0) badges.push(`⚠️ ${clashes} ${clashes === 1 ? "choque" : "choques"}`);
+          const className =
+            "flex items-center gap-3 rounded-xl border border-white/70 bg-white/85 p-4 shadow-sm backdrop-blur transition-colors hover:bg-secondary active:bg-secondary";
+          const content = (
+            <>
               <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <Icon className="size-5" aria-hidden />
               </span>
               <span className="flex-1 font-medium">{m.label}</span>
-              {m.href === "/app/solicitacoes" && pendingRequests > 0 && (
-                <Badge variant="warning">
-                  {pendingRequests} {pendingRequests === 1 ? "pendente" : "pendentes"}
-                </Badge>
+              {badges.length > 0 && (
+                <span className="flex flex-col items-end gap-1">
+                  {badges.map((b) => (
+                    <Badge key={b} variant="warning">{b}</Badge>
+                  ))}
+                </span>
               )}
-              {m.href === "/app/secretaria" && openMessages > 0 && (
-                <Badge variant="warning">
-                  {openMessages} {openMessages === 1 ? "mensagem" : "mensagens"}
-                </Badge>
+              {m.href === "/app/galeria" ? (
+                <ExternalLink className="size-4 text-muted-foreground" aria-hidden />
+              ) : (
+                <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
               )}
-              {m.href === "/app/convertidos" && newConverts > 0 && (
-                <Badge variant="warning">
-                  {newConverts} {newConverts === 1 ? "novo" : "novos"}
-                </Badge>
-              )}
-              {m.href === "/app/midia" && pendingAvisos > 0 && (
-                <Badge variant="warning">
-                  {pendingAvisos} {pendingAvisos === 1 ? "aviso p/ postar" : "avisos p/ postar"}
-                </Badge>
-              )}
-              {m.href === "/app/agenda" && clashes > 0 && (
-                <Badge variant="warning">
-                  ⚠️ {clashes} {clashes === 1 ? "choque" : "choques"}
-                </Badge>
-              )}
-              <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+            </>
+          );
+          // Galeria abre direto o Behance da mídia
+          return m.href === "/app/galeria" ? (
+            <a key={m.href} href={BEHANCE_URL} target="_blank" rel="noopener noreferrer" className={className}>
+              {content}
+            </a>
+          ) : (
+            <Link key={m.href} href={m.href} className={className}>
+              {content}
             </Link>
           );
         })}

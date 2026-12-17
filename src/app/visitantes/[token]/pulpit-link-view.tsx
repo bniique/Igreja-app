@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Clock, Link2Off, Users } from "lucide-react";
 
+import { PulpitAnnouncements, type PulpitAnnouncement } from "@/components/visitors/pulpit-announcements";
 import { sortVisitors, VisitorCard, type VisitorView } from "@/components/visitors/visitor-card";
+import { churchToday } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/client";
 
 const POLL_MS = 5000;
@@ -27,6 +29,7 @@ export function PulpitLinkView({ token }: { token: string }) {
   const [offline, setOffline] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
+  const [avisos, setAvisos] = useState<PulpitAnnouncement[]>([]);
 
   const refresh = useCallback(async () => {
     const { data, error } = await supabase.rpc("pulpit_link_visitors", { _token: token });
@@ -38,6 +41,8 @@ export function PulpitLinkView({ token }: { token: string }) {
     }
     setOffline(false);
     setVisitors(data as VisitorView[]);
+    const av = await supabase.rpc("pulpit_link_announcements", { _token: token });
+    if (!av.error) setAvisos(av.data as PulpitAnnouncement[]);
   }, [supabase, token]);
 
   useEffect(() => {
@@ -118,6 +123,8 @@ export function PulpitLinkView({ token }: { token: string }) {
   const presented = list.filter((v) => v.presented).length;
 
   return (
+    <>
+    <PulpitAnnouncements items={avisos} serviceDate={visitors[0]?.service_date ?? churchToday()} />
     <section className="flex flex-col gap-3" aria-live="polite">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
@@ -156,5 +163,6 @@ export function PulpitLinkView({ token }: { token: string }) {
         </ul>
       )}
     </section>
+    </>
   );
 }

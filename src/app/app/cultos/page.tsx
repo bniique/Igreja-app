@@ -11,6 +11,7 @@ import { loadOccurrences } from "@/lib/services-data";
 import { createClient } from "@/lib/supabase/server";
 import type { Announcement, CalendarEvent } from "@/types/database";
 
+import { AgendaSection } from "./agenda-section";
 import { CalendarView } from "./calendar-view";
 
 export const metadata = { title: "Programação" };
@@ -59,7 +60,7 @@ async function Cultos({ searchParams }: { searchParams: PageProps<"/app/cultos">
       {hasRole(me.roles, "leader") && (
         <Button asChild className="mb-3 w-full">
           <Link href="/app/agenda/nova">
-            <Plus /> Marcar evento
+            <Plus /> Marcar evento do departamento
           </Link>
         </Button>
       )}
@@ -82,13 +83,14 @@ async function Cultos({ searchParams }: { searchParams: PageProps<"/app/cultos">
           prevHref={month > first ? `/app/cultos?mes=${shiftMonth(month, -1)}` : null}
           nextHref={month < last ? `/app/cultos?mes=${shiftMonth(month, 1)}` : null}
           occurrences={result.occurrences}
-          announcements={(eventsRes.data ?? []) as Announcement[]}
+          announcements={((eventsRes.data ?? []) as Announcement[]).filter((a) => a.show_on_mural !== false)}
           events={(agendaRes.data ?? []) as CalendarEvent[]}
           canEdit={canEdit}
           isAdmin={hasRole(me.roles, "media")}
           meId={me.id}
         />
       )}
+      <AgendaSection me={me} />
     </>
   );
 }

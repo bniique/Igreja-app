@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { PulpitAnnouncements, type PulpitAnnouncement } from "@/components/visitors/pulpit-announcements";
 import { ShareWithPulpit } from "@/components/visitors/share-with-pulpit";
 import { VisitorsLive } from "@/components/visitors/visitors-live";
 import { requireProfile } from "@/lib/auth/session";
@@ -13,11 +14,15 @@ async function Pulpit() {
   await requireProfile(["leader", "reception", "pastor"]);
   const today = churchToday();
   const supabase = await createClient();
-  const { data } = await supabase.from("visitors").select("*").eq("service_date", today).order("created_at");
+  const [{ data }, avisos] = await Promise.all([
+    supabase.from("visitors").select("*").eq("service_date", today).order("created_at"),
+    supabase.rpc("pulpit_announcements", { _date: today }),
+  ]);
 
   return (
     <>
       <p className="-mt-2 mb-4 text-sm text-muted-foreground first-letter:uppercase">{formatLongDate(today)}</p>
+      <PulpitAnnouncements items={(avisos.data ?? []) as PulpitAnnouncement[]} serviceDate={today} />
       <div className="mb-4">
         <ShareWithPulpit />
       </div>

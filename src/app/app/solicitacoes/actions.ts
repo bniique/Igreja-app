@@ -25,7 +25,7 @@ const requestSchema = z.object({
 export type RequestInput = z.input<typeof requestSchema>;
 
 function refresh() {
-  revalidatePath("/app/solicitacoes");
+  revalidatePath("/app/secretaria");
   revalidatePath("/app");
 }
 

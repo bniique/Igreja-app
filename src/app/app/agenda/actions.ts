@@ -35,7 +35,8 @@ function toRow(v: ReturnType<typeof eventSchema.parse>) {
 }
 
 function refresh() {
-  revalidatePath("/app/agenda");
+  revalidatePath("/app/cultos");
+  revalidatePath("/app");
   revalidatePath("/app/cultos");
   revalidatePath("/app");
 }

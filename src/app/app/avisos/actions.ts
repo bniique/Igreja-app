@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { postersPublicPrefix } from "@/app/app/mural/schema";
-import { hasRole } from "@/lib/auth/roles";
+import { hasAnyRole, hasRole } from "@/lib/auth/roles";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { removePosterIfUnused } from "@/lib/posters";
 import { createClient } from "@/lib/supabase/server";
@@ -30,20 +30,24 @@ const schema = z
       .optional()
       .transform((v) => (v ? v : null))
       .refine((v) => v === null || v.startsWith(`${postersPublicPrefix()}avisos/`), "Envie a imagem pelo app."),
+    department: z.string().trim().max(60).optional().transform((v) => (v ? v : null)),
+    showOnMural: z.boolean(),
+    readOnPulpit: z.boolean(),
   })
-  .refine((v) => !v.eventTime || v.eventDate, { path: ["eventDate"], message: "Informe a data junto com o horário." });
+  .refine((v) => !v.eventTime || v.eventDate, { path: ["eventDate"], message: "Informe a data junto com o horário." })
+  .refine((v) => v.showOnMural || v.readOnPulpit, { path: ["showOnMural"], message: "Escolha onde o aviso vai aparecer." });
 
 export type AvisoInput = z.input<typeof schema>;
 
 function refresh() {
-  revalidatePath("/app/avisos");
+  revalidatePath("/app/briefing");
   revalidatePath("/app/midia/avisos");
   revalidatePath("/app");
 }
 
 export async function createMuralRequest(input: AvisoInput): Promise<AvisoResult> {
   const me = await getCurrentProfile();
-  if (!me || !hasRole(me.roles, "office")) return { ok: false, error: "Somente o administrativo da igreja." };
+  if (!me || !hasAnyRole(me.roles, ["office", "leader"])) return { ok: false, error: "Somente líderes e o administrativo." };
   const p = schema.safeParse(input);
   if (!p.success) {
     const fieldErrors: Record<string, string> = {};
@@ -60,6 +64,9 @@ export async function createMuralRequest(input: AvisoInput): Promise<AvisoResult
     event_date: p.data.eventDate,
     event_time: p.data.eventTime,
     image_url: p.data.imageUrl,
+    department: p.data.department,
+    show_on_mural: p.data.showOnMural,
+    read_on_pulpit: p.data.readOnPulpit,
     requester_id: me.id,
   });
   if (error) {
@@ -110,7 +117,7 @@ export async function dismissMuralRequest(id: string, note: string): Promise<Avi
 /** Descarta imagem enviada e não usada no formulário. */
 export async function discardAvisoImage(url: string): Promise<void> {
   const me = await getCurrentProfile();
-  if (!me || !hasRole(me.roles, "office")) return;
+  if (!me || !hasAnyRole(me.roles, ["office", "leader"])) return;
   const supabase = await createClient();
   await removePosterIfUnused(supabase, url);
 }

@@ -57,10 +57,15 @@ export const announcementSchema = z
       .refine((v) => v === null || (DEPARTMENT_SLUGS as readonly string[]).includes(v), "Departamento inválido."),
     galleryUrl: optionalLink,
     reelsUrl: optionalLink,
+    showOnMural: z.boolean().default(true),
+    showOnPulpit: z.boolean().default(false),
   })
   .superRefine((v, ctx) => {
     if (v.kind === "festividade" && !v.eventDate) {
       ctx.addIssue({ code: "custom", path: ["eventDate"], message: "Festividade precisa de data." });
+    }
+    if (!v.showOnMural && !v.showOnPulpit) {
+      ctx.addIssue({ code: "custom", path: ["showOnMural"], message: "Escolha pelo menos um: mural ou púlpito." });
     }
     if (v.eventTime && !v.eventDate) {
       ctx.addIssue({ code: "custom", path: ["eventDate"], message: "Informe a data junto com o horário." });

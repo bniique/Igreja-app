@@ -31,3 +31,8 @@ export function formatLongDate(isoDate: string) {
 export function daysAgoIso(days: number, now: Date = new Date()) {
   return new Date(now.getTime() - days * 86_400_000).toISOString();
 }
+
+/** Hora atual no fuso da igreja, "HH:MM". */
+export function churchNowTime(now: Date = new Date()) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: CHURCH_TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
+}

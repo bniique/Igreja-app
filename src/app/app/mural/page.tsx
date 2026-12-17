@@ -50,7 +50,7 @@ async function Mural() {
           Não foi possível carregar o mural (código: {error.code}).
         </p>
       ) : (
-        <MuralFeed items={(data ?? []) as Announcement[]} services={services.ok ? services.occurrences : []} canEdit={canEdit} />
+        <MuralFeed items={((data ?? []) as Announcement[]).filter((a) => canEdit || a.show_on_mural !== false)} services={services.ok ? services.occurrences : []} canEdit={canEdit} />
       )}
     </>
   );

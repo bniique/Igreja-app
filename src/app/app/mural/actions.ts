@@ -19,6 +19,7 @@ async function canManage() {
 
 function refresh() {
   revalidatePath("/app/mural");
+  revalidatePath("/app/pulpito");
   revalidatePath("/app/galeria");
 }
 
@@ -54,6 +55,8 @@ export async function saveAnnouncement(
     gallery_url: v.galleryUrl,
     reels_url: v.reelsUrl,
     department: v.department,
+    show_on_mural: v.showOnMural,
+    show_on_pulpit: v.showOnPulpit,
   };
 
   const supabase = await createClient();
@@ -70,7 +73,7 @@ export async function saveAnnouncement(
         .update({ status: "published", announcement_id: data.id, handled_by: me?.id ?? null })
         .eq("id", fromRequestId);
       revalidatePath("/app/midia/avisos");
-      revalidatePath("/app/avisos");
+      revalidatePath("/app/briefing");
       revalidatePath("/app");
     }
     refresh();

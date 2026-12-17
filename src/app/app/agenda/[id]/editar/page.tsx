@@ -19,7 +19,7 @@ async function EditEvent({ params }: { params: PageProps<"/app/agenda/[id]/edita
   const supabase = await createClient();
   const { data } = await supabase.from("calendar_events").select("*").eq("id", id).maybeSingle<CalendarEvent>();
   if (!data) notFound();
-  if (!hasRole(me.roles, "media") && data.requester_id !== me.id) redirect("/app/agenda");
+  if (!hasRole(me.roles, "media") && data.requester_id !== me.id) redirect("/app/cultos");
   return <EventForm initial={data} myDepartments={me.departments ?? []} today={churchToday()} />;
 }
 

@@ -42,17 +42,14 @@ export function hasAnyRole(
 export const APP_MODULES = [
   { href: "/app/mural", label: "Mural e Festividades", roles: [] },
   { href: "/app/cultos", label: "Programação da Igreja", roles: [] },
-  { href: "/app/galeria", label: "Galeria Pós-Culto", roles: [] },
+  { href: "/app/galeria", label: "Galeria Pós-Culto (Behance)", roles: [] },
   { href: "/app/secretaria", label: "Fale com a Secretaria", roles: [] },
   { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
   { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception", "pastor"] },
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media", "pastor", "projection"] },
-  { href: "/app/briefing", label: "Briefing para a Mídia", roles: ["leader"] },
+  { href: "/app/briefing", label: "Pedidos para a Mídia", roles: ["leader", "office"] },
   { href: "/app/agendar-midia", label: "Agendar com a Mídia", roles: ["leader"] },
-  { href: "/app/agenda", label: "Agenda dos Departamentos", roles: ["leader", "pastor", "media"] },
-  { href: "/app/solicitacoes", label: "Solicitações Administrativas", roles: ["leader", "pastor", "office"] },
   { href: "/app/midia", label: "Painel da Mídia", roles: ["media", "pastor"] },
-  { href: "/app/avisos", label: "Pedir Aviso no Mural", roles: ["office"] },
   { href: "/app/convertidos", label: "Novos Convertidos", roles: ["office", "pastor", "reception"] },
   { href: "/projecao/controle", label: "Projeção", roles: ["projection"] },
   { href: "/app/admin/usuarios", label: "Membros e Acessos", roles: ["admin"] },
@@ -65,6 +62,8 @@ export const ROUTE_ROLES: readonly { prefix: string; roles: readonly AppRole[] }
     roles: m.roles,
   })),
   { prefix: "/projecao", roles: ["projection"] },
+  { prefix: "/app/agenda", roles: ["leader", "pastor", "media"] },
+  { prefix: "/app/solicitacoes", roles: ["leader", "pastor", "office"] },
 ];
 
 export function canAccessPath(roles: readonly AppRole[] | null | undefined, pathname: string) {

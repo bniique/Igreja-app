@@ -208,6 +208,14 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Migration `20261216000019_fale_secretaria.sql` (bundle `supabase/fase3n_secretaria.sql`): `profiles.phone` (o próprio usuário edita; **não** está no select de `session.ts` para não quebrar antes do SQL rodar) e tabela `secretary_messages` (todos enviam com nome+telefone obrigatórios; dono, office e pastor leem; office responde/encerra; dono apaga enquanto aberta).
 - `/app/secretaria` (módulo para todos): membro vê formulário + suas mensagens com resposta; office/pastor veem caixa de entrada por situação. Selo "N mensagens" para o office.
 
+### Recap de 17/12 (reorganização pedida pelo usuário)
+- Migration `20261216000020_pedidos_midia_pulpito.sql` (bundle `supabase/fase3o_pedidos_pulpito.sql`): `media_requests.kind` ('festividade' | 'evento'; evento sem tema/versículo/nomes mas com `notes`), `location`, `publish_on_mural`, `read_on_pulpit`; líder **e office** pedem. `mural_requests` aceita líder, `read_on_pulpit`, `show_on_mural`, `department`. `announcements.show_on_mural`/`show_on_pulpit` (mural filtra no app com `!== false` para não quebrar antes do SQL). RPCs `pulpit_announcements(date)` e `pulpit_link_announcements(token)`.
+- **Agenda dentro da Programação**: `/app/cultos` mostra "Marcar evento", "Meus eventos marcados" (líder) e "Choques de data" (mídia/pastor) via `cultos/agenda-section.tsx`; `/app/agenda` redireciona (nova/editar continuam).
+- **Galeria** = Behance (`BEHANCE_URL` em `src/lib/share.ts`; tile externo na home; `/app/galeria` redireciona).
+- **Pedidos para a Mídia** (`/app/briefing`, líder+office): escolha Festividade/Evento/Aviso (`leader-briefing.tsx`, `briefing-form.tsx`, `aviso-form.tsx`); sem campo de motivo de urgência; data/hora pré-preenchidas (hoje/agora, `churchNowTime`). `/app/avisos` redireciona. Mídia publica a partir do pedido em `/app/mural/novo?briefing=<id>` ou `?pedido=<id>`.
+- **Púlpito**: seção "Avisos para ler" (`components/visitors/pulpit-announcements.tsx`, "lido" salvo no aparelho) no app e no link do QR.
+- **Fale com a Secretaria** com abas Mensagens | Solicitações (aba só leader/pastor/office; `SolicitacoesContent` exportado de `solicitacoes/page.tsx`, que redireciona). Formulário aparece para todos (antes o admin só via a caixa de entrada — por isso "não dava para digitar").
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.
