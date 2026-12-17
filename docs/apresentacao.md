@@ -107,7 +107,14 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - **Membro:** a Secretaria respondeu.
 - Quem faz a ação não recebe o próprio aviso. O admin do app configura uma vez (chave guardada só na Vercel).
 
-### 15. EBD (todos)
+### 15. Lembretes automáticos
+- Todo dia de manhã (por volta das 10h) o app manda sozinho:
+  - **Líder:** "Faltam os louvores de amanhã" quando o departamento tem culto ou festividade no dia seguinte e ainda não enviou a lista.
+  - **Todos:** "Amanhã tem festividade da UMADEB!" (um dia antes de cada festividade do mural).
+  - **Mídia:** "N pedidos esperando a mídia" quando tem arte parada ou evento chegando sem prévia.
+- Cada lembrete chega uma vez só.
+
+### 16. EBD (todos)
 - Aba da Escola Bíblica Dominical já aparece para todos, com a tela **"Em breve"** (conteúdo a definir com a igreja).
 
 ## Em construção

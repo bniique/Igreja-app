@@ -307,6 +307,27 @@ export default async function runRlsTests(db) {
     await ok('trocar a chave limpa aparelhos', 'admin', `select push_setup('${'C' + 'b'.repeat(86)}', '${hash}')`)
     const left = await as('member', `select count(*)::int as n from push_subscriptions`)
     if (left.rows[0].n === 0) pass++; else { fail++; console.log('✗ limpeza ao trocar chave', left.rows) }
+
+    // Lembretes do dia
+    await ok('admin põe líder2 na UMADEB', 'admin', `update profiles set departments='{umadeb}' where id='${U.leader2}'`)
+    await db.exec(`insert into service_schedules(name,department,weekday,start_time) values ('Culto UMADEB','umadeb', extract(dow from ${d(1)})::int, '19:30');
+      insert into announcements(title,event_date,event_time,is_festivity,department) values ('Festa da UMADEB', ${d(1)}, '19:00', true, 'umadeb');`)
+    await ok('líder ativa notificações', 'leader2', `select push_subscribe('https://push.exemplo/l2', '${'p'.repeat(40)}', '${'a'.repeat(16)}')`)
+    await ok('membro ativa de novo', 'member', `select push_subscribe('https://push.exemplo/m2', '${'p'.repeat(40)}', '${'a'.repeat(16)}')`)
+    await ok('mídia ativa de novo', 'media2', `select push_subscribe('https://push.exemplo/x2', '${'p'.repeat(40)}', '${'a'.repeat(16)}')`)
+    await anonKo('token errado não pega lembretes', `select push_daily_reminders('errado')`)
+    await ko('ninguém lê o histórico de lembretes', 'admin', `select * from push_reminder_log`)
+    const rem = await anonOk('tarefa diária pega os lembretes', `select push_daily_reminders($1) as j`, [tok])
+    const items = rem ? rem.rows[0].j.items : []
+    const byKind = (k) => items.filter((i) => i.kind === k)
+    const lv = byKind('louvores'), fe = byKind('festa'), mi = byKind('midia')
+    if (lv.length === 1 && lv[0].department === 'umadeb' && lv[0].targets.length === 1 && lv[0].targets[0].endpoint === 'https://push.exemplo/l2') pass++; else { fail++; console.log('✗ lembrete de louvores', JSON.stringify(lv)) }
+    if (fe.length === 1 && fe[0].targets.length === 3) pass++; else { fail++; console.log('✗ lembrete de festividade', JSON.stringify(fe)) }
+    if (mi.length === 1 && mi[0].count >= 1 && mi[0].targets.length === 1 && mi[0].targets[0].endpoint === 'https://push.exemplo/x2') pass++; else { fail++; console.log('✗ lembrete da mídia', JSON.stringify(mi)) }
+    if (rem && rem.rows[0].j.public_key) pass++; else { fail++; console.log('✗ chave pública nos lembretes') }
+    const again = await anonOk('rodar de novo não repete', `select push_daily_reminders($1) as j`, [tok])
+    if (again && again.rows[0].j.items.length === 0) pass++; else { fail++; console.log('✗ lembretes repetidos', again && JSON.stringify(again.rows[0].j.items)) }
+    await anonOk('servidor (sem login) esquece aparelho', `select push_forget($1, 'https://push.exemplo/l2')`, [tok])
   }
 
   console.log(`\n${pass} passaram, ${fail} falharam`)

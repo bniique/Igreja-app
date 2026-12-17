@@ -29,10 +29,40 @@ export async function pushServerStatus(supabase: Server): Promise<"sem-chave" | 
   return data === true ? "ok" : "chave-diferente";
 }
 
-async function send(supabase: Server, to: { roles?: AppRole[]; users?: (string | null | undefined)[]; exclude?: string | null }, msg: PushMessage) {
+type Target = { endpoint: string; p256dh: string; auth: string };
+type Db = { rpc: Server["rpc"] };
+
+/** Entrega uma mensagem a cada aparelho; aparelho que não existe mais (404/410) é esquecido. */
+export async function deliver(db: Db, token: string, publicKey: string, targets: Target[], msg: PushMessage) {
   const priv = privateKey();
-  if (!priv) return;
-  const token = pushToken(priv);
+  if (!priv || !targets.length) return;
+  webpush.setVapidDetails("https://igreja-app-seven-pi.vercel.app", publicKey, priv);
+  const payload = JSON.stringify(msg);
+  await Promise.all(
+    targets.map(async (t) => {
+      try {
+        await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, {
+          TTL: 60 * 60 * 24,
+          urgency: "normal",
+        });
+      } catch (e) {
+        const code = (e as { statusCode?: number }).statusCode;
+        if (code === 404 || code === 410) await db.rpc("push_forget", { _token: token, _endpoint: t.endpoint });
+        else console.error("Notificação: falha no envio", code);
+      }
+    }),
+  );
+}
+
+/** Token de envio (null sem a chave na Vercel). */
+export function serverPushToken() {
+  const priv = privateKey();
+  return priv ? pushToken(priv) : null;
+}
+
+async function send(supabase: Server, to: { roles?: AppRole[]; users?: (string | null | undefined)[]; exclude?: string | null }, msg: PushMessage) {
+  const token = serverPushToken();
+  if (!token) return;
   const users = (to.users ?? []).filter((u): u is string => !!u);
   const [{ data: pub }, { data: targets, error }] = await Promise.all([
     supabase.rpc("push_public_key"),
@@ -42,22 +72,7 @@ async function send(supabase: Server, to: { roles?: AppRole[]; users?: (string |
     if (error) console.error("Notificação: falha ao buscar aparelhos", error.message);
     return;
   }
-  webpush.setVapidDetails("https://igreja-app-seven-pi.vercel.app", pub as string, priv);
-  const payload = JSON.stringify(msg);
-  await Promise.all(
-    (targets as { endpoint: string; p256dh: string; auth: string }[]).map(async (t) => {
-      try {
-        await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, {
-          TTL: 60 * 60 * 24,
-          urgency: "normal",
-        });
-      } catch (e) {
-        const code = (e as { statusCode?: number }).statusCode;
-        if (code === 404 || code === 410) await supabase.rpc("push_forget", { _token: token, _endpoint: t.endpoint });
-        else console.error("Notificação: falha no envio", code);
-      }
-    }),
-  );
+  await deliver(supabase, token, pub as string, targets as Target[], msg);
 }
 
 /**

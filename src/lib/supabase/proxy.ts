@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getSupabaseEnv } from "./env";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/api/saude", "/visitantes"];
+const PUBLIC_PATHS = ["/login", "/auth", "/offline", "/api/saude", "/api/cron", "/visitantes"];
 
 /** Renova a sessão do Supabase e exige login nas áreas internas. */
 export async function updateSession(request: NextRequest) {
