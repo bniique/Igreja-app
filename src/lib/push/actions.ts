@@ -70,6 +70,7 @@ export async function setupPush(input: z.input<typeof setupSchema>): Promise<Pus
 export async function sendTestPush(): Promise<PushResult> {
   const me = await getCurrentProfile();
   if (!me) return { ok: false, error: "Faça login." };
+  if (!me.roles.includes("admin")) return { ok: false, error: "Só o admin envia teste." };
   const { notify } = await import("./server");
   await notify(
     { users: [me.id] },
