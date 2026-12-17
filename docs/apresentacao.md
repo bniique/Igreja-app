@@ -87,7 +87,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 
 ### 12. Bíblia e Harpa (todos)
 - **Bíblia:** escolhe o livro, o capítulo e, se quiser, o versículo, e toca em **"Ler em português (ARC)"** ou **"Leer en español (RVR 1960)"**. Abre no app gratuito da Bíblia (YouVersion); sem o app, abre no navegador. Serve para quem está no culto sem Bíblia.
-- **Harpa Cristã:** digita o número do hino (1 a 640) e abre o app da Harpa (iPhone: app oficial e gratuito da CPAD; Android: busca na Play Store).
+- **Harpa Cristã:** digita o número do hino (1 a 640) e abre o app da Harpa (iPhone: app gratuito "Harpa Cristã Com Áudios"; Android: busca na Play Store).
 - O app da igreja não guarda os textos: a Bíblia ARC e a Harpa têm direitos autorais (SBB e CPAD), por isso usamos os apps deles.
 
 ## Em construção
