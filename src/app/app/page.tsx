@@ -10,6 +10,7 @@ import {
   Images,
   Megaphone,
   MessageSquarePlus,
+  MessagesSquare,
   Mic,
   Monitor,
   Music,
@@ -35,6 +36,7 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/mural": Megaphone,
   "/app/cultos": Church,
   "/app/galeria": Images,
+  "/app/secretaria": MessagesSquare,
   "/app/recepcao": UserPlus,
   "/app/pulpito": Mic,
   "/app/louvores": Music,
@@ -68,6 +70,12 @@ async function pendingMuralRequests() {
   return count ?? 0;
 }
 
+async function openSecretaryMessages() {
+  const supabase = await createClient();
+  const { count } = await supabase.from("secretary_messages").select("id", { count: "exact", head: true }).eq("status", "open");
+  return count ?? 0;
+}
+
 async function newConvertsCount() {
   const supabase = await createClient();
   const { count } = await supabase.from("new_converts").select("id", { count: "exact", head: true }).eq("status", "new");
@@ -84,6 +92,7 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
   const [profile, params] = await Promise.all([requireProfile(), searchParams]);
   const modules = APP_MODULES.filter((m) => hasAnyRole(profile.roles, m.roles));
   const clashes = canSeeEverything(profile.roles) || hasAnyRole(profile.roles, ["media"]) ? await agendaClashes() : 0;
+  const openMessages = hasAnyRole(profile.roles, ["office"]) ? await openSecretaryMessages() : 0;
   const newConverts = hasAnyRole(profile.roles, ["office"]) ? await newConvertsCount() : 0;
   const pendingAvisos = hasAnyRole(profile.roles, ["media"]) ? await pendingMuralRequests() : 0;
   const pendingRequests = hasAnyRole(profile.roles, ["office"]) ? await pendingAdminRequests() : 0;
@@ -124,6 +133,11 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
               {m.href === "/app/solicitacoes" && pendingRequests > 0 && (
                 <Badge variant="warning">
                   {pendingRequests} {pendingRequests === 1 ? "pendente" : "pendentes"}
+                </Badge>
+              )}
+              {m.href === "/app/secretaria" && openMessages > 0 && (
+                <Badge variant="warning">
+                  {openMessages} {openMessages === 1 ? "mensagem" : "mensagens"}
                 </Badge>
               )}
               {m.href === "/app/convertidos" && newConverts > 0 && (

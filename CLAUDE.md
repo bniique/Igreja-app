@@ -204,6 +204,10 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Migration `..._018_administrativo_relacional.sql` (bundle `fase3m_relacional.sql`): agenda (`calendar_events` ler tudo/alterar/excluir) e `service_schedules` voltam para `has_role('media')`; tabela `mural_requests` (office pede; mídia publica/dispensa; imagem em `posters/avisos/`); tabela `new_converts` (office/recepção/pastor cadastram; só office e pastor leem; office acompanha `status` + `followup_notes`).
 - Telas: `/app/avisos` (office), `/app/midia/avisos` (mídia; "Publicar no mural" abre `/app/mural/novo?pedido=<id>` pré-preenchido e `saveAnnouncement(..., fromRequestId)` marca publicado), `/app/midia/cultos` (cultos fixos, movido de `/app/admin/cultos`), `/app/convertidos` (recepção só vê o formulário). Selos na home: mídia "avisos p/ postar" e choques; office "N novos" convertidos e solicitações pendentes.
 
+### Fale com a Secretaria
+- Migration `20261216000019_fale_secretaria.sql` (bundle `supabase/fase3n_secretaria.sql`): `profiles.phone` (o próprio usuário edita; **não** está no select de `session.ts` para não quebrar antes do SQL rodar) e tabela `secretary_messages` (todos enviam com nome+telefone obrigatórios; dono, office e pastor leem; office responde/encerra; dono apaga enquanto aberta).
+- `/app/secretaria` (módulo para todos): membro vê formulário + suas mensagens com resposta; office/pastor veem caixa de entrada por situação. Selo "N mensagens" para o office.
+
 ### Pendências combinadas com o usuário
 - Notificação de verdade (push) para o admin quando houver choque de datas — hoje é um selo na tela inicial.
 - Aba exclusiva da EBD (Escola Bíblica Dominical) — a definir.

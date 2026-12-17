@@ -233,6 +233,20 @@ export default async function runRlsTests(db) {
   await ko('administrativo não dá acessos', 'office', `update profiles set roles='{admin}' where id='${U.office}'`)
   await ko('administrativo não publica no mural', 'office', `insert into announcements(title) values ('x')`)
 
+  // Fale com a Secretaria
+  await ok('membro salva telefone no perfil', 'member', `update profiles set phone='11912345678' where id=auth.uid()`)
+  await ko('telefone inválido no perfil', 'member', `update profiles set phone='123' where id=auth.uid()`)
+  const sm = await ok('membro fala com a secretaria', 'member', `insert into secretary_messages(full_name,phone,topic,message) values ('Fulano','11912345678','Dúvida','Como pego minha carta?') returning id`)
+  await ko('sem telefone não envia', 'member', `insert into secretary_messages(full_name,topic,message) values ('Fulano','Dúvida','Mensagem aqui')`)
+  await ko('não envia já respondida', 'member', `insert into secretary_messages(full_name,phone,topic,message,status,reply) values ('Fulano','11912345678','Dúvida','Mensagem aqui','answered','ok')`)
+  const ls = await as('leader2', `select count(*)::int c from secretary_messages`)
+  const os = await as('office', `select count(*)::int c from secretary_messages`)
+  if (ls.rows[0].c === 0 && os.rows[0].c === 1) pass++; else { fail++; console.log('✗ quem vê mensagens da secretaria', ls.rows, os.rows) }
+  await ko('membro não se responde', 'member', `update secretary_messages set status='answered', reply='x' returning id`)
+  await ok('administrativo responde', 'office', `update secretary_messages set status='answered', reply='Passe na secretaria domingo', replied_by=auth.uid(), replied_at=now() where id='${sm.rows[0].id}' returning id`)
+  await ko('membro não apaga respondida', 'member', `delete from secretary_messages where id='${sm.rows[0].id}' returning id`)
+  await ko('pastor não responde', 'pastor', `update secretary_messages set reply='y' returning id`)
+
   console.log(`\n${pass} passaram, ${fail} falharam`)
   if (fail > 0) process.exit(1)
 }

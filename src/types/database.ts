@@ -275,3 +275,20 @@ export type NewConvert = {
   created_at: string;
   updated_at: string;
 };
+
+export type SecretaryMessageStatus = "open" | "answered" | "closed";
+
+export type SecretaryMessage = {
+  id: string;
+  requester_id: string;
+  full_name: string;
+  phone: string;
+  topic: string;
+  message: string;
+  status: SecretaryMessageStatus;
+  reply: string | null;
+  replied_by: string | null;
+  replied_at: string | null;
+  created_at: string;
+  updated_at: string;
+};

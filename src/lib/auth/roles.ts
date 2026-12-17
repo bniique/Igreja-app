@@ -43,6 +43,7 @@ export const APP_MODULES = [
   { href: "/app/mural", label: "Mural e Festividades", roles: [] },
   { href: "/app/cultos", label: "Programação da Igreja", roles: [] },
   { href: "/app/galeria", label: "Galeria Pós-Culto", roles: [] },
+  { href: "/app/secretaria", label: "Fale com a Secretaria", roles: [] },
   { href: "/app/recepcao", label: "Recepção de Visitantes", roles: ["reception"] },
   { href: "/app/pulpito", label: "Visão de Púlpito", roles: ["leader", "reception", "pastor"] },
   { href: "/app/louvores", label: "Envio de Louvores", roles: ["leader", "media", "pastor", "projection"] },
