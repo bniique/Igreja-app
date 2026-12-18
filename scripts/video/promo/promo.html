@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:M;src:url(montserrat.woff2);font-weight:100 900}
+@font-face{font-family:A;src:url(archivo.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:#020814;font-family:M,sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(60% 45% at 50% var(--glowY),rgba(10,92,204,.42),rgba(2,8,20,0) 70%),#020814}
+#bg2{position:absolute;inset:0;background:radial-gradient(40% 30% at 50% var(--glowY),rgba(224,165,46,.10),rgba(2,8,20,0) 70%);opacity:0}
+.hl{position:absolute;left:0;right:0;top:var(--hlY);text-align:center;font-weight:700;font-size:104px;letter-spacing:-2px;line-height:1.05;will-change:filter,opacity,transform}
+.hl b{color:#E0A52E;font-weight:700}
+.hl small{display:block;font-size:44px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.75);margin-top:18px}
+#vis{position:absolute;left:50%;top:var(--visY);width:0;height:0;transform:scale(var(--vs))}
+.c{position:absolute;left:0;top:0;will-change:transform,opacity,filter}
+.phone{width:330px;height:691px;margin:-345px 0 0 -165px;border-radius:52px;background:#0b0d12;padding:10px;box-shadow:0 0 0 2px #2b3140 inset,0 40px 90px rgba(0,0,0,.6),0 0 80px rgba(10,92,204,.25)}
+.phone img{width:100%;height:100%;border-radius:43px;display:block;object-fit:cover;object-position:top}
+.poster{width:236px;height:350px;margin:-175px 0 0 -118px;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.poster img{width:100%;height:100%;object-fit:cover}
+.pill{display:flex;align-items:center;gap:14px;background:#1f9d55;border-radius:999px;padding:22px 40px;font-weight:700;font-size:34px;white-space:nowrap;box-shadow:0 20px 50px rgba(31,157,85,.35)}
+.bubble{width:600px;margin-left:-300px;background:#e7f6e4;color:#1b2a1b;border-radius:30px 30px 30px 8px;padding:30px 34px;font-size:27px;line-height:1.45;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.bubble div{opacity:0}
+.notif{width:620px;margin-left:-310px;background:rgba(255,255,255,.94);color:#111;border-radius:30px;padding:22px 24px;display:flex;gap:18px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.notif img{width:62px;height:62px;border-radius:15px}
+.notif .h{display:flex;justify-content:space-between;font-size:19px;color:#666;font-weight:600}
+.notif .t{font-weight:700;font-size:27px;margin-top:2px}.notif .b{font-size:23px;color:#333;margin-top:2px}
+.ring{width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:5px solid #E0A52E;box-shadow:0 0 40px rgba(224,165,46,.8)}
+.dot{width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#E0A52E;box-shadow:0 0 30px 10px rgba(224,165,46,.7)}
+.stages{display:flex;gap:14px;margin-left:-320px;width:640px}
+.stage{flex:1;text-align:center;font-weight:700;font-size:22px;color:rgba(255,255,255,.45)}
+.stage i{display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.15);margin-bottom:12px}
+.stage.on{color:#fff}.stage.on i{background:#E0A52E;box-shadow:0 0 24px rgba(224,165,46,.7)}
+.card{width:640px;margin-left:-320px;background:#fff;color:#111;border-radius:30px;padding:28px 32px;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.card .tag{display:inline-block;font-size:19px;font-weight:600;border-radius:999px;padding:5px 14px;background:#e8eefb;color:#004AAD;margin-right:8px}
+.card h4{font-family:A;font-size:36px;color:#004AAD;margin:14px 0 6px}
+.card p{font-size:23px;color:#555;line-height:1.4}
+.tv{width:660px;height:371px;margin:-186px 0 0 -330px;border-radius:18px;overflow:hidden;background:#000 url(fundo.jpg) center/cover;box-shadow:0 0 0 8px #11151d,0 40px 90px rgba(0,0,0,.6),0 0 120px rgba(10,92,204,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tv .w{color:#E0A52E;font-weight:700;font-size:30px;letter-spacing:3px}
+.tv .n{font-weight:700;font-size:52px;line-height:1.15;margin-top:10px}
+.tvfoot{width:180px;height:50px;margin:193px 0 0 -90px;border-radius:0 0 12px 12px;background:linear-gradient(#11151d,#05070b)}
+.big{font-family:A;font-size:92px;white-space:nowrap;text-align:center;width:900px;margin-left:-450px}
+.chip{display:inline-block;background:#004AAD;border-radius:999px;padding:12px 30px;font-weight:700;font-size:30px}
+.brasao{width:300px;height:300px;margin:-150px 0 0 -150px}
+.brasao img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 50px rgba(224,165,46,.35))}
+.tit{font-family:A;font-size:var(--titS);white-space:nowrap;width:1000px;margin-left:-500px;text-align:center}
+.sub{font-size:var(--subS);letter-spacing:var(--subL);white-space:nowrap;width:1000px;margin-left:-500px;text-align:center;color:rgba(255,255,255,.85)}
+.tags{font-size:26px;white-space:nowrap;width:1100px;margin-left:-550px;text-align:center;color:#E0A52E;font-weight:600}
+.gline{width:160px;height:6px;margin-left:-80px;border-radius:3px;background:#E0A52E}
+</style></head><body>
+<div id="bg"></div><div id="bg2"></div>
+<div class="hl" id="hl"></div>
+<div id="vis">
+  <!-- 0 abertura -->
+  <div class="c brasao" id="o_bra"><img src="brasao.png"></div>
+  <div class="c tit" id="o_tit">AD BELÉM 06</div>
+  <div class="c sub" id="o_sub">JARDIM MONTE ALEGRE</div>
+  <!-- 1 avisa -->
+  <div class="c poster" id="p0"><img src="img/unadikids.jpg"></div>
+  <div class="c poster" id="p1"><img src="img/umadeb.jpg"></div>
+  <div class="c poster" id="p2"><img src="img/ufadeb.jpg"></div>
+  <div class="c poster" id="p3"><img src="img/coral-ebenezer.jpg"></div>
+  <!-- 2 convida -->
+  <div class="c" id="share"><div class="pill" style="transform:translateX(-50%)"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar</div></div>
+  <div class="c ring" id="tap"></div>
+  <div class="c bubble" id="bub">
+    <div><b>*54º ANIVERSÁRIO UNADIKIDS*</b></div>
+    <div>📅 Sábado, 26 de dezembro às 15h</div>
+    <div>📖 Tema: Deus, o Criador do Mundo</div>
+    <div>📍 AD Belém Jardim Monte Alegre</div>
+    <div style="color:#1d6fd0">#ADBelemJardimMonteAlegre</div>
+  </div>
+  <!-- 3 organiza -->
+  <div class="c phone" id="ph_cal"><img src="img/calendario.png"></div>
+  <div class="c dot" id="d0"></div><div class="c dot" id="d1"></div><div class="c dot" id="d2"></div><div class="c dot" id="d3"></div>
+  <!-- 4 lembra -->
+  <div class="c notif" id="n0"><img src="img/icon-192.png"><div style="flex:1"><div class="h"><span>AD BELÉM 06</span><span>agora</span></div><div class="t">Amanhã tem festividade da UNADIKIDS!</div><div class="b">54º Aniversário · às 15h. Contamos com você!</div></div></div>
+  <div class="c notif" id="n1"><img src="img/icon-192.png"><div style="flex:1"><div class="h"><span>AD BELÉM 06</span><span>agora</span></div><div class="t">Faltam os louvores de amanhã</div><div class="b">UMADEB: Culto da Família às 18h.</div></div></div>
+  <div class="c notif" id="n2"><img src="img/icon-192.png"><div style="flex:1"><div class="h"><span>AD BELÉM 06</span><span>agora</span></div><div class="t">A Secretaria respondeu</div><div class="b">Batismo: as inscrições vão até o dia 30.</div></div></div>
+  <!-- 5 recebe -->
+  <div class="c phone" id="ph_rec"><img src="img/recepcao.png"></div>
+  <div class="c phone" id="ph_pul"><img src="img/pulpito.png"></div>
+  <div class="c dot" id="fly"></div>
+  <!-- 6 conecta -->
+  <div class="c card" id="kcard"><span class="tag">Festividade</span><span class="tag">UMADEB</span><h4>VIGÍLIA DA UMADEB</h4><p>Tema: Vigiai e orai · Mateus 26:41<br>Feed 4:5 · Stories 9:16</p></div>
+  <div class="c stages" id="kst"><div class="stage"><i></i>Pedido</div><div class="stage"><i></i>Produção</div><div class="stage"><i></i>Aprovação</div><div class="stage"><i></i>Entregue</div></div>
+  <!-- 7 projeta -->
+  <div class="c tv" id="tv"><div class="w" id="tvw">SEJAM BEM-VINDOS!</div><div class="n" id="tvn">João Pereira<br>Família Silva</div></div>
+  <div class="c tvfoot" id="tvf"></div>
+  <!-- 8 palavra -->
+  <div class="c phone" id="ph_bib"><img src="img/biblia.png"></div>
+  <div class="c big" id="jo">João 3:16</div>
+  <div class="c" id="arc"><div class="chip" style="transform:translateX(-50%)">ARC</div></div>
+  <!-- 9 tudo -->
+  <div class="c phone" id="ph_home"><img src="img/home.png"></div>
+  <!-- 10 fim -->
+  <div class="c brasao" id="f_bra"><img src="brasao.png"></div>
+  <div class="c tit" id="f_tit">AD BELÉM 06</div>
+  <div class="c sub" id="f_sub">JARDIM MONTE ALEGRE</div>
+  <div class="c gline" id="f_line"></div>
+  <div class="c tags" id="f_tags">#ADBelemJardimMonteAlegre</div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const V = q.get('f') !== 'h'; // vertical?
+const W = V ? 1080 : 1920, H = V ? 1920 : 1080;
+const R = document.documentElement.style;
+R.setProperty('--W', W + 'px'); R.setProperty('--H', H + 'px');
+R.setProperty('--hlY', (V ? 250 : 90) + 'px');
+R.setProperty('--visY', (V ? 1080 : 650) + 'px');
+R.setProperty('--vs', V ? 1.55 : 1.1);
+R.setProperty('--titS', (V ? 64 : 84) + 'px'); R.setProperty('--subS', (V ? 24 : 32) + 'px'); R.setProperty('--subL', (V ? 9 : 13) + 'px');
+R.setProperty('--glowY', (V ? 60 : 60) + '%');
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => { x = clamp(x); return 1 - Math.pow(1 - x, 3); };          // easeOutCubic
+const eio = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const back = x => { x = clamp(x); const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id);
+
+// Cenas: [início, fim, título]
+const S = [
+  [0, 3.4, ''],
+  [3.4, 6.8, 'Avisa<b>.</b>'],
+  [6.8, 10.4, 'Convida<b>.</b>'],
+  [10.4, 13.8, 'Organiza<b>.</b>'],
+  [13.8, 17.4, 'Lembra<b>.</b>'],
+  [17.4, 21.2, 'Recebe<b>.</b>'],
+  [21.2, 24.8, 'Conecta<b>.</b>'],
+  [24.8, 28.4, 'Projeta<b>.</b>'],
+  [28.4, 31.8, 'A Palavra<br>na mão<b>.</b>'],
+  [31.8, 35.6, 'Tudo da igreja<b>.</b><small>Num lugar só.</small>'],
+  [35.6, 40, ''],
+];
+const DUR = 40;
+
+// entrada/saída "do desfoque"
+function blurFx(t, a, b, inD = .55, outD = .4) {
+  const i = ease((t - a) / inD), o = clamp((t - (b - outD)) / outD);
+  const op = i * (1 - o);
+  return { op, blur: (1 - i) * 22 + o * 16, y: (1 - i) * 26 - o * 10, s: 1 + (1 - i) * .06 + o * .03 };
+}
+function set(el, { x = 0, y = 0, s = 1, r = 0, ry = 0, rx = 0, op = 1, blur = 0 } = {}) {
+  el.style.transform = `translate(${x}px,${y}px) perspective(1400px) rotateX(${rx}deg) rotateY(${ry}deg) rotate(${r}deg) scale(${s})`;
+  el.style.opacity = op; el.style.filter = blur > .2 ? `blur(${blur}px)` : 'none';
+  el.style.display = op < .003 ? 'none' : '';
+}
+const hide = (...ids) => ids.forEach(id => set($(id), { op: 0 }));
+
+function render(t) {
+  // título
+  const hl = $('hl'); let cur = S.find(s => t >= s[0] && t < s[1]) || S[S.length - 1];
+  if (hl.dataset.k !== cur[2]) { hl.innerHTML = cur[2]; hl.dataset.k = cur[2]; }
+  const f = blurFx(t, cur[0] + .05, cur[1]);
+  hl.style.opacity = f.op; hl.style.filter = `blur(${f.blur}px)`; hl.style.transform = `translateY(${f.y}px) scale(${f.s})`;
+  document.querySelectorAll('.c').forEach(e => set(e, { op: 0 }));
+  $('bg2').style.opacity = 0;
+
+  // 0 abertura
+  if (t < 3.6) {
+    const a = 0, b = 3.4, k = blurFx(t, a + .2, b, .9, .45);
+    set($('o_bra'), { y: -150, s: .85 + .15 * ease((t - .1) / 1.2) - (1 - k.op) * 0.05, op: k.op, blur: k.blur });
+    const k2 = blurFx(t, a + .8, b, .7, .45);
+    set($('o_tit'), { y: 90, op: k2.op, blur: k2.blur, s: k2.s });
+    const k3 = blurFx(t, a + 1.2, b, .7, .45);
+    set($('o_sub'), { y: 170, op: k3.op, blur: k3.blur });
+    $('bg2').style.opacity = k.op;
+  }
+  // 1 avisa: cartazes em leque
+  { const [a, b] = S[1]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4);
+    [-1.5, -.5, .5, 1.5].forEach((k, i) => {
+      const p = back((t - a - .15 - i * .12) / .7);
+      const pe = ease((t - a - .15 - i * .12) / .7);
+      set($('p' + i), { x: k * (V ? 135 : 175) * p, y: 380 * (1 - pe) + Math.abs(k) * 28 * p - out * 40, r: k * 9 * p, ry: -k * 6 * p, op: pe * (1 - out), blur: (1 - pe) * 12 + out * 14, s: .9 + .1 * p });
+    });
+  } }
+  // 2 convida
+  { const [a, b] = S[2]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4);
+    const pin = back((t - a - .1) / .5), press = t > a + 1.0 && t < a + 1.25 ? .94 : 1;
+    const up = ease((t - a - 1.2) / .6);
+    set($('share'), { y: 230 - up * 0, s: pin * press, op: ease((t - a - .1) / .3) * (1 - out) });
+    const tr = clamp((t - a - 1.0) / .6);
+    set($('tap'), { x: 0, y: 270, s: .5 + tr, op: tr > 0 && tr < 1 ? 1 - tr : 0 });
+    set($('bub'), { y: -330 + 60 * (1 - up), op: up * (1 - out), blur: (1 - up) * 10 + out * 12, s: .96 + .04 * up });
+    [...$('bub').children].forEach((d, i) => { d.style.opacity = ease((t - a - 1.45 - i * .22) / .35); });
+  } }
+  // 3 organiza
+  { const [a, b] = S[3]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4), p = ease((t - a) / .8);
+    set($('ph_cal'), { y: 60 * (1 - p) + 10, ry: 18 * (1 - p) - 6 * eio((t - a - .8) / 2.4), rx: 6 * (1 - p), op: p * (1 - out), blur: (1 - p) * 10 + out * 12, s: .95 + .05 * p });
+    // bolinhas nos dias (posições aproximadas no calendário da foto)
+    const days = [[114, -74], [114, -35], [-114, -35], [-114, 4]];
+    days.forEach(([x, y], i) => { const k = clamp((t - a - 1.0 - i * .35) / .3); const pul = .7 + .3 * Math.sin((t - a) * 6 + i); set($('d' + i), { x: x, y: y, s: k * pul, op: k * (1 - out) * .9 }); });
+  } }
+  // 4 lembra
+  { const [a, b] = S[4]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4);
+    const n = 3;
+    for (let i = 0; i < n; i++) {
+      const p = ease((t - a - .2 - i * .7) / .55), pb = back((t - a - .2 - i * .7) / .55);
+      // cada nova notificação empurra as anteriores para baixo
+      let push = 0; for (let j = i + 1; j < n; j++) push += 160 * ease((t - a - .2 - j * .7) / .5);
+      set($('n' + i), { y: -200 + push - 120 * (1 - pb), op: p * (1 - out), blur: (1 - p) * 10 + out * 12, s: .94 + .06 * pb });
+    }
+  } }
+  // 5 recebe
+  { const [a, b] = S[5]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4);
+    const pl = ease((t - a) / .7), pr = ease((t - a - .25) / .7);
+    set($('ph_rec'), { x: V ? -170 : -195, y: 20 + 40 * (1 - pl), ry: 14 * (1 - pl) + 6, s: V ? .88 : .98, op: pl * (1 - out), blur: (1 - pl) * 10 + out * 12 });
+    set($('ph_pul'), { x: V ? 170 : 195, y: 20 + 40 * (1 - pr), ry: -14 * (1 - pr) - 6, s: V ? .88 : .98, op: pr * (1 - out), blur: (1 - pr) * 10 + out * 12 });
+    const fl = eio((t - a - 1.3) / .9);
+    if (t > a + 1.3 && t < a + 2.3) set($('fly'), { x: (V ? -170 : -195) + (V ? 340 : 390) * fl, y: -120 - Math.sin(fl * Math.PI) * 180, s: 1.3, op: 1 });
+    const hit = clamp((t - a - 2.2) / .5);
+    // anel no card "Família Silva" do púlpito
+    set($('tap'), { x: V ? 170 : 195, y: V ? 252 : 278, s: .6 + hit * 1.6, op: hit > 0 && hit < 1 ? 1 - hit : 0 });
+  } }
+  // 6 conecta
+  { const [a, b] = S[6]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4), p = ease((t - a) / .6);
+    set($('kcard'), { y: -170 + 50 * (1 - p), op: p * (1 - out), blur: (1 - p) * 10 + out * 12 });
+    const ps = ease((t - a - .3) / .6);
+    set($('kst'), { y: 110, op: ps * (1 - out), blur: (1 - ps) * 10 + out * 12 });
+    [...$('kst').children].forEach((d, i) => d.classList.toggle('on', t > a + .8 + i * .55));
+  } }
+  // 7 projeta
+  { const [a, b] = S[7]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4), p = ease((t - a) / .8);
+    set($('tv'), { y: -20, rx: 10 * (1 - p), s: .9 + .1 * p, op: p * (1 - out), blur: (1 - p) * 10 + out * 12 });
+    set($('tvf'), { y: -20, s: .9 + .1 * p, op: p * (1 - out) });
+    const w = blurFx(t, a + .8, b, .5, .4), nn = blurFx(t, a + 1.2, b, .6, .4);
+    $('tvw').style.cssText = `opacity:${w.op};filter:blur(${w.blur * .6}px)`; $('tvn').style.cssText = `opacity:${nn.op};filter:blur(${nn.blur * .6}px);transform:translateY(${nn.y}px)`;
+  } }
+  // 8 palavra
+  { const [a, b] = S[8]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4), p = ease((t - a) / .8);
+    set($('ph_bib'), { y: 70, s: .9 + .05 * p, ry: -10 * (1 - p) - 4 * eio((t - a) / 3), op: p * (1 - out) * .55, blur: 2 + (1 - p) * 10 + out * 10 });
+    const k = blurFx(t, a + .4, b, .6, .4);
+    set($('jo'), { y: -10 + k.y, op: k.op, blur: k.blur, s: k.s });
+    const k2 = blurFx(t, a + .8, b, .5, .4);
+    set($('arc'), { y: 90, op: k2.op, blur: k2.blur, s: back((t - a - .8) / .5) });
+  } }
+  // 9 tudo
+  { const [a, b] = S[9]; if (t > a - .2 && t < b + .1) {
+    const out = clamp((t - (b - .4)) / .4), p = ease((t - a) / 1.0);
+    set($('ph_home'), { y: 40 + 60 * (1 - p), ry: 28 * (1 - p) - 8 + 8 * eio((t - a) / 3.6), rx: 8 * (1 - p), s: .92 + .08 * p, op: p * (1 - out), blur: (1 - p) * 12 + out * 12 });
+  } }
+  // 10 fim
+  { const [a, b] = S[10]; if (t > a - .2) {
+    const fade = clamp((t - (b - .7)) / .7);
+    const k = blurFx(t, a + .1, b + 5, .9);
+    set($('f_bra'), { y: -170, s: .9 + .1 * ease((t - a) / 1.4), op: k.op * (1 - fade), blur: k.blur });
+    const k2 = blurFx(t, a + .6, b + 5, .7); set($('f_tit'), { y: 50, op: k2.op * (1 - fade), blur: k2.blur, s: k2.s });
+    const k3 = blurFx(t, a + .9, b + 5, .7); set($('f_sub'), { y: 120, op: k3.op * (1 - fade), blur: k3.blur });
+    const k4 = ease((t - a - 1.2) / .6); set($('f_line'), { y: 175, s: k4, op: k4 * (1 - fade) });
+    const k5 = blurFx(t, a + 1.5, b + 5, .7); set($('f_tags'), { y: 215, op: k5.op * (1 - fade), blur: k5.blur });
+    $('bg2').style.opacity = k.op * (1 - fade);
+    document.getElementById('bg').style.opacity = 1 - fade;
+  } else document.getElementById('bg').style.opacity = 1; }
+}
+window.render = render; window.DUR = DUR;
+render(+(q.get('t') || 0));
+</script>
+</body></html>
