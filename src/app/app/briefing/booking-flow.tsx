@@ -13,7 +13,7 @@ import { availableSlots, BOOKING_LABELS, type Slot } from "@/lib/media-booking";
 import { cn } from "@/lib/utils";
 import type { BookingType, MediaAvailability } from "@/types/database";
 
-import { createBooking } from "./actions";
+import { createBooking } from "./booking-actions";
 
 const ICONS: Record<BookingType, typeof Video> = { video: Video, photo: Camera, meeting: Users };
 
@@ -23,12 +23,15 @@ export function BookingFlow({
   today,
   nowIso,
   myDepartments,
+  onDone,
 }: {
   windows: MediaAvailability[];
   busy: { starts_at: string; ends_at: string }[];
   today: string;
   nowIso: string;
   myDepartments: string[];
+  /** Chamado depois de agendar (a tela de pedidos fecha o formulário e mostra o aviso). */
+  onDone?: () => void;
 }) {
   const router = useRouter();
   const [type, setType] = useState<BookingType | null>(null);
@@ -54,6 +57,7 @@ export function BookingFlow({
     startTransition(async () => {
       const r = await createBooking({ type, startsAt: slot.start, endsAt: slot.end, department: departmentValue(department), purpose });
       if (r.ok) {
+        if (onDone) return onDone();
         setDone(true);
         setSlot(null);
         setPurpose("");

@@ -5,7 +5,7 @@ import { Camera, Clock, Users, Video, X } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cancelBooking } from "@/app/app/agendar-midia/actions";
+import { cancelBooking } from "@/app/app/briefing/booking-actions";
 import { formatLongDate, formatTime } from "@/lib/dates";
 import { getDepartment } from "@/lib/departments";
 import { BOOKING_LABELS } from "@/lib/media-booking";

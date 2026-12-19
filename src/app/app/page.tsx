@@ -18,7 +18,6 @@ import {
   Palette,
   UserPlus,
   UsersRound,
-  Video,
   type LucideIcon,
 } from "lucide-react";
 
@@ -50,7 +49,6 @@ const ICONS: Record<(typeof APP_MODULES)[number]["href"], LucideIcon> = {
   "/app/pulpito": Mic,
   "/app/louvores": Music,
   "/app/briefing": Palette,
-  "/app/agendar-midia": Video,
   "/app/midia": Clapperboard,
   "/projecao/controle": Monitor,
   "/app/admin/usuarios": UsersRound,

@@ -12,7 +12,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 |---|---|
 | **Membro** (todos) | Vê mural, programação (calendário) e banners dos cultos. Abre a galeria no Behance. Compartilha no WhatsApp. **Fala com a Secretaria** (com nome e telefone). Abre a **Bíblia** (português ARC e espanhol RVR 1960) e a **Harpa Cristã**. |
 | **Recepção** | Cadastra visitantes na porta em menos de 15 segundos (vão ao vivo para o púlpito). Gera QR Code para o púlpito. Cadastra novos convertidos no fim do culto. |
-| **Líder de departamento** | Marca eventos na programação (públicos ou reservados ao departamento). Faz **pedidos para a mídia** (festividade, evento ou aviso) e agenda horários com a mídia. Faz solicitações administrativas. Envia os louvores do culto. Visão de Púlpito. |
+| **Líder de departamento** | Marca eventos na programação (públicos ou reservados ao departamento). Em **Pedidos e Agenda da Mídia**, pede festividade, evento ou aviso e agenda horários com a mídia. Faz solicitações administrativas. Envia os louvores do culto. Visão de Púlpito. |
 | **Mídia** | Quadro de produção dos pedidos, horários livres e agendamentos. Publica no mural e manda avisos para o púlpito. Cuida da agenda: alerta de choque de datas, altera/exclui eventos, mantém os cultos fixos e troca banners. |
 | **Projeção** | Opera o telão no computador: louvores do culto, boas-vindas aos visitantes, avisos, texto livre, logo, tela preta. |
 | **Pastor (vê tudo)** | Vê tudo, inclusive eventos reservados, visitantes, avisos do púlpito, o quadro da mídia, mensagens e solicitações. Não altera nada. |
@@ -54,8 +54,8 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 ### 6. Galeria Pós-Culto
 - Abre direto o **Behance da mídia**: https://www.behance.net/mdiamontealegre
 
-### 7. Pedidos para a Mídia (líderes e administrativo)
-- Um lugar só, com 3 tipos:
+### 7. Pedidos e Agenda da Mídia (líderes e administrativo)
+- Um lugar só, com 4 opções (Festividade, Evento, Aviso e **Agendar horário**, esta só para líderes):
   - **Festividade**: nome, departamento, data e horário, local, **tema, versículo base e nomes confirmados** (preletor, cantores, dirigentes), o que precisa (Feed 4:5, Stories 9:16, Telão 16:9, Cobertura Fotográfica, Gravação de Vídeo) e observações.
   - **Evento**: nome, departamento, data e horário, local, **como vai ser** e o que precisa.
   - **Aviso**: recado rápido (título, texto, data opcional, foto opcional), sem antecedência.
@@ -64,9 +64,9 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - A mídia trabalha num **quadro de produção**: Briefing → Em Produção → Aprovação → Entregue (urgentes primeiro). Envia a **prévia** pelo app; o líder **aprova ou pede ajustes**; na entrega vem o **link do material final**.
 - No card do pedido, a mídia toca em **"Publicar no mural"** e o formulário já vem preenchido. Avisos chegam em **"Avisos p/ postar"** (selo na tela inicial).
 
-### 8. Agendar com a Mídia
+### 8. Agendar horário com a Mídia (dentro de Pedidos e Agenda da Mídia)
 - A mídia cadastra seus **horários livres** e para que servem: **gravação de vídeo/chamada**, **sessão de fotos** ou **reunião de alinhamento**.
-- O líder escolhe o tipo → vê só os **horários livres das próximas 4 semanas** → escolhe → informa departamento e objetivo. Horário ocupado some da lista.
+- O líder toca em **Agendar horário**, escolhe o tipo → vê só os **horários livres das próximas 4 semanas** → escolhe → informa departamento e objetivo. Horário ocupado some da lista. Os agendamentos ficam em **"Meus agendamentos"**, na mesma tela dos pedidos.
 
 ### 9. Envio de Louvores e Acervo de Letras
 - O líder escolhe o **culto** e envia os louvores do departamento: do **acervo**, da **Harpa** (pelo número) ou **música nova** (fica guardada no acervo).

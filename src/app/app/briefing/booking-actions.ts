@@ -23,7 +23,7 @@ const bookingSchema = z
 export type BookingInput = z.input<typeof bookingSchema>;
 
 function refresh() {
-  revalidatePath("/app/agendar-midia");
+  revalidatePath("/app/briefing");
   revalidatePath("/app/midia/agendamentos");
 }
 

@@ -27,7 +27,7 @@ async function guard() {
 
 function refresh() {
   revalidatePath("/app/midia/horarios");
-  revalidatePath("/app/agendar-midia");
+  revalidatePath("/app/briefing");
 }
 
 export async function addWindow(input: z.input<typeof windowSchema>): Promise<WindowResult> {

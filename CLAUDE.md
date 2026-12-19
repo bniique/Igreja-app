@@ -186,7 +186,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 
 ### Agendar com a Mídia
 - Migration `20261216000014_agendar_midia.sql` (bundle `supabase/fase3i_agendar_midia.sql`): trigger `enforce_media_booking_window` (horário dentro de janela ativa de `media_availability`, mesmo tipo, fuso SP; líder não muda horário, só cancela); pastor lê.
-- Slots calculados em `src/lib/media-booking.ts` (`availableSlots`, offset fixo -03:00). Líder: `/app/agendar-midia`. Mídia: `/app/midia/horarios` (janelas) e `/app/midia/agendamentos` (lista; pastor só lê).
+- Slots calculados em `src/lib/media-booking.ts` (`availableSlots`, offset fixo -03:00). Líder: **dentro de `/app/briefing`** (opção "Agendar horário" + "Meus agendamentos"; `booking-flow.tsx`/`booking-actions.ts` ficam lá). Decisão do usuário (19/12): juntar "Pedidos para a Mídia" e "Agendar com a Mídia" num módulo só, **"Pedidos e Agenda da Mídia"**; o administrativo não vê a opção de agendar. `/app/agendar-midia` só redireciona para `/app/briefing?novo=agendar` (links antigos). Mídia: `/app/midia/horarios` (janelas) e `/app/midia/agendamentos` (lista; pastor só lê).
 
 ### Solicitações Administrativas
 - Migration `20261216000015_solicitacoes.sql` (bundle `supabase/fase3j_solicitacoes.sql`): pastor lê `admin_requests`/notas; dono exclui enquanto `pending`; limites de tamanho.
