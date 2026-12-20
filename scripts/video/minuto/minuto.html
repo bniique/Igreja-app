@@ -15,11 +15,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;font-family:M,'Noto Color E
 .scr img{position:absolute;left:0;top:0;width:540px;display:block}
 .scr .hd{z-index:5;height:88px;object-fit:cover;object-position:top}
 .notch{position:absolute;left:50%;top:34px;width:150px;height:40px;margin-left:-75px;border-radius:20px;background:#10141c;z-index:9}
-.cap{font-weight:800;font-size:72px;line-height:1.12;text-align:center;letter-spacing:-1px;white-space:nowrap}
+.cap{font-weight:700;font-size:60px;line-height:1.2;text-align:center;letter-spacing:-1px;white-space:nowrap}
 .cap .st{display:inline-block;background:#fff;border-radius:40px;padding:22px 44px 26px;box-shadow:0 18px 50px rgba(11,35,80,.16)}
 .cap b{color:#004AAD}.cap u{text-decoration:none;color:#fff;background:#004AAD;border-radius:18px;padding:0 16px}
 .cap i{font-style:normal;color:#C98A12}
-.small{font-weight:700;font-size:40px;white-space:nowrap}
+.small{font-weight:600;font-size:36px;white-space:nowrap}
 .small span{display:inline-block;background:#004AAD;color:#fff;border-radius:999px;padding:14px 32px;box-shadow:0 14px 34px rgba(0,74,173,.3)}
 .ring,.dot,.glow{z-index:50}
 .ring{width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:7px solid #E0A52E;background:rgba(224,165,46,.25)}
@@ -75,75 +75,75 @@ function show(ph, i, sc = 0, j = null, x = 0) {
 function cap(html, cls = 'cap') { return mk(cls, `<div style="transform:translateX(-50%);display:inline-block"><div class="st">${html}</div></div>`); }
 function small(html) { return mk('small', `<div style="transform:translateX(-50%);display:inline-block"><span>${html}</span></div>`); }
 function capFx(el, t, a, b, { x = 540, y = 330, r = -2 } = {}) {
-  const i = back(lin(t, a, a + .45)), o = ease(lin(t, b - .3, b));
-  put(el, { x, y: y + o * -40, s: .4 + .6 * i - o * .1, r: r * i, op: Math.min(1, lin(t, a, a + .15)) * (1 - o) });
+  const i = ease(lin(t, a, a + .6)), o = ease(lin(t, b - .4, b));
+  put(el, { x, y: y + (1 - i) * 30 - o * 20, s: 1, r: 0, op: i * (1 - o) });
 }
 // entra deslizando de baixo, sai para o lado
 function slideFx(t, a, b, { x = 540, y = 1150, s = 1, r = 0, outX = -900 } = {}) {
-  const i = ease(lin(t, a, a + .6)), o = eio(lin(t, b - .45, b));
-  return { x: x + o * outX, y: y + (1 - i) * 1300, s, r: r + (1 - i) * 6 - o * 8, op: 1 };
+  const i = eio(lin(t, a, a + .8)), o = eio(lin(t, b - .5, b));
+  return { x: x + o * outX * .4, y: y + (1 - i) * 160, s, r: 0, op: i * (1 - o) };
 }
 
 // ---------- elementos ----------
 const E = {};
 // 0 abertura
 E.bra0 = mk('brasao', '<img src="brasao.png">');
-E.c0a = cap('Olha que legal <i>👀</i>');
-E.c0b = cap('o que a gente fez<br>pra <b>nossa igreja</b>!');
+E.c0a = cap('Um aplicativo feito<br>para a <b>nossa igreja</b>');
+E.c0b = small('AD Belém Jardim Monte Alegre');
 // 1 app
 E.ph1 = phone(['home_full']);
-E.c1 = cap('Um app <u>só nosso</u> 📱');
-E.s1 = small('Instala no celular, sem loja de app');
+E.c1 = cap('No celular de <b>cada membro</b>');
+E.s1 = small('Instala direto pelo navegador');
 // 2 mural
 E.ph2 = phone(['mural_full']);
-E.c2 = cap('Festividade? 🎉');
+E.c2 = cap('Festividades e avisos<br>no <b>mural</b>');
 E.pill = mk('', '<div class="pill"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar</div>');
 E.bub = mk('bubble', '<b>*54º ANIVERSÁRIO UNADIKIDS*</b><br>📅 Sábado, 26 de dezembro às 15h<br>📖 Tema: Deus, o Criador do Mundo<br><span style="color:#1d6fd0">#ADBelemJardimMonteAlegre</span>');
-E.c2b = cap('Já manda no <b>zap</b>! 💬');
+E.c2b = cap('E dá para compartilhar<br>no <b>WhatsApp</b>');
 // 3 calendário
 E.ph3 = phone(['cal', 'cal_dia_full']);
-E.c3 = cap('Toda a programação 📅');
-E.s3 = small('Tocou no dia, viu tudo');
+E.c3 = cap('Toda a <b>programação</b>');
+E.s3 = small('É só tocar no dia');
 E.ring = mk('ring', '');
 // 4 recepção → púlpito
 E.ph4a = phone(['rec0', 'rec_t3', 'rec_t7', 'rec_t13', 'rec1']);
 E.ph4b = phone(['pulpito0', 'pulpito1']);
 E.lab4a = small('Na porta');
 E.lab4b = small('No púlpito');
-E.c4 = cap('Chegou <b>visitante</b>?');
-E.c4b = cap('Aparece no púlpito<br><u>na hora</u>! 😮');
+E.c4 = cap('O <b>visitante</b> é cadastrado<br>na porta…');
+E.c4b = cap('…e aparece na hora<br>no <b>púlpito</b>');
 E.fly = mk('dot', '');
 E.glow = mk('glow', '');
 // 5 telão boas-vindas
 E.tv = mk('tv', '<img src="img/tv_boasvindas.png"><img src="img/tv_louvor.png" style="position:absolute;inset:0;width:100%;height:100%">');
 E.tvf = mk('tvfoot', '');
-E.c5 = cap('E no <b>telão</b> também! 🙌');
+E.c5 = cap('E no <b>telão</b>,<br>para as boas-vindas');
 // 6 louvores
 E.ph6 = phone(['louvores']);
-E.c6 = cap('Louvor mandado<br>pelo app 🎶');
-E.c6b = cap('Letra prontinha<br>no <b>telão</b>!');
+E.c6 = cap('Os departamentos<br>enviam os <b>louvores</b>…');
+E.c6b = cap('…e a letra já fica<br>pronta no <b>telão</b>');
 // 7 mídia
 E.ph7 = phone(['briefing', 'midia']);
-E.c7 = cap('Pedido pra <b>mídia</b> 🎨');
-E.s7 = small('Sem bagunça no WhatsApp');
+E.c7 = cap('Pedidos para a <b>mídia</b>');
+E.s7 = small('Organizados, do pedido à entrega');
 // 8 notificações
 E.n = [
   ['Amanhã tem festividade da UNADIKIDS!', '54º Aniversário · às 15h. Contamos com você!'],
   ['Faltam os louvores de amanhã', 'UMADEB: Culto da Família às 18h.'],
   ['A Secretaria respondeu', 'Batismo: as inscrições vão até o dia 30.'],
 ].map(([t, b]) => mk('notif', `<img src="img/icon-192.png"><div style="flex:1"><div class="h"><span>AD BELÉM 06</span><span>agora</span></div><div class="t">${t}</div><div class="b">${b}</div></div>`));
-E.c8 = cap('E ele te <b>lembra</b><br>de tudo 🔔');
+E.c8 = cap('<b>Lembretes</b> chegam<br>no celular');
 // 9 Bíblia e Harpa
 E.ph9 = phone(['biblia', 'harpa']);
-E.c9 = cap('Esqueceu a Bíblia? 📖');
-E.s9 = small('Tá no app. A Harpa também!');
+E.c9 = cap('<b>Bíblia</b> e <b>Harpa</b> à mão');
+E.s9 = small('Para quem estiver sem a Bíblia no culto');
 // 10 secretaria
 E.ph10 = phone(['secretaria']);
-E.c10 = cap('Fala com a <b>secretaria</b> ✉️');
-E.s10 = small('Direto pelo celular');
+E.c10 = cap('Fale com a <b>Secretaria</b>');
+E.s10 = small('Mensagens direto pelo app');
 // 11 final
 E.fan = ['home', 'mural_full', 'pulpito1', 'midia', 'biblia'].map((n) => phone([n]));
-E.c11 = cap('Tudo da igreja<br><u>num lugar só</u> 🙏');
+E.c11 = cap('Tudo da igreja<br><b>num lugar só</b>');
 E.bra = mk('brasao', '<img src="brasao.png">');
 E.tit = mk('tit', 'AD BELÉM 06');
 E.sub = mk('sub', 'JARDIM MONTE ALEGRE');
@@ -162,14 +162,14 @@ function render(t) {
 
   // 0 · 0–4 abertura
   if (t < 4.2) {
-    const i = back(lin(t, .1, .7)), o = ease(lin(t, 3.6, 4));
-    put(E.bra0, { y: 700 - o * 300, s: i * (1 - o * .6), r: (1 - i) * -20, op: 1 - o });
+    const i = ease(lin(t, .1, 1)), o = ease(lin(t, 3.6, 4));
+    put(E.bra0, { y: 720 + (1 - i) * 30, s: .95 + .05 * i, op: i * (1 - o) });
     capFx(E.c0a, t, .5, 4, { y: 1060, r: -3 });
-    capFx(E.c0b, t, 1.1, 4, { y: 1260, r: 2 });
+    capFx(E.c0b, t, 1.3, 4, { y: 1300, r: 0 });
   }
   // 1 · 4–9 app
   if (t > 3.8 && t < 9.2) {
-    put(E.ph1.el, slideFx(t, 4, 9, { y: 1240, s: .92, r: -3 }));
+    put(E.ph1.el, slideFx(t, 4, 9, { y: 1240, s: .92, r: 0 }));
     show(E.ph1, 0, eio(lin(t, 6.2, 8.2)) * 380);
     capFx(E.c1, t, 4.3, 8.9, { y: 260, r: -2 });
     capFx(E.s1, t, 5, 8.9, { y: 420, r: 1.5 });
@@ -181,16 +181,16 @@ function render(t) {
     put(E.ph2.el, p);
     show(E.ph2, 0, eio(lin(t, 9.6, 11.3)) * 640);
     capFx(E.c2, t, 9, 11.6, { y: 260, r: -2 });
-    const pi = back(lin(t, 11, 11.4)), po = ease(lin(t, 12, 12.3));
+    const pi = ease(lin(t, 11, 11.5)), po = ease(lin(t, 12, 12.3));
     put(E.pill, { y: 1560, s: pi * (1 - po * .15), op: Math.min(1, pi) * (1 - po) });
     if (t > 11.6 && t < 12.2) put(E.ring, { x: 540, y: 1597, s: .6 + lin(t, 11.6, 12) * .8, op: 1 - lin(t, 11.6, 12.2) });
-    const bi = back(lin(t, 12.1, 12.6)), bo = ease(lin(t, 14.1, 14.5));
-    put(E.bub, { y: 1330, s: .5 + .5 * bi, r: -2 * bi, op: Math.min(1, bi) * (1 - bo) });
+    const bi = ease(lin(t, 12.1, 12.7)), bo = ease(lin(t, 14.1, 14.5));
+    put(E.bub, { y: 1330, s: .9 + .1 * bi, r: 0, op: Math.min(1, bi) * (1 - bo) });
     capFx(E.c2b, t, 12, 14.5, { y: 260, r: 2 });
   }
   // 3 · 14.5–19 calendário
   if (t > 14.3 && t < 19.3) {
-    put(E.ph3.el, slideFx(t, 14.4, 19.1, { y: 1240, s: .92, r: -2 }));
+    put(E.ph3.el, slideFx(t, 14.4, 19.1, { y: 1240, s: .92, r: 0 }));
     const x = lin(t, 16.4, 16.7);
     show(E.ph3, 0, 0, 1, x); E.ph3.imgs[1].style.transform = `translateY(${-eio(lin(t, 16.9, 18.4)) * 330 * W1}px)`;
     if (t > 15.9 && t < 16.6) put(E.ring, { x: 540 - 290 + 20 + 339 * W1 * .92, y: 1240 - 614 * .92 + 20 + 369 * W1 * .92, s: .5 + lin(t, 15.9, 16.4) * .7, op: 1 - lin(t, 16.1, 16.6) });
@@ -199,10 +199,10 @@ function render(t) {
   }
   // 4 · 19–27 recepção → púlpito
   if (t > 18.9 && t < 27.3) {
-    const sc = .74, i = ease(lin(t, 19, 19.7)), o = eio(lin(t, 26.6, 27.1));
-    const pa = { x: 272 - o * 900, y: 1230 + (1 - i) * 1200, s: sc, r: -3 }, pb = { x: 808 + o * 900, y: 1230 + (1 - ease(lin(t, 19.2, 19.9))) * 1200, s: sc, r: 3 };
+    const sc = .74, i = eio(lin(t, 19, 19.8)), o = eio(lin(t, 26.6, 27.1));
+    const pa = { x: 272, y: 1230 + (1 - i) * 160, s: sc, r: 0, op: i * (1 - o) }, pb = { x: 808, y: 1230 + (1 - i) * 160, s: sc, r: 0, op: i * (1 - o) };
     put(E.ph4a.el, pa); put(E.ph4b.el, pb);
-    put(E.lab4a, { x: pa.x, y: 690 + (1 - i) * 1200, r: -3, s: .8 }); put(E.lab4b, { x: pb.x, y: 690 + (1 - i) * 1200, r: 3, s: .8 });
+    put(E.lab4a, { x: pa.x, y: 690 + (1 - i) * 160, r: 0, s: .8, op: i * (1 - o) }); put(E.lab4b, { x: pb.x, y: 690 + (1 - i) * 160, r: 0, s: .8, op: i * (1 - o) });
     // digitando
     const k = t < 20.4 ? 0 : t < 20.7 ? 1 : t < 21 ? 2 : t < 21.6 ? 3 : 4;
     show(E.ph4a, k);
@@ -212,25 +212,24 @@ function render(t) {
     // bolinha voando
     if (t > 22.5 && t < 23.5) { const f = eio(lin(t, 22.5, 23.4)); put(E.fly, { x: lerp(bx, pb.x, f), y: lerp(by, pb.y + 40, f) - Math.sin(f * Math.PI) * 260, s: 1 + Math.sin(f * Math.PI) * .6, op: 1 }); }
     show(E.ph4b, 0, 0, 1, lin(t, 23.3, 23.5));
-    if (t > 23.4) { const g = back(lin(t, 23.4, 23.8)); put(E.glow, { x: pb.x + 6 * sc, y: pb.y + (-594 + 668 * W1) * sc, s: sc * (.8 + .2 * g) * (1 + Math.sin(t * 8) * .03), r: 3, op: Math.min(1, g) * (1 - o) }); }
+    if (t > 23.4) { const g = ease(lin(t, 23.4, 23.9)); put(E.glow, { x: pb.x + 6 * sc, y: pb.y + (-594 + 668 * W1) * sc, s: sc, r: 0, op: Math.min(1, g) * (1 - o) }); }
     capFx(E.c4, t, 19.3, 23.3, { y: 300, r: -2 });
     capFx(E.c4b, t, 23.5, 27, { y: 330, r: 2 });
   }
   // 5 · 27–31.5 telão boas-vindas
   if (t > 26.9 && t < 31.7) {
-    const i = back(lin(t, 27, 27.6)), o = eio(lin(t, 31.1, 31.5));
+    const i = ease(lin(t, 27, 27.8)), o = eio(lin(t, 31.1, 31.5));
     const p = { y: 1080 - o * 80, s: (.6 + .4 * i) * (1 + lin(t, 27.6, 31) * .04), op: Math.min(1, i) * (1 - o) };
     put(E.tv, p); put(E.tvf, p);
     E.tv.children[1].style.opacity = 0;
     capFx(E.c5, t, 27.5, 31.4, { y: 520, r: -2 });
-    confetti(t, 28, E.conf.slice(0, 18));
   }
   // 6 · 31.5–36.5 louvores → telão
   if (t > 31.3 && t < 36.7) {
     const toTv = eio(lin(t, 33.6, 34.2));
-    const p6 = slideFx(t, 31.4, 36.5, { y: 1240, s: .92, r: -3 }); p6.x -= toTv * 1000; p6.r -= toTv * 10; put(E.ph6.el, p6);
+    const p6 = slideFx(t, 31.4, 36.5, { y: 1240, s: .92, r: -3 }); p6.op *= 1 - toTv; p6.y -= toTv * 60; put(E.ph6.el, p6);
     show(E.ph6, 0);
-    const i = back(lin(t, 33.8, 34.4)), o = eio(lin(t, 36.1, 36.5));
+    const i = ease(lin(t, 33.8, 34.5)), o = eio(lin(t, 36.1, 36.5));
     E.tv.children[1].style.opacity = 1;
     put(E.tv, { y: 1120, s: (.6 + .4 * i), op: Math.min(1, i) * (1 - o) }); put(E.tvf, { y: 1120, s: .6 + .4 * i, op: Math.min(1, i) * (1 - o) });
     capFx(E.c6, t, 31.7, 34, { y: 300, r: 2 });
@@ -238,7 +237,7 @@ function render(t) {
   }
   // 7 · 36.5–41.5 mídia
   if (t > 36.3 && t < 41.7) {
-    put(E.ph7.el, slideFx(t, 36.4, 41.5, { y: 1240, s: .92, r: 2 }));
+    put(E.ph7.el, slideFx(t, 36.4, 41.5, { y: 1240, s: .92, r: 0 }));
     show(E.ph7, 0, 0, 1, lin(t, 38.8, 39.1));
     capFx(E.c7, t, 36.7, 41.4, { y: 260, r: -2 });
     capFx(E.s7, t, 37.4, 41.4, { y: 420, r: 1.5 });
@@ -246,21 +245,21 @@ function render(t) {
   // 8 · 41.5–46 notificações
   if (t > 41.3 && t < 46.2) {
     E.n.forEach((el, k) => {
-      const a = 42.2 + k * .7, i = back(lin(t, a, a + .45)), o = eio(lin(t, 45.6, 46));
-      put(el, { y: 900 + k * 240 - (1 - i) * 120, s: .7 + .3 * i, r: [-1.5, 1.2, -1][k], op: Math.min(1, lin(t, a, a + .15)) * (1 - o) });
+      const a = 42.2 + k * .7, i = ease(lin(t, a, a + .6)), o = eio(lin(t, 45.6, 46));
+      put(el, { y: 900 + k * 240 - (1 - i) * 120, s: .96 + .04 * i, r: 0, op: Math.min(1, lin(t, a, a + .15)) * (1 - o) });
     });
     capFx(E.c8, t, 41.6, 46, { y: 420, r: 2 });
   }
   // 9 · 46–50.5 Bíblia e Harpa
   if (t > 45.8 && t < 50.7) {
-    put(E.ph9.el, slideFx(t, 45.9, 50.5, { y: 1240, s: .92, r: -2 }));
+    put(E.ph9.el, slideFx(t, 45.9, 50.5, { y: 1240, s: .92, r: 0 }));
     show(E.ph9, 0, 0, 1, lin(t, 48.3, 48.6));
     capFx(E.c9, t, 46.2, 50.4, { y: 260, r: -2 });
     capFx(E.s9, t, 47.2, 50.4, { y: 420, r: 1.5 });
   }
   // 10 · 50.5–54.5 secretaria
   if (t > 50.3 && t < 54.7) {
-    put(E.ph10.el, slideFx(t, 50.4, 54.5, { y: 1240, s: .92, r: 2 }));
+    put(E.ph10.el, slideFx(t, 50.4, 54.5, { y: 1240, s: .92, r: 0 }));
     show(E.ph10, 0, eio(lin(t, 52, 53.8)) * 200);
     capFx(E.c10, t, 50.7, 54.4, { y: 260, r: 2 });
     capFx(E.s10, t, 51.4, 54.4, { y: 420, r: -1.5 });
@@ -270,16 +269,15 @@ function render(t) {
     const out = eio(lin(t, 57.2, 57.7));
     E.fan.forEach((ph, k) => {
       const d = k - 2, i = ease(lin(t, 54.5 + Math.abs(d) * .08, 55.2 + Math.abs(d) * .08));
-      put(ph.el, { x: 540 + d * 230 * i, y: 1250 + Math.abs(d) * 50 * i + (1 - i) * 1000 + out * 1200, s: .55, r: d * 9 * i, op: 1 });
+      put(ph.el, { x: 540 + d * 230 * i, y: 1250 + Math.abs(d) * 30 * i + (1 - i) * 150, s: .55, r: d * 4 * i, op: Math.min(1, i * 1.5) * (1 - out) });
       show(ph, 0);
       ph.el.style.zIndex = 10 - Math.abs(d);
     });
     capFx(E.c11, t, 54.9, 57.6, { y: 380, r: -2 });
-    const f = back(lin(t, 57.6, 58.2));
-    put(E.bra, { y: 760, s: f, r: (1 - f) * 20, op: Math.min(1, f) });
+    const f = ease(lin(t, 57.6, 58.4));
+    put(E.bra, { y: 760 + (1 - f) * 30, s: 1, op: f });
     const tt = ease(lin(t, 58, 58.5)), ts = ease(lin(t, 58.3, 58.8)), tg = ease(lin(t, 58.7, 59.2));
     put(E.tit, { y: 1040 + (1 - tt) * 40, op: tt }); put(E.sub, { y: 1140 + (1 - ts) * 40, op: ts }); put(E.tags, { y: 1260 + (1 - tg) * 30, op: tg });
-    confetti(t, 57.7, E.conf);
   }
 }
 function confetti(t, a, list) {
