@@ -55,3 +55,17 @@ export function buildGalleryText(a: { title: string; event_date?: string | null;
 export function whatsappUrl(text: string) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
+
+/** Convite para instalar o app (o endereço vem de onde o app está aberto, então serve para o domínio próprio). */
+export function buildInviteText(url: string) {
+  return [
+    "*App da AD Belém Jardim Monte Alegre* 🙏",
+    "Avisos, festividades, programação, Bíblia, Harpa e tudo da igreja, num lugar só.",
+    "",
+    `👉 Entre aqui: ${url}`,
+    "",
+    "É só tocar em *Entrar com Google* (ou criar a conta com e-mail) e seguir o passo a passo para colocar o app na tela do celular.",
+    "",
+    CHURCH_HASHTAGS,
+  ].join("\n");
+}

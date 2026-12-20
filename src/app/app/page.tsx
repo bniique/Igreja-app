@@ -23,6 +23,7 @@ import {
 
 import { firstName } from "@/lib/names";
 import { departmentNames } from "@/lib/departments";
+import { InviteButton } from "@/components/pwa/invite-button";
 import { PushToggle } from "@/components/pwa/push-toggle";
 import { OpenGuideButton, WelcomeGuide } from "@/components/pwa/welcome-guide";
 import { Badge } from "@/components/ui/badge";
@@ -192,6 +193,7 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
           );
         })}
       </nav>
+      <InviteButton />
       <OpenGuideButton />
       <Link href="/privacidade" className="mx-auto mt-3 block w-fit text-xs text-muted-foreground underline underline-offset-4">
         Política de Privacidade

@@ -125,6 +125,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
   3. **Ativar as notificações**.
 - Quando a administração libera um acesso novo (ex.: coloca a pessoa como líder ou recepção), na próxima vez que ela abrir o app aparece **"Novo acesso liberado!"** com só as áreas novas e uma frase do que cada uma faz.
 - Aparece uma vez só em cada celular. Para ver de novo: link **"Como usar o app"** no fim da tela inicial.
+- **Convidar alguém para o app** (fim da tela inicial): manda pelo WhatsApp uma mensagem pronta com o link e o passo a passo.
 
 ## Em construção
 - Bíblia e Harpa com letra no telão (dependem de licença dos textos)
