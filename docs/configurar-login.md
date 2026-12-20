@@ -1,5 +1,6 @@
 # Configurar "Esqueci minha senha" e "Entrar com Google"
 
+> ✅ Configurado em 20/12/2026 (e-mail pelo Gmail da mídia, código de 6 números, Google publicado).
 > O código já está pronto no app. Faltam só estas configurações, feitas uma vez pelo administrador.
 > **Nenhuma senha ou chave vai pelo chat**: tudo é colado direto no Supabase.
 
@@ -34,6 +35,7 @@ O Supabase grátis só manda e-mail para quem é da equipe do projeto. Para cheg
      - Nome do app: `AD Belém 06`; e-mail de suporte: o Gmail da igreja.
      - Público: **Externo**.
      - Dados de contato: o Gmail da igreja. Aceite e **Criar**.
+   - **Branding**: página inicial `https://igreja-app-seven-pi.vercel.app`, política de privacidade `https://igreja-app-seven-pi.vercel.app/privacidade`, domínios autorizados `igreja-app-seven-pi.vercel.app` e `vgokpkywernczbfxdjel.supabase.co` (sem isso o botão de publicar fica apagado).
    - **Público-alvo** → **Publicar app** (deixa "Em produção"; assim qualquer pessoa entra). Não coloque logo (logo exige verificação do Google).
    - **Clientes** → **Criar cliente**:
      - Tipo: **Aplicativo da Web**; nome: `App da igreja`.
