@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { notifyNewMember } from "@/lib/push/new-member";
 import { createClient } from "@/lib/supabase/server";
 
 import { authErrorMessage } from "./auth-errors";
@@ -44,6 +45,7 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     console.error("Falha no cadastro", { code: error.code, status: error.status, message: error.message });
     return { error: authErrorMessage(error, "Não foi possível criar a conta.") };
   }
+  if (data.user) await notifyNewMember(data.user.id, parsed.data.fullName);
   if (!data.session) {
     return { message: "Conta criada! Confirme pelo link enviado ao seu e-mail e depois entre." };
   }

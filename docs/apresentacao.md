@@ -104,6 +104,7 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 - **Mídia:** novo pedido (festividade/evento, marcando urgência), novo aviso para postar, novo agendamento, **choque de datas** na agenda, líder aprovou ou pediu ajustes na arte.
 - **Líder:** pedido entrou em produção, **arte pronta para aprovar**, pedido entregue; solicitação aprovada/recusada/concluída e respostas.
 - **Administrativo:** nova mensagem no Fale com a Secretaria, nova solicitação, novo convertido.
+- **Admin do app:** alguém novo criou conta (por e-mail ou pelo Google), para já dar os acessos em Membros e Acessos.
 - **Todos:** nova festividade publicada no mural.
 - **Membro:** a Secretaria respondeu.
 - Quem faz a ação não recebe o próprio aviso. O admin do app configura uma vez (chave guardada só na Vercel).
