@@ -1,0 +1,20 @@
+const { chromium, devices } = require('playwright');
+const B = 'http://localhost:3123'; const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const b = await chromium.launch({ args: ['--lang=pt-BR'] });
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+  const p = await ctx.newPage();
+  await p.goto(B + '/login'); await p.fill('#email', 'projecao@teste.local'); await p.fill('input[name=password]', 'teste1234');
+  await Promise.all([p.waitForURL(u => !u.pathname.startsWith('/login')), p.click('button[type=submit]')]);
+  await p.goto(B + '/projecao/controle'); await p.waitForLoadState('networkidle'); await sleep(2000);
+  const tela = await ctx.newPage(); await tela.setViewportSize({ width: 1280, height: 720 });
+  await tela.goto(B + '/projecao/tela'); await sleep(2000);
+  await p.bringToFront();
+  await p.getByRole('button', { name: /Gratidão/ }).first().click(); await sleep(800);
+  const slides = p.locator('section').nth(1).locator('.grid button');
+  await slides.nth(1).click(); await sleep(1500); await tela.screenshot({ path: 'img/tv_louvor.png' });
+  await p.screenshot({ path: 'img/controle.png' });
+  await p.getByRole('button', { name: 'Exibir boas-vindas' }).first().click(); await sleep(800);
+  await slides.nth(0).click(); await sleep(1500); await tela.screenshot({ path: 'img/tv_boasvindas.png' });
+  await b.close();
+})();

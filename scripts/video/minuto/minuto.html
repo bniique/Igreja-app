@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Vídeo de 1 minuto, tom "olha que legal". Quadro a quadro: render(t). Imagens reais do app em ./img (shots.cjs + projecao.cjs). -->
+<style>
+@font-face{font-family:M;src:url(montserrat.woff2);font-weight:100 900}
+@font-face{font-family:A;src:url(archivo.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:M,'Noto Color Emoji',sans-serif;color:#0B2350}
+#bg{position:absolute;inset:0;background:#FFF7EA}
+.blob{position:absolute;border-radius:50%;filter:blur(90px)}
+#dots{position:absolute;inset:0;background-image:radial-gradient(rgba(0,74,173,.10) 3px,transparent 3.5px);background-size:54px 54px}
+.e{position:absolute;left:0;top:0;will-change:transform,opacity}
+.phone{width:580px;height:1229px;border-radius:78px;background:#10141c;padding:20px;box-shadow:0 0 0 3px #2a3140 inset,0 50px 110px rgba(11,35,80,.35)}
+.scr{position:relative;width:540px;height:1189px;border-radius:60px;overflow:hidden;background:#eef1f6}
+.scr img{position:absolute;left:0;top:0;width:540px;display:block}
+.scr .hd{z-index:5;height:88px;object-fit:cover;object-position:top}
+.notch{position:absolute;left:50%;top:34px;width:150px;height:40px;margin-left:-75px;border-radius:20px;background:#10141c;z-index:9}
+.cap{font-weight:800;font-size:72px;line-height:1.12;text-align:center;letter-spacing:-1px;white-space:nowrap}
+.cap .st{display:inline-block;background:#fff;border-radius:40px;padding:22px 44px 26px;box-shadow:0 18px 50px rgba(11,35,80,.16)}
+.cap b{color:#004AAD}.cap u{text-decoration:none;color:#fff;background:#004AAD;border-radius:18px;padding:0 16px}
+.cap i{font-style:normal;color:#C98A12}
+.small{font-weight:700;font-size:40px;white-space:nowrap}
+.small span{display:inline-block;background:#004AAD;color:#fff;border-radius:999px;padding:14px 32px;box-shadow:0 14px 34px rgba(0,74,173,.3)}
+.ring,.dot,.glow{z-index:50}
+.ring{width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:7px solid #E0A52E;background:rgba(224,165,46,.25)}
+.dot{width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#E0A52E;box-shadow:0 0 30px 12px rgba(224,165,46,.6)}
+.tv{width:960px;height:540px;margin:-270px 0 0 -480px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 14px #141922,0 50px 110px rgba(11,35,80,.35)}
+.tv img{width:100%;height:100%;display:block}
+.tvfoot{width:220px;height:70px;margin:284px 0 0 -110px;border-radius:0 0 16px 16px;background:linear-gradient(#141922,#06080c)}
+.pill{display:flex;align-items:center;gap:16px;background:#1f9d55;color:#fff;border-radius:999px;padding:24px 44px;font-weight:800;font-size:40px;white-space:nowrap;box-shadow:0 20px 50px rgba(31,157,85,.35);transform:translateX(-50%)}
+.bubble{width:760px;margin-left:-380px;background:#DCF8C6;color:#1b2a1b;border-radius:36px 36px 36px 10px;padding:32px 38px;font-size:33px;line-height:1.45;font-weight:500;box-shadow:0 30px 70px rgba(11,35,80,.25)}
+.notif{width:900px;margin-left:-450px;background:rgba(255,255,255,.97);border-radius:38px;padding:28px 30px;display:flex;gap:24px;box-shadow:0 26px 60px rgba(11,35,80,.22)}
+.notif img{width:86px;height:86px;border-radius:20px}
+.notif .h{display:flex;justify-content:space-between;font-size:26px;color:#777;font-weight:600}
+.notif .t{font-weight:800;font-size:36px;margin-top:4px}.notif .b{font-size:31px;color:#333;margin-top:4px;font-weight:500}
+.brasao{width:380px;height:380px;margin:-190px 0 0 -190px}
+.brasao img{width:100%;height:100%;object-fit:contain}
+.tit{font-family:A;font-size:84px;color:#004AAD;white-space:nowrap;width:1000px;margin-left:-500px;text-align:center}
+.sub{font-weight:600;font-size:34px;letter-spacing:12px;white-space:nowrap;width:1000px;margin-left:-500px;text-align:center;color:#004AAD}
+.tags{font-weight:700;font-size:32px;white-space:nowrap;width:1080px;margin-left:-540px;text-align:center;color:#C98A12}
+.glow{width:500px;height:240px;margin:-120px 0 0 -250px;border-radius:30px;border:8px solid #E0A52E;box-shadow:0 0 50px rgba(224,165,46,.7)}
+.conf{width:22px;height:34px;border-radius:6px}
+</style></head><body>
+<div id="bg"><div class="blob" id="b1" style="width:900px;height:900px;background:rgba(0,74,173,.20)"></div><div class="blob" id="b2" style="width:800px;height:800px;background:rgba(224,165,46,.28)"></div><div id="dots"></div></div>
+<div id="stage"></div>
+<script>
+const DUR = 60;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const eio = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const back = (x) => { x = clamp(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+const stage = document.getElementById('stage');
+function mk(cls, html) { const d = document.createElement('div'); d.className = 'e ' + cls; d.innerHTML = html; stage.appendChild(d); return d; }
+function put(el, { x = 540, y = 960, s = 1, r = 0, op = 1 } = {}) {
+  el.style.opacity = op; el.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+  el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+}
+const W1 = 540 / 390; // px da tela do celular por px CSS do app
+
+// ---------- celulares ----------
+function phone(imgs) {
+  const el = mk('phone', `<div class="scr">${imgs.map((n) => `<img src="img/${n}.png">`).join('')}<img class="hd" src="img/${imgs[0]}.png"></div>`);
+  el.style.margin = '-614px 0 0 -290px';
+  return { el, imgs: [...el.querySelectorAll('.scr img:not(.hd)')], hd: el.querySelector('.hd') };
+}
+// mostra a imagem i (ou cruza i→j com x), rolando "sc" px CSS
+function show(ph, i, sc = 0, j = null, x = 0) {
+  ph.imgs.forEach((im, k) => { im.style.opacity = k === i ? (j === null ? 1 : 1 - x) : k === j ? x : 0; });
+  ph.imgs[i].style.transform = `translateY(${-sc * W1}px)`;
+  ph.hd.src = ph.imgs[j !== null && x > .5 ? j : i].src;
+}
+// ---------- legendas (adesivos) ----------
+function cap(html, cls = 'cap') { return mk(cls, `<div style="transform:translateX(-50%);display:inline-block"><div class="st">${html}</div></div>`); }
+function small(html) { return mk('small', `<div style="transform:translateX(-50%);display:inline-block"><span>${html}</span></div>`); }
+function capFx(el, t, a, b, { x = 540, y = 330, r = -2 } = {}) {
+  const i = back(lin(t, a, a + .45)), o = ease(lin(t, b - .3, b));
+  put(el, { x, y: y + o * -40, s: .4 + .6 * i - o * .1, r: r * i, op: Math.min(1, lin(t, a, a + .15)) * (1 - o) });
+}
+// entra deslizando de baixo, sai para o lado
+function slideFx(t, a, b, { x = 540, y = 1150, s = 1, r = 0, outX = -900 } = {}) {
+  const i = ease(lin(t, a, a + .6)), o = eio(lin(t, b - .45, b));
+  return { x: x + o * outX, y: y + (1 - i) * 1300, s, r: r + (1 - i) * 6 - o * 8, op: 1 };
+}
+
+// ---------- elementos ----------
+const E = {};
+// 0 abertura
+E.bra0 = mk('brasao', '<img src="brasao.png">');
+E.c0a = cap('Olha que legal <i>👀</i>');
+E.c0b = cap('o que a gente fez<br>pra <b>nossa igreja</b>!');
+// 1 app
+E.ph1 = phone(['home_full']);
+E.c1 = cap('Um app <u>só nosso</u> 📱');
+E.s1 = small('Instala no celular, sem loja de app');
+// 2 mural
+E.ph2 = phone(['mural_full']);
+E.c2 = cap('Festividade? 🎉');
+E.pill = mk('', '<div class="pill"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar</div>');
+E.bub = mk('bubble', '<b>*54º ANIVERSÁRIO UNADIKIDS*</b><br>📅 Sábado, 26 de dezembro às 15h<br>📖 Tema: Deus, o Criador do Mundo<br><span style="color:#1d6fd0">#ADBelemJardimMonteAlegre</span>');
+E.c2b = cap('Já manda no <b>zap</b>! 💬');
+// 3 calendário
+E.ph3 = phone(['cal', 'cal_dia_full']);
+E.c3 = cap('Toda a programação 📅');
+E.s3 = small('Tocou no dia, viu tudo');
+E.ring = mk('ring', '');
+// 4 recepção → púlpito
+E.ph4a = phone(['rec0', 'rec_t3', 'rec_t7', 'rec_t13', 'rec1']);
+E.ph4b = phone(['pulpito0', 'pulpito1']);
+E.lab4a = small('Na porta');
+E.lab4b = small('No púlpito');
+E.c4 = cap('Chegou <b>visitante</b>?');
+E.c4b = cap('Aparece no púlpito<br><u>na hora</u>! 😮');
+E.fly = mk('dot', '');
+E.glow = mk('glow', '');
+// 5 telão boas-vindas
+E.tv = mk('tv', '<img src="img/tv_boasvindas.png"><img src="img/tv_louvor.png" style="position:absolute;inset:0;width:100%;height:100%">');
+E.tvf = mk('tvfoot', '');
+E.c5 = cap('E no <b>telão</b> também! 🙌');
+// 6 louvores
+E.ph6 = phone(['louvores']);
+E.c6 = cap('Louvor mandado<br>pelo app 🎶');
+E.c6b = cap('Letra prontinha<br>no <b>telão</b>!');
+// 7 mídia
+E.ph7 = phone(['briefing', 'midia']);
+E.c7 = cap('Pedido pra <b>mídia</b> 🎨');
+E.s7 = small('Sem bagunça no WhatsApp');
+// 8 notificações
+E.n = [
+  ['Amanhã tem festividade da UNADIKIDS!', '54º Aniversário · às 15h. Contamos com você!'],
+  ['Faltam os louvores de amanhã', 'UMADEB: Culto da Família às 18h.'],
+  ['A Secretaria respondeu', 'Batismo: as inscrições vão até o dia 30.'],
+].map(([t, b]) => mk('notif', `<img src="img/icon-192.png"><div style="flex:1"><div class="h"><span>AD BELÉM 06</span><span>agora</span></div><div class="t">${t}</div><div class="b">${b}</div></div>`));
+E.c8 = cap('E ele te <b>lembra</b><br>de tudo 🔔');
+// 9 Bíblia e Harpa
+E.ph9 = phone(['biblia', 'harpa']);
+E.c9 = cap('Esqueceu a Bíblia? 📖');
+E.s9 = small('Tá no app. A Harpa também!');
+// 10 secretaria
+E.ph10 = phone(['secretaria']);
+E.c10 = cap('Fala com a <b>secretaria</b> ✉️');
+E.s10 = small('Direto pelo celular');
+// 11 final
+E.fan = ['home', 'mural_full', 'pulpito1', 'midia', 'biblia'].map((n) => phone([n]));
+E.c11 = cap('Tudo da igreja<br><u>num lugar só</u> 🙏');
+E.bra = mk('brasao', '<img src="brasao.png">');
+E.tit = mk('tit', 'AD BELÉM 06');
+E.sub = mk('sub', 'JARDIM MONTE ALEGRE');
+E.tags = mk('tags', '#ADBelemJardimMonteAlegre #ADBJardimMonteAlegre');
+E.conf = Array.from({ length: 36 }, (_, i) => { const d = mk('conf', ''); d.style.background = ['#004AAD', '#E0A52E', '#A0171E', '#1f9d55'][i % 4]; return d; });
+
+const all = [...stage.children];
+function hideAll() { for (const el of all) { el.style.opacity = 0; el.style.visibility = 'hidden'; } }
+const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function render(t) {
+  hideAll();
+  // fundo vivo
+  put(document.getElementById('b1'), { x: -250 + Math.sin(t * .35) * 120, y: -200 + Math.cos(t * .3) * 100 });
+  put(document.getElementById('b2'), { x: 500 + Math.cos(t * .28) * 140, y: 1300 + Math.sin(t * .33) * 120 });
+
+  // 0 · 0–4 abertura
+  if (t < 4.2) {
+    const i = back(lin(t, .1, .7)), o = ease(lin(t, 3.6, 4));
+    put(E.bra0, { y: 700 - o * 300, s: i * (1 - o * .6), r: (1 - i) * -20, op: 1 - o });
+    capFx(E.c0a, t, .5, 4, { y: 1060, r: -3 });
+    capFx(E.c0b, t, 1.1, 4, { y: 1260, r: 2 });
+  }
+  // 1 · 4–9 app
+  if (t > 3.8 && t < 9.2) {
+    put(E.ph1.el, slideFx(t, 4, 9, { y: 1240, s: .92, r: -3 }));
+    show(E.ph1, 0, eio(lin(t, 6.2, 8.2)) * 380);
+    capFx(E.c1, t, 4.3, 8.9, { y: 260, r: -2 });
+    capFx(E.s1, t, 5, 8.9, { y: 420, r: 1.5 });
+  }
+  // 2 · 9–14.5 mural + compartilhar
+  if (t > 8.6 && t < 14.7) {
+    const p = slideFx(t, 8.7, 14.5, { y: 1240, s: .92, r: 3, outX: 900 });
+    p.x -= ease(lin(t, 11.3, 11.9)) * 0; p.s *= 1 - ease(lin(t, 11.4, 12)) * .12; p.y += ease(lin(t, 11.4, 12)) * 60;
+    put(E.ph2.el, p);
+    show(E.ph2, 0, eio(lin(t, 9.6, 11.3)) * 640);
+    capFx(E.c2, t, 9, 11.6, { y: 260, r: -2 });
+    const pi = back(lin(t, 11, 11.4)), po = ease(lin(t, 12, 12.3));
+    put(E.pill, { y: 1560, s: pi * (1 - po * .15), op: Math.min(1, pi) * (1 - po) });
+    if (t > 11.6 && t < 12.2) put(E.ring, { x: 540, y: 1597, s: .6 + lin(t, 11.6, 12) * .8, op: 1 - lin(t, 11.6, 12.2) });
+    const bi = back(lin(t, 12.1, 12.6)), bo = ease(lin(t, 14.1, 14.5));
+    put(E.bub, { y: 1330, s: .5 + .5 * bi, r: -2 * bi, op: Math.min(1, bi) * (1 - bo) });
+    capFx(E.c2b, t, 12, 14.5, { y: 260, r: 2 });
+  }
+  // 3 · 14.5–19 calendário
+  if (t > 14.3 && t < 19.3) {
+    put(E.ph3.el, slideFx(t, 14.4, 19.1, { y: 1240, s: .92, r: -2 }));
+    const x = lin(t, 16.4, 16.7);
+    show(E.ph3, 0, 0, 1, x); E.ph3.imgs[1].style.transform = `translateY(${-eio(lin(t, 16.9, 18.4)) * 330 * W1}px)`;
+    if (t > 15.9 && t < 16.6) put(E.ring, { x: 540 - 290 + 20 + 339 * W1 * .92, y: 1240 - 614 * .92 + 20 + 369 * W1 * .92, s: .5 + lin(t, 15.9, 16.4) * .7, op: 1 - lin(t, 16.1, 16.6) });
+    capFx(E.c3, t, 14.7, 19, { y: 260, r: 2 });
+    capFx(E.s3, t, 15.4, 19, { y: 420, r: -1.5 });
+  }
+  // 4 · 19–27 recepção → púlpito
+  if (t > 18.9 && t < 27.3) {
+    const sc = .74, i = ease(lin(t, 19, 19.7)), o = eio(lin(t, 26.6, 27.1));
+    const pa = { x: 272 - o * 900, y: 1230 + (1 - i) * 1200, s: sc, r: -3 }, pb = { x: 808 + o * 900, y: 1230 + (1 - ease(lin(t, 19.2, 19.9))) * 1200, s: sc, r: 3 };
+    put(E.ph4a.el, pa); put(E.ph4b.el, pb);
+    put(E.lab4a, { x: pa.x, y: 690 + (1 - i) * 1200, r: -3, s: .8 }); put(E.lab4b, { x: pb.x, y: 690 + (1 - i) * 1200, r: 3, s: .8 });
+    // digitando
+    const k = t < 20.4 ? 0 : t < 20.7 ? 1 : t < 21 ? 2 : t < 21.6 ? 3 : 4;
+    show(E.ph4a, k);
+    // toque em Cadastrar
+    const bx = pa.x + (-270 + 195 * W1) * sc, by = pa.y + (-594 + 691 * W1) * sc;
+    if (t > 22.1 && t < 22.8) put(E.ring, { x: bx, y: by, s: .5 + lin(t, 22.1, 22.5) * .6, op: 1 - lin(t, 22.3, 22.8) });
+    // bolinha voando
+    if (t > 22.5 && t < 23.5) { const f = eio(lin(t, 22.5, 23.4)); put(E.fly, { x: lerp(bx, pb.x, f), y: lerp(by, pb.y + 40, f) - Math.sin(f * Math.PI) * 260, s: 1 + Math.sin(f * Math.PI) * .6, op: 1 }); }
+    show(E.ph4b, 0, 0, 1, lin(t, 23.3, 23.5));
+    if (t > 23.4) { const g = back(lin(t, 23.4, 23.8)); put(E.glow, { x: pb.x + 6 * sc, y: pb.y + (-594 + 668 * W1) * sc, s: sc * (.8 + .2 * g) * (1 + Math.sin(t * 8) * .03), r: 3, op: Math.min(1, g) * (1 - o) }); }
+    capFx(E.c4, t, 19.3, 23.3, { y: 300, r: -2 });
+    capFx(E.c4b, t, 23.5, 27, { y: 330, r: 2 });
+  }
+  // 5 · 27–31.5 telão boas-vindas
+  if (t > 26.9 && t < 31.7) {
+    const i = back(lin(t, 27, 27.6)), o = eio(lin(t, 31.1, 31.5));
+    const p = { y: 1080 - o * 80, s: (.6 + .4 * i) * (1 + lin(t, 27.6, 31) * .04), op: Math.min(1, i) * (1 - o) };
+    put(E.tv, p); put(E.tvf, p);
+    E.tv.children[1].style.opacity = 0;
+    capFx(E.c5, t, 27.5, 31.4, { y: 520, r: -2 });
+    confetti(t, 28, E.conf.slice(0, 18));
+  }
+  // 6 · 31.5–36.5 louvores → telão
+  if (t > 31.3 && t < 36.7) {
+    const toTv = eio(lin(t, 33.6, 34.2));
+    const p6 = slideFx(t, 31.4, 36.5, { y: 1240, s: .92, r: -3 }); p6.x -= toTv * 1000; p6.r -= toTv * 10; put(E.ph6.el, p6);
+    show(E.ph6, 0);
+    const i = back(lin(t, 33.8, 34.4)), o = eio(lin(t, 36.1, 36.5));
+    E.tv.children[1].style.opacity = 1;
+    put(E.tv, { y: 1120, s: (.6 + .4 * i), op: Math.min(1, i) * (1 - o) }); put(E.tvf, { y: 1120, s: .6 + .4 * i, op: Math.min(1, i) * (1 - o) });
+    capFx(E.c6, t, 31.7, 34, { y: 300, r: 2 });
+    capFx(E.c6b, t, 34.1, 36.4, { y: 520, r: -2 });
+  }
+  // 7 · 36.5–41.5 mídia
+  if (t > 36.3 && t < 41.7) {
+    put(E.ph7.el, slideFx(t, 36.4, 41.5, { y: 1240, s: .92, r: 2 }));
+    show(E.ph7, 0, 0, 1, lin(t, 38.8, 39.1));
+    capFx(E.c7, t, 36.7, 41.4, { y: 260, r: -2 });
+    capFx(E.s7, t, 37.4, 41.4, { y: 420, r: 1.5 });
+  }
+  // 8 · 41.5–46 notificações
+  if (t > 41.3 && t < 46.2) {
+    E.n.forEach((el, k) => {
+      const a = 42.2 + k * .7, i = back(lin(t, a, a + .45)), o = eio(lin(t, 45.6, 46));
+      put(el, { y: 900 + k * 240 - (1 - i) * 120, s: .7 + .3 * i, r: [-1.5, 1.2, -1][k], op: Math.min(1, lin(t, a, a + .15)) * (1 - o) });
+    });
+    capFx(E.c8, t, 41.6, 46, { y: 420, r: 2 });
+  }
+  // 9 · 46–50.5 Bíblia e Harpa
+  if (t > 45.8 && t < 50.7) {
+    put(E.ph9.el, slideFx(t, 45.9, 50.5, { y: 1240, s: .92, r: -2 }));
+    show(E.ph9, 0, 0, 1, lin(t, 48.3, 48.6));
+    capFx(E.c9, t, 46.2, 50.4, { y: 260, r: -2 });
+    capFx(E.s9, t, 47.2, 50.4, { y: 420, r: 1.5 });
+  }
+  // 10 · 50.5–54.5 secretaria
+  if (t > 50.3 && t < 54.7) {
+    put(E.ph10.el, slideFx(t, 50.4, 54.5, { y: 1240, s: .92, r: 2 }));
+    show(E.ph10, 0, eio(lin(t, 52, 53.8)) * 200);
+    capFx(E.c10, t, 50.7, 54.4, { y: 260, r: 2 });
+    capFx(E.s10, t, 51.4, 54.4, { y: 420, r: -1.5 });
+  }
+  // 11 · 54.5–60 final
+  if (t > 54.3) {
+    const out = eio(lin(t, 57.2, 57.7));
+    E.fan.forEach((ph, k) => {
+      const d = k - 2, i = ease(lin(t, 54.5 + Math.abs(d) * .08, 55.2 + Math.abs(d) * .08));
+      put(ph.el, { x: 540 + d * 230 * i, y: 1250 + Math.abs(d) * 50 * i + (1 - i) * 1000 + out * 1200, s: .55, r: d * 9 * i, op: 1 });
+      show(ph, 0);
+      ph.el.style.zIndex = 10 - Math.abs(d);
+    });
+    capFx(E.c11, t, 54.9, 57.6, { y: 380, r: -2 });
+    const f = back(lin(t, 57.6, 58.2));
+    put(E.bra, { y: 760, s: f, r: (1 - f) * 20, op: Math.min(1, f) });
+    const tt = ease(lin(t, 58, 58.5)), ts = ease(lin(t, 58.3, 58.8)), tg = ease(lin(t, 58.7, 59.2));
+    put(E.tit, { y: 1040 + (1 - tt) * 40, op: tt }); put(E.sub, { y: 1140 + (1 - ts) * 40, op: ts }); put(E.tags, { y: 1260 + (1 - tg) * 30, op: tg });
+    confetti(t, 57.7, E.conf);
+  }
+}
+function confetti(t, a, list) {
+  list.forEach((el, i) => {
+    const age = t - a - rnd(i, 1) * .4; if (age < 0 || age > 3.2) return;
+    const x = 540 + (rnd(i, 2) - .5) * 1300, vy = 380 + rnd(i, 3) * 500;
+    put(el, { x: x + Math.sin(age * 3 + i) * 50, y: -60 + vy * age + 220 * age * age, r: age * (200 + rnd(i, 4) * 400), op: 1 - lin(age, 2.6, 3.2) });
+  });
+}
+render(0);
+</script></body></html>
