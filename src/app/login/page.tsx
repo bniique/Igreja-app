@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 
 import { Brasao } from "@/components/app/brand";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +34,11 @@ export default function LoginPage() {
             </Suspense>
           </CardContent>
         </Card>
+        <p className="text-center text-xs text-muted-foreground">
+          <Link href="/privacidade" className="underline underline-offset-4">
+            Política de Privacidade
+          </Link>
+        </p>
       </main>
     </div>
   );
