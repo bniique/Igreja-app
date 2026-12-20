@@ -93,7 +93,7 @@ export default function PrivacidadePage() {
           </Section>
         </div>
         <p className="text-center text-sm">
-          <Link href="/login" className="font-semibold text-primary underline">
+          <Link href="/app" className="font-semibold text-primary underline">
             Voltar para o app
           </Link>
         </p>
