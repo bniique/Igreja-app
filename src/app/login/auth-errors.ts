@@ -9,9 +9,9 @@ const MESSAGES: Record<string, string> = {
   weak_password: "Senha fraca. Use pelo menos 8 caracteres, misturando letras e números.",
   email_address_invalid: "Este e-mail não foi aceito. Confira se está digitado corretamente.",
   email_address_not_authorized:
-    "O envio de e-mail de confirmação ainda não está liberado para este endereço. Avise a administração (é preciso configurar o envio de e-mails no Supabase).",
+    "O envio de e-mails ainda não está liberado para este endereço. Avise a administração (é preciso configurar o envio de e-mails no Supabase).",
   over_email_send_rate_limit:
-    "Muitos e-mails de confirmação enviados em pouco tempo. Aguarde alguns minutos e tente de novo.",
+    "Muitos e-mails enviados em pouco tempo. Aguarde alguns minutos e tente de novo.",
   over_request_rate_limit: "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
   signup_disabled: "O cadastro de novas contas está desativado no momento.",
   email_provider_disabled: "O login por e-mail está desativado no Supabase.",

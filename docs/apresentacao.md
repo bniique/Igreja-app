@@ -22,7 +22,8 @@ Cada pessoa entra com o próprio e-mail e vê **só o que faz sentido para a fun
 ## Módulos prontos
 
 ### 1. Entrada e acessos
-- Cadastro e login com e-mail e senha.
+- Cadastro e login com e-mail e senha, ou com **um toque em "Entrar com Google"** (sem criar senha).
+- **Esqueci minha senha:** a pessoa recebe um **código de números** no e-mail, digita no app e cria uma senha nova.
 - Todo mundo entra como **membro**; o admin do app dá os acessos especiais em **Membros e Acessos**.
 - Lá também se marca o **cargo** (Pastor, Presbítero, Diácono…) e de **quais departamentos** a pessoa faz parte (UFADEB, UMADEB, UNADIKIDS, CREIO, Coral Ebenézer).
 - Sempre existe pelo menos um administrador (o app não deixa remover o último).

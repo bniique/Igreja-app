@@ -184,6 +184,12 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - `/app/midia` (mídia; pastor só lê): Kanban em abas (`kanban.tsx`), card compartilhado `src/components/briefing/request-card.tsx`; prévia enviada direto ao bucket privado e exibida com link assinado (`src/lib/briefing-data.ts`). Ações em `src/app/app/midia/actions.ts`.
 - `DepartmentPicker` reutilizável em `src/components/app/department-picker.tsx`.
 
+### Login: Esqueci minha senha e Google (19/12)
+- `/recuperar-senha` (público no proxy): passo 1 `resetPasswordForEmail`; passo 2 a pessoa digita o **código** (`verifyOtp` type `recovery`) + senha nova (`updateUser`) e entra. Código em vez de link porque o link abriria no Safari, fora do app instalado. Template do e-mail: `supabase/templates/recuperar-senha.html` (`{{ .Token }}`).
+- **O Supabase grátis só envia e-mail para a equipe do projeto**: precisa de SMTP próprio (Gmail da igreja com senha de app). Passo a passo em `docs/configurar-login.md`. Projeto da igreja está com confirmação de e-mail desligada (`mailer_autoconfirm`), por isso o cadastro funciona sem SMTP.
+- Google: `src/components/auth/google-button.tsx` (só aparece se `/auth/v1/settings` disser `external.google`; nada a configurar no app) → `signInWithOAuth` PKCE → `/auth/callback` (`exchangeCodeForSession`; erro → `/login?erro=google`). Perfil criado pelo trigger com `full_name` do Google. Testado localmente só até o redirecionamento (o Auth local não alcança o Google); **falta testar de verdade depois que o usuário configurar**, inclusive no iPhone com o app instalado.
+- **Pendente do usuário:** configurar SMTP + template + Google seguindo `docs/configurar-login.md`.
+
 ### Agendar com a Mídia
 - Migration `20261216000014_agendar_midia.sql` (bundle `supabase/fase3i_agendar_midia.sql`): trigger `enforce_media_booking_window` (horário dentro de janela ativa de `media_availability`, mesmo tipo, fuso SP; líder não muda horário, só cancela); pastor lê.
 - Slots calculados em `src/lib/media-booking.ts` (`availableSlots`, offset fixo -03:00). Líder: **dentro de `/app/briefing`** (opção "Agendar horário" + "Meus agendamentos"; `booking-flow.tsx`/`booking-actions.ts` ficam lá). Decisão do usuário (19/12): juntar "Pedidos para a Mídia" e "Agendar com a Mídia" num módulo só, **"Pedidos e Agenda da Mídia"**; o administrativo não vê a opção de agendar. `/app/agendar-midia` só redireciona para `/app/briefing?novo=agendar` (links antigos). Mídia: `/app/midia/horarios` (janelas) e `/app/midia/agendamentos` (lista; pastor só lê).
@@ -252,6 +258,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - Lições de layout no celular (iPhone SE, 320px): filhos de flex precisam de `min-w-0`; área rolável dentro de tela fixa precisa de `min-h-0`; conteúdo largo demais faz o celular "aumentar" a página inteira.
 
 ### Pendências combinadas com o usuário
+- **Login para os mais velhos:** código do "Esqueci minha senha" e do "Entrar com Google" pronto (19/12). **Falta o usuário configurar** SMTP (Gmail da igreja), o template do e-mail e o Google, seguindo `docs/configurar-login.md`. Depois, testar os dois no celular (Android e iPhone com o app instalado).
 - **Lançamento só em 2027**, depois que o pastor aprovar o app (vídeo de apresentação antes). Até lá não há uso real: notificações/lembretes ainda não foram testados com os líderes. Perguntar depois do lançamento se os avisos chegaram.
 - **Ensaios dos departamentos (UFADEB, CREIO, UMADEB…) no fim de semana:** o usuário quer lembretes de ensaio e talvez uma aba própria. **Não criar nada ainda.** Falta ele confirmar dias e horários e o que acontece nos ensaios (o que precisa existir no app). Citar sempre que ele perguntar o que está pendente.
 - **Lembrete de louvores de domingo/Santa Ceia:** confirmado pelo usuário (UMADEB, CREIO, UFADEB e UNADIKIDS louvam no Culto da Família e na Santa Ceia). **ATIVADO** (usuário rodou `supabase/fase3t_ativar_louvores_domingo.sql` em 17/12; Culto da Família e Santa Ceia com os 4 departamentos). Conferir com ele se os líderes têm o departamento em Membros e Acessos.
