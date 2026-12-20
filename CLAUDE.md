@@ -255,6 +255,7 @@ Antes de cada culto, os departamentos enviam a lista de cânticos/hinos que vão
 - `src/components/pwa/welcome-guide.tsx`: tela cheia na home, 3 passos (o que o app faz + acessos extras; instalar conforme iPhone/Android/computador, com `beforeinstallprompt`; notificações). Guardado no aparelho em `boas-vindas-v1`; `OpenGuideButton` ("Como usar o app", no fim da home) reabre pelo evento `abrir-guia`. Lógica de notificação compartilhada com o card da home em `src/components/pwa/use-push.ts` (`usePush`).
 - **Novo acesso liberado:** quem entra como membro e depois recebe role do admin vê, ao abrir a home, uma tela só com as áreas novas (com frase de cada uma em `HINTS`). Os acessos já mostrados ficam no aparelho em `acessos-vistos-v1` (lista de `href`); sem essa chave (aparelho antigo) só grava, sem avisar. Aparelho novo vê o guia completo, já com os acessos.
 - Ativar notificações no guia avisa o card da home (evento `notificacoes-mudou` em `use-push.ts`), que some na hora.
+- **Passo a passo por função (20/12):** `/app/ajuda` (todos), conteúdo em `src/lib/guides.ts` (`GUIDES`, `**negrito**`; "Para todos" + guias das roles da pessoa, admin vê todos; abre o da função principal). Link na home e botão "Ver o passo a passo" no Novo acesso liberado. **Atualizar `guides.ts` sempre que uma tela/rótulo mudar.**
 - Lições de layout no celular (iPhone SE, 320px): filhos de flex precisam de `min-w-0`; área rolável dentro de tela fixa precisa de `min-h-0`; conteúdo largo demais faz o celular "aumentar" a página inteira.
 
 ### Pendências combinadas com o usuário

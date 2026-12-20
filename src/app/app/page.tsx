@@ -195,6 +195,9 @@ async function Modules({ searchParams }: { searchParams: PageProps<"/app">["sear
       </nav>
       <InviteButton />
       <OpenGuideButton />
+      <Link href="/app/ajuda" className="mx-auto mt-3 block w-fit text-sm text-primary underline underline-offset-4">
+        Passo a passo das suas funções
+      </Link>
       <Link href="/privacidade" className="mx-auto mt-3 block w-fit text-xs text-muted-foreground underline underline-offset-4">
         Política de Privacidade
       </Link>

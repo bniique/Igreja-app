@@ -283,9 +283,14 @@ function NewAccess({
           </ul>
         </div>
       </div>
-      <div className="mx-auto w-full max-w-md px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+      <div className="mx-auto w-full max-w-md space-y-2 px-5 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
         <Button size="lg" className="w-full" onClick={onClose}>
           Entendi
+        </Button>
+        <Button size="lg" variant="outline" className="w-full" asChild>
+          <Link href="/app/ajuda" onClick={onClose}>
+            Ver o passo a passo
+          </Link>
         </Button>
       </div>
     </div>
